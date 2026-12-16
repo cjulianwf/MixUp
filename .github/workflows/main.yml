@@ -1,0 +1,101 @@
+name: Build Fighter Shifter (Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+
+      - name: Set up MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Fetch SDL3 (controller support)
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $headers = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; "User-Agent" = "gh-actions" }
+          $rel = Invoke-RestMethod -Headers $headers `
+            -Uri "https://api.github.com/repos/libsdl-org/SDL/releases/latest"
+          $asset = $rel.assets | Where-Object { $_.name -match '^SDL3-devel-.*-VC\.zip$' } |
+            Select-Object -First 1
+          if (-not $asset) { throw "Could not find an SDL3 VC devel asset." }
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile sdl3.zip
+          Expand-Archive sdl3.zip -DestinationPath sdl3
+          $root = (Get-ChildItem -Directory sdl3 | Select-Object -First 1).FullName
+          Copy-Item "$root\lib\x64\SDL3.lib" "$root\lib\SDL3.lib" -Force
+          Copy-Item "$root\lib\x64\SDL3.dll" "$root\lib\SDL3.dll" -Force
+          "SDL3_PATH=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Fetch Vulkan headers
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch v1.4.371 https://github.com/KhronosGroup/Vulkan-Headers.git vulkan-headers
+          "VULKAN_SDK=$((Resolve-Path vulkan-headers).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Configure (qmake)
+        run: qmake CONFIG+=release fightershift.pro
+
+      - name: Build (nmake)
+        run: nmake
+
+      - name: Package program
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Recurse -Filter fightershift.exe | Select-Object -First 1
+          if (-not $exe) { throw "fightershift.exe was not produced by the build." }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item $exe.FullName dist\ -Force
+          windeployqt --release --no-translations --no-compiler-runtime dist\fightershift.exe
+          Copy-Item "$env:SDL3_PATH\lib\SDL3.dll" dist\ -Force
+          New-Item -ItemType Directory -Force -Path dist\roms, dist\profiles, dist\cores | Out-Null
+          Set-Content dist\roms\PUT-YOUR-GAMES-HERE.txt "Copy your GameCube (.rvz .iso .gcm .gcz .ciso .wbfs), N64 (.z64 .n64 .v64) or GBA (.gba) fighting games into this folder."
+          Copy-Item README.md dist\README.md -Force
+
+      - name: Add emulator cores and system files
+        shell: pwsh
+        run: |
+          # derailleur ships unmodified libretro cores (Dolphin, mupen64plus, mGBA, ...)
+          # plus the system files Dolphin needs. Reuse them so the result runs as-is.
+          Invoke-WebRequest -Uri "https://www.doggylongface.com/derailleur/download/derailleur-windows-x64.zip" -OutFile derailleur.zip
+          Expand-Archive derailleur.zip -DestinationPath derailleur-dl
+          Write-Host "---- contents of the derailleur download ----"
+          Get-ChildItem -Recurse derailleur-dl | Select-Object -First 300 | ForEach-Object { $_.FullName.Replace((Get-Location).Path, '') }
+          Write-Host "---------------------------------------------"
+
+          $cores = Get-ChildItem -Recurse derailleur-dl -Filter "*_libretro.dll"
+          if (-not $cores) { throw "No *_libretro.dll cores were found in the derailleur download." }
+          $cores | ForEach-Object { Copy-Item $_.FullName dist\cores\ -Force }
+
+          $sys = Get-ChildItem -Recurse -Directory derailleur-dl | Where-Object { $_.Name -eq 'dolphin-emu' } | Select-Object -First 1
+          New-Item -ItemType Directory -Force -Path dist\system | Out-Null
+          if ($sys) {
+            Copy-Item -Path (Join-Path $sys.Parent.FullName '*') -Destination dist\system -Recurse -Force
+          } else {
+            Write-Warning "No dolphin-emu system folder found; GameCube games may not start."
+          }
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: FighterShifter-windows
+          path: dist
