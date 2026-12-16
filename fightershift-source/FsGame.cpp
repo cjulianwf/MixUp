@@ -560,9 +560,9 @@ void FsGame::onFrame()
         return;
       }
 
-      const bool small = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_MAX && c2 <= FS_RULE_MAX;
+      const bool narrowEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_MAX && c2 <= FS_RULE_MAX;
 
-      if (m_learner.complete(FS_WINS_MIN) && small)
+      if (m_learner.complete(FS_WINS_MIN) && narrowEnough)
       {
         finishLearning(false, frame);
         return;
