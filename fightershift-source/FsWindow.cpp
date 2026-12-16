@@ -26,6 +26,8 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   , m_baseDir(baseDir)
 {
   setWindowTitle("Mix-Up");
+  /* derailleur-style: games are started from the Start Game page */
+
   resize(1100, 780);
 
   const QVector<FsRom> roms = fs_scan_roms(baseDir + "/roms", baseDir + "/profiles");
@@ -47,18 +49,17 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
     connect(game, &FsGame::stageChanged, this, &FsWindow::onStageChanged);
     connect(game, &FsGame::setupFinished, this, &FsWindow::onSetupFinished);
     connect(game, &FsGame::winnerDetected, this, &FsWindow::onWinnerDetected);
-    connect(game, &FsGame::replayProgress, this, [this, game](int percent) {
-      if (game == m_current && m_stack->currentWidget() == m_status)
-        setStatus(QString("%1\nGetting to character select: %2%")
-          .arg(game->rom().name).arg(percent));
-    });
-    connect(game, &FsGame::logMessage, this, [](const QString &m) {
+    /* replayProgress isn't shown: the loading card keeps its first words */
+    connect(game, &FsGame::logMessage, this, [this](const QString &m) {
       fprintf(stderr, "[mixup] %s\n", qPrintable(m));
 
-      /* Also kept in mixup.log next to the program, with times */
+      /* Also kept in mixup.log next to the program, with times, and shown on the
+       * Log page */
+      const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") + m;
       QFile log("mixup.log");
       if (log.open(QIODevice::Append | QIODevice::Text))
-        log.write((QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") + m + "\n").toUtf8());
+        log.write((line + "\n").toUtf8());
+      emit logLine(line);
     });
     m_games << game;
   }
@@ -205,12 +206,25 @@ void FsWindow::updateLabels()
 
 FsGame *FsWindow::pickNext()
 {
-  QList<FsGame *> choices = m_games;
+  QList<FsGame *> choices;
+
+  /* The game filter: only games left ticked go in the pool */
+  for (FsGame *g : m_games)
+    if (!m_disabled.contains(g->rom().name))
+      choices << g;
+  if (choices.isEmpty())
+    choices << (m_current ? m_current : m_games.first());
 
   /* Never the same game twice in a row, if there is a choice */
   if (choices.size() > 1)
     choices.removeAll(m_current);
   return choices.at(QRandomGenerator::global()->bounded(choices.size()));
+}
+
+void FsWindow::startWithHost(FsGame *host)
+{
+  m_host = host;
+  startMatch();
 }
 
 void FsWindow::startMatch()
@@ -219,8 +233,12 @@ void FsWindow::startMatch()
   m_score[0] = m_score[1] = 0;
   m_current = nullptr;
   m_setupQueue.clear();
+  /* Games that will be played need their one-time setup first: the host and
+   * every game the filter leaves in the pool. The host goes first. */
+  if (m_host && m_host->needsSetup())
+    m_setupQueue << m_host;
   for (FsGame *g : m_games)
-    if (g->needsSetup())
+    if (g != m_host && g->needsSetup() && !m_disabled.contains(g->rom().name))
       m_setupQueue << g;
   m_setupTotal = m_setupQueue.size();
   m_startButton->hide();
@@ -244,7 +262,8 @@ void FsWindow::advance()
     next = m_setupQueue.takeFirst();
   else
   {
-    next = pickNext();
+    /* Round 1 is the host the player chose; after that, the filtered pool */
+    next = (m_round == 0 && m_host) ? m_host : pickNext();
     m_round++;
   }
 
@@ -394,7 +413,17 @@ void FsWindow::resizeEvent(QResizeEvent *event)
 
 void FsWindow::closeEvent(QCloseEvent *event)
 {
+  /* Closing the game window ends the session; the Start Game page is still open */
+  m_token++;
   for (FsGame *g : m_games)
     g->shutdown();
+  m_current = nullptr;
+  m_host = nullptr;
+  m_inSetup = false;
+  m_setupQueue.clear();
+  m_banner->hide();
+  m_setupBar->hide();
+  m_stack->setCurrentWidget(m_status);
   QMainWindow::closeEvent(event);
+  emit sessionEnded();
 }

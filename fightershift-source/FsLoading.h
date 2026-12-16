@@ -24,7 +24,6 @@ protected:
   void hideEvent(QHideEvent *event) override;
 
 private:
-  QPixmap m_wordmark;
   QPixmap m_emblem;
   QTimer m_tick;
   QElapsedTimer m_shown;

@@ -1,4 +1,9 @@
+#include "FsGameFilter.h"
+#include "FsHostPicker.h"
+#include "FsToolWindow.h"
 #include "FsWindow.h"
+
+#include <QPlainTextEdit>
 
 #include <QApplication>
 #include <QIcon>
@@ -47,8 +52,41 @@ int main(int argc, char *argv[])
     }
   }
 
+  /* derailleur's layout: a window of pages (Log, Start Game, Game Filter), and
+   * the game in its own window once a host is chosen */
   FsWindow window(baseDir);
+  FsToolWindow tools;
+  auto *log = new QPlainTextEdit();
+  QStringList names;
 
-  window.showMaximized();
+  for (FsGame *g : window.games())
+    names << g->rom().name;
+
+  auto *picker = new FsHostPicker(baseDir, window.games());
+  auto *filter = new FsGameFilter(names);
+
+  log->setReadOnly(true);
+  log->setMaximumBlockCount(5000);
+  tools.addTool(QObject::tr("Log"), log);
+  tools.addTool(QObject::tr("Start Game"), picker);
+  tools.addTool(QObject::tr("Game Filter"), filter);
+  tools.selectTool(picker);
+  tools.setCloseBlocker(&window);
+
+  QObject::connect(&window, &FsWindow::logLine, log, &QPlainTextEdit::appendPlainText);
+  QObject::connect(filter, &FsGameFilter::filterChanged, &window, &FsWindow::setDisabledGames);
+  QObject::connect(picker, &FsHostPicker::hostChosen, &window, [&](FsGame *host) {
+    window.setDisabledGames(filter->disabled());
+    picker->setEnabled(false);
+    window.showMaximized();
+    window.raise();
+    window.activateWindow();
+    window.startWithHost(host);
+  });
+  QObject::connect(&window, &FsWindow::sessionEnded, picker, [&]() { picker->setEnabled(true); });
+
+  filter->restoreLastList();
+  window.setDisabledGames(filter->disabled());
+  tools.show();
   return app.exec();
 }

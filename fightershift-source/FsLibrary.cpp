@@ -27,6 +27,11 @@ static const QMap<QString, QString> &extensionCores()
   return map;
 }
 
+QString fs_core_for_extension(const QString &ext)
+{
+  return extensionCores().value(ext.toLower());
+}
+
 QString fs_core_file(const QString &coresDir, const QString &core)
 {
   static const QMap<QString, QString> names = {

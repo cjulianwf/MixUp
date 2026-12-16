@@ -15,6 +15,9 @@ struct FsRom
 /// Every game file in `romsDir` that one of the bundled cores can run
 QVector<FsRom> fs_scan_roms(const QString &romsDir, const QString &profilesDir);
 
+/// The core that runs files with this extension ("rvz", "chd"...), or empty
+QString fs_core_for_extension(const QString &ext);
+
 /// The libretro core file for a core name, inside `coresDir`
 QString fs_core_file(const QString &coresDir, const QString &core);
 

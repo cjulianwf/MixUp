@@ -4,6 +4,7 @@
 #include "FsGame.h"
 
 #include <QList>
+#include <QSet>
 #include <QMainWindow>
 
 class QLabel;
@@ -20,6 +21,18 @@ public:
   FsWindow(const QString &baseDir, QWidget *parent = nullptr);
 
   bool hasGames() const { return !m_games.isEmpty(); }
+  const QList<FsGame *> &games() const { return m_games; }
+  bool running() const { return m_current != nullptr; }
+
+  /// Start a match with `host` as round 1 (derailleur's "Choose Host")
+  void startWithHost(FsGame *host);
+
+  /// Games left out of the pool by the game filter, by name
+  void setDisabledGames(const QSet<QString> &names) { m_disabled = names; }
+
+signals:
+  void logLine(const QString &line);
+  void sessionEnded();
 
 protected:
   void resizeEvent(QResizeEvent *event) override;
@@ -51,6 +64,8 @@ private:
   int m_manualToken = -1; // a hand-scored switch is already on its way
   int m_score[2] = { 0, 0 };
   int m_setupTotal = 0;
+  FsGame *m_host = nullptr;
+  QSet<QString> m_disabled;
   bool m_inSetup = false;
 
   QStackedWidget *m_stack = nullptr;
