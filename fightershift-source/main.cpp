@@ -22,6 +22,6 @@ int main(int argc, char *argv[])
 
   FsWindow window(baseDir);
 
-  window.show();
+  window.showMaximized();
   return app.exec();
 }
