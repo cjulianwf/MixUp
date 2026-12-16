@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/mixup">
+    <file>mixup_icon.png</file>
+  </qresource>
+</RCC>

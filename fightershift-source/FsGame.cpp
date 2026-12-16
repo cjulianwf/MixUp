@@ -1,5 +1,9 @@
 #include "FsGame.h"
 
+#include <QFile>
+#include <QRandomGenerator>
+#include <QSet>
+
 #include <QDir>
 #include <QFileInfo>
 #include <QRetroAudio.h>
@@ -15,10 +19,16 @@
 #define FS_ARM_FRAMES 60             // the result must read "off" this long before it may fire
 #define FS_PLAY_SAMPLE_EVERY 120     // frames between "still fighting" samples
 #define FS_RULE_MAX 48               // learning is done when each rule is this small
+#define FS_RULE_BIG 6000             // ...or, after FS_WINS_BIG wins each, this small
+#define FS_RULE_STORE 1500           // at most this many values are kept per rule
 #define FS_WINS_MIN 3                // at least this many wins of each player
-#define FS_WINS_GIVEUP 10            // after this many each, fall back to scoring by hand
+#define FS_WINS_BIG 6                // wins each before a larger rule is accepted
+#define FS_WINS_GIVEUP 12            // after this many each, fall back to scoring by hand
 #define FS_MAX_SNAPSHOT_BYTES (48u * 1024u * 1024u)
 #define FS_STICK_TO_DPAD 16000
+#define FS_DOLPHIN_BOOT_FRAMES 120   // derailleur: Dolphin runs this many frames before a state is loaded
+#define FS_WARMUP_MIN 30             // idle frames after a state load (so the RNG differs)
+#define FS_WARMUP_RANGE 150
 
 FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   : QObject(parent)
@@ -136,6 +146,15 @@ bool FsGame::boot(QString *error)
     return fail("Could not load the game: " + m_rom.path);
   }
 
+  m_restoreState = !m_skipRestore && m_profile.hasMacro && checkpointsEnabled() &&
+                   QFile::exists(statePath());
+  m_skipRestore = false;
+  m_stateResult = 0;
+  m_restoreTries = 0;
+  m_restoreAt = FS_DOLPHIN_BOOT_FRAMES;
+  m_bootTimer.start();
+  emit logMessage(QString("boot %1: %2").arg(m_rom.name, m_restoreState ? "from checkpoint" : "full boot"));
+
   m_booted = true;
   m_phase = m_profile.hasMacro ? ReplayMacro : Recording;
   m_core->startCore();
@@ -151,6 +170,67 @@ void FsGame::shutdown()
   m_core->unloadCore();
   m_booted = false;
   m_stage = FsStagePlay;
+}
+
+/* ----------------------------------------------------------- checkpoint */
+
+QString FsGame::statePath() const
+{
+  QString path = m_rom.profilePath;
+
+  if (path.endsWith(".json", Qt::CaseInsensitive))
+    path.chop(5);
+  return path + ".state";
+}
+
+bool FsGame::checkpointsEnabled() const
+{
+  /* Only Dolphin boots slowly enough to need it. Creating a file called
+   * NO-QUICK-LOAD.txt next to the program switches it off. */
+  return m_rom.core == "dolphin" && !QFile::exists("NO-QUICK-LOAD.txt");
+}
+
+void FsGame::restoreState()
+{
+  if (!m_core || !m_booted || m_phase.load() != Restoring)
+    return;
+  m_stateResult = m_core->unserializeFromFile(statePath()) ? 1 : -1;
+}
+
+void FsGame::saveCheckpoint()
+{
+  if (!m_core || !m_booted)
+    return;
+
+  const int phase = m_phase.load();
+  if (phase != Learning && phase != Playing)
+    return;
+
+  const QString path = statePath();
+  const QString tmp = path + ".tmp";
+
+  QFileInfo(path).dir().mkpath(".");
+  QElapsedTimer timer;
+  timer.start();
+  if (m_core->serializeToFile(tmp, false))
+  {
+    const qint64 bytes = QFileInfo(tmp).size();
+    QFile::remove(path);
+    QFile::rename(tmp, path);
+    emit logMessage(QString("checkpoint saved (%1 MB, %2 ms)").arg(bytes / 1048576).arg(timer.elapsed()));
+  }
+  else
+    QFile::remove(tmp);
+}
+
+void FsGame::fallbackBoot()
+{
+  if (!m_booted)
+    return;
+  emit logMessage("checkpoint could not be loaded: booting the long way");
+  QFile::remove(statePath());
+  m_skipRestore = true;
+  boot();
 }
 
 void FsGame::requestMacroDone()
@@ -313,7 +393,8 @@ void FsGame::learnStatus()
   else if (w2 < FS_WINS_MIN)
     next = "Play another round and let PLAYER 2 win it.";
   else
-    next = "Play another round (either player can win). The program is still narrowing it down.";
+    next = QString("Play another round (either player can win). Still narrowing it down "
+                   "(%1 / %2 possibilities left).").arg(c1).arg(c2);
 
   emit logMessage(QString("learn: P1 wins=%1 (%2 candidates), P2 wins=%3 (%4 candidates)")
     .arg(w1).arg(c1).arg(w2).arg(c2));
@@ -322,7 +403,8 @@ void FsGame::learnStatus()
     QString("SETUP 2 of 2 - Learning who wins.  Recorded so far: Player 1 wins %1, Player 2 wins %2 "
             "(needs at least %3 of each).\n%4  As soon as the round is over and the result shows, "
             "press the matching button (F5 = Player 1 won, F6 = Player 2 won).  "
-            "Pressed the wrong one? Press F7 to undo it.")
+            "Pressed the wrong one? Press F7 to undo it.\n"
+            "TIP: pick DIFFERENT characters, sides and stages each round - it learns much faster.")
       .arg(w1).arg(w2).arg(FS_WINS_MIN).arg(next));
 }
 
@@ -351,8 +433,8 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     std::lock_guard<std::mutex> lock(m_profileLock);
 
     m_profile.manualScoring = manual;
-    m_profile.rules[0] = manual ? QVector<FsCandidate>() : m_learner.rule(1, FS_RULE_MAX);
-    m_profile.rules[1] = manual ? QVector<FsCandidate>() : m_learner.rule(2, FS_RULE_MAX);
+    m_profile.rules[0] = manual ? QVector<FsCandidate>() : m_learner.rule(1, FS_RULE_STORE);
+    m_profile.rules[1] = manual ? QVector<FsCandidate>() : m_learner.rule(2, FS_RULE_STORE);
     m_profile.hasRules = true;
   }
   emit profileChanged();
@@ -377,29 +459,44 @@ QVector<FsCandidate> FsGame::trueNow(int rule)
   return now;
 }
 
+/* Character select has been reached: hand the game over to the players */
+void FsGame::handOver(quint32 frame)
+{
+  emit logMessage(QString("ready at frame %1 after %2 ms")
+    .arg(frame).arg(m_bootTimer.elapsed()));
+  releaseInput(m_core->input()->joypads());
+  m_core->setFastForwarding(false);
+  if (QRetroAudio *audio = m_core->audio())
+    audio->setMute(false);
+
+  if (m_profile.hasRules)
+    enterPhase(Playing, frame);
+  else
+  {
+    enterPhase(Learning, frame);
+    m_noSampleUntil = frame + 120;
+    learnStatus();
+  }
+  emit playable();
+}
+
 /* Forgets values that were seen "true" at a moment no round could have ended */
 void FsGame::dropCandidates(const QVector<FsCandidate> &drop)
 {
   std::lock_guard<std::mutex> lock(m_profileLock);
+  QSet<quint64> bad;
   bool changed = false;
+
+  for (const FsCandidate &d : drop)
+    bad.insert((static_cast<quint64>(d.addr) << 8) | d.value);
 
   for (int r = 0; r < 2; r++)
   {
     QVector<FsCandidate> kept;
 
     for (const FsCandidate &c : m_profile.rules[r])
-    {
-      bool bad = false;
-
-      for (const FsCandidate &d : drop)
-        if (d.addr == c.addr && d.value == c.value)
-        {
-          bad = true;
-          break;
-        }
-      if (!bad)
+      if (!bad.contains((static_cast<quint64>(c.addr) << 8) | c.value))
         kept.append(c);
-    }
     /* Never prune a rule down to nothing */
     if (!kept.isEmpty() && kept.size() != m_profile.rules[r].size())
     {
@@ -450,6 +547,13 @@ void FsGame::onFrame()
       QRetroAudio *audio = m_core->audio();
       if (audio)
         audio->setMute(true);
+
+      if (m_restoreState)
+      {
+        m_phase = Restoring;
+        phase = Restoring;
+        m_core->setFastForwarding(true);
+      }
     }
   }
 
@@ -483,6 +587,8 @@ void FsGame::onFrame()
         m_noSampleUntil = frame + 120;
         learnStatus();
       }
+      if (checkpointsEnabled())
+        QMetaObject::invokeMethod(this, &FsGame::saveCheckpoint, Qt::QueuedConnection);
       return;
     }
     break;
@@ -498,23 +604,55 @@ void FsGame::onFrame()
 
     if (frame >= m_profile.macroEnd)
     {
-      releaseInput(pads);
-      m_core->setFastForwarding(false);
-      if (QRetroAudio *audio = m_core->audio())
-        audio->setMute(false);
-
-      if (m_profile.hasRules)
-        enterPhase(Playing, frame);
-      else
-      {
-        enterPhase(Learning, frame);
-        m_noSampleUntil = frame + 120;
-        learnStatus();
-      }
-      emit playable();
+      handOver(frame);
+      if (checkpointsEnabled())
+        QMetaObject::invokeMethod(this, &FsGame::saveCheckpoint, Qt::QueuedConnection);
       return;
     }
     break;
+  }
+
+  case Restoring:
+  {
+    if (frame == m_restoreAt)
+      QMetaObject::invokeMethod(this, &FsGame::restoreState, Qt::QueuedConnection);
+
+    const int result = m_stateResult.load();
+
+    if (result > 0)
+    {
+      /* A random stretch of idle frames, so the game's own randomness differs each time */
+      m_warmupStart = frame;
+      m_warmupEnd = frame + FS_WARMUP_MIN + QRandomGenerator::global()->bounded(FS_WARMUP_RANGE);
+      emit logMessage(QString("checkpoint loaded at frame %1 (%2 ms), idling %3 frames")
+        .arg(frame).arg(m_bootTimer.elapsed()).arg(m_warmupEnd - frame));
+      m_phase = Warmup;
+    }
+    else if (result < 0)
+    {
+      if (++m_restoreTries < 3)
+      {
+        m_stateResult = 0;
+        m_restoreAt = frame + 60;
+      }
+      else
+      {
+        m_phase = Idle;
+        QMetaObject::invokeMethod(this, &FsGame::fallbackBoot, Qt::QueuedConnection);
+      }
+    }
+    return;
+  }
+
+  case Warmup:
+  {
+    releaseInput(pads);
+    if (frame % 30 == 0)
+      emit replayProgress(50 + static_cast<int>(50.0 * (frame - m_warmupStart) /
+                                                qMax<quint32>(1, m_warmupEnd - m_warmupStart)));
+    if (frame >= m_warmupEnd)
+      handOver(frame);
+    return;
   }
 
   case Learning:
@@ -561,8 +699,13 @@ void FsGame::onFrame()
       }
 
       const bool narrowEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_MAX && c2 <= FS_RULE_MAX;
+      /* Some games keep many values that all say "this player won" (a rule that is
+       * big but still consistent). With enough rounds seen, a big rule is fine: the
+       * detector needs a large share of it to be true at once. */
+      const bool bigEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_BIG && c2 <= FS_RULE_BIG &&
+                             w1 >= FS_WINS_BIG && w2 >= FS_WINS_BIG;
 
-      if (m_learner.complete(FS_WINS_MIN) && narrowEnough)
+      if (m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough))
       {
         finishLearning(false, frame);
         return;
@@ -627,7 +770,8 @@ void FsGame::onFrame()
     for (int r = 0; r < 2; r++)
     {
       const int n = m_profile.rules[r].size();
-      const int needed = (n <= 1) ? 1 : qMax(2, (n + 4) / 5); /* 20%, at least 2 */
+      /* 20% of a small rule (at least 2); 35% of a big one */
+      const int needed = (n <= 1) ? 1 : (n <= FS_RULE_MAX) ? qMax(2, (n + 4) / 5) : (n * 35 + 99) / 100;
 
       hits[r] = trueNow(r).size();
       active[r] = n > 0 && hits[r] >= needed;

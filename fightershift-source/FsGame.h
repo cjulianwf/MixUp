@@ -5,6 +5,7 @@
 #include "FsLibrary.h"
 #include "FsProfile.h"
 
+#include <QElapsedTimer>
 #include <atomic>
 #include <mutex>
 #include <QObject>
@@ -73,6 +74,8 @@ private:
     Idle,
     Recording,
     ReplayMacro,
+    Restoring, // loading the saved character-select checkpoint
+    Warmup,    // a few idle frames so every start plays out differently
     Learning,
     Playing,
     Done
@@ -93,6 +96,14 @@ private:
   void pruneTrueNow();
   void setStage(int stage, const QString &text);
 
+  /* Checkpoint at character select: later loads take seconds instead of minutes */
+  QString statePath() const;
+  bool checkpointsEnabled() const;
+  void restoreState();    // GUI thread (queued from the timing thread)
+  void saveCheckpoint();  // GUI thread (queued from the timing thread)
+  void fallbackBoot();    // GUI thread: the checkpoint failed, boot the long way
+  void handOver(quint32 frame); // character select reached: start play or learning
+
   FsRom m_rom;
   QString m_corePath;
   QPointer<QRetro> m_core;
@@ -108,6 +119,14 @@ private:
   std::atomic<int> m_labelRequested{ 0 };
   std::atomic<bool> m_pruneRequested{ false };
   std::atomic<bool> m_undoRequested{ false };
+  std::atomic<int> m_stateResult{ 0 }; // 0 waiting, 1 loaded, -1 failed
+  bool m_restoreState = false;         // this boot starts from the checkpoint
+  bool m_skipRestore = false;          // set after a failed checkpoint
+  quint32 m_restoreAt = 0;
+  int m_restoreTries = 0;
+  QElapsedTimer m_bootTimer;
+  quint32 m_warmupStart = 0;
+  quint32 m_warmupEnd = 0;
 
   /* Timing-thread state */
   quint32 m_frame = 0;

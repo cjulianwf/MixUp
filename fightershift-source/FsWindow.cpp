@@ -1,5 +1,7 @@
 #include "FsWindow.h"
 
+#include <QDateTime>
+
 #include "FsLibrary.h"
 
 #include <QAction>
@@ -22,7 +24,7 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   : QMainWindow(parent)
   , m_baseDir(baseDir)
 {
-  setWindowTitle("Fighter Shifter");
+  setWindowTitle("Mix-Up");
   resize(1100, 780);
 
   const QVector<FsRom> roms = fs_scan_roms(baseDir + "/roms", baseDir + "/profiles");
@@ -50,7 +52,12 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
           .arg(game->rom().name).arg(percent));
     });
     connect(game, &FsGame::logMessage, this, [](const QString &m) {
-      fprintf(stderr, "[fightershift] %s\n", qPrintable(m));
+      fprintf(stderr, "[mixup] %s\n", qPrintable(m));
+
+      /* Also kept in mixup.log next to the program, with times */
+      QFile log("mixup.log");
+      if (log.open(QIODevice::Append | QIODevice::Text))
+        log.write((QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") + m + "\n").toUtf8());
     });
     m_games << game;
   }

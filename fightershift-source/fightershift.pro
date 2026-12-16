@@ -1,6 +1,6 @@
 QT       += core gui widgets gui-private
 CONFIG   += c++17
-TARGET    = fightershift
+TARGET    = MixUp
 TEMPLATE  = app
 
 # QRetro, configured the same way derailleur does it
@@ -14,3 +14,7 @@ include(QRetro/QRetro.pri)
 
 SOURCES += main.cpp FsLearner.cpp FsProfile.cpp FsLibrary.cpp FsGame.cpp FsWindow.cpp
 HEADERS += FsLearner.h FsProfile.h FsLibrary.h FsGame.h FsWindow.h
+
+# The icon shown on the exe (Windows) and in the window
+RC_ICONS   = mixup.ico
+RESOURCES += mixup_icon.qrc

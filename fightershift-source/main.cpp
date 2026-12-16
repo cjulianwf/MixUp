@@ -1,6 +1,7 @@
 #include "FsWindow.h"
 
 #include <QApplication>
+#include <QIcon>
 #include <QDir>
 #include <QMessageBox>
 
@@ -13,6 +14,7 @@ int main(int argc, char *argv[])
 #endif
 
   QApplication app(argc, argv);
+  app.setWindowIcon(QIcon(":/mixup/mixup_icon.png"));
   const QString baseDir = QCoreApplication::applicationDirPath();
 
   /* QRetro keeps its system/save folders under the working directory */
