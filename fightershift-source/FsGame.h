@@ -1,6 +1,7 @@
 #ifndef FS_GAME_H
 #define FS_GAME_H
 
+#include <QSet>
 #include "FsLearner.h"
 #include "FsLibrary.h"
 #include "FsProfile.h"
@@ -158,6 +159,11 @@ private:
     quint32 frame;
     QVector<FsCandidate> trues;
   };
+  /* Learned values seen reading "false" during this fight. Only those may count
+   * toward a result: a value that is true the whole fight (this stage, these
+   * characters) is not a round ending. */
+  QSet<quint64> m_seenFalse;
+  int m_eligible[2] = { 0, 0 };
   QVector<TrueSample> m_playSamples; // what read as "true" while a fight was certainly going on
 };
 

@@ -451,6 +451,8 @@ void FsGame::enterPhase(Phase phase, quint32 frame)
     m_lowFrames = 0;
     m_streak[0] = m_streak[1] = 0;
     m_playSamples.clear();
+    m_seenFalse.clear();
+    m_eligible[0] = m_eligible[1] = 0;
 
     if (m_profile.manualScoring)
       setStage(FsStageManual,
@@ -874,6 +876,34 @@ void FsGame::onFrame()
       return;
     }
 
+    /* Count, per player, the learned values that are true now AND have read false
+     * at some point in this fight. A real round end flips values from false to
+     * true. Values that stay true from the start of the fight (they describe the
+     * stage or the characters, not the result) can't fire a win. */
+    int flipped[2] = { 0, 0 };
+
+    for (int r = 0; r < 2; r++)
+    {
+      int eligible = 0;
+
+      for (const FsCandidate &c : m_profile.rules[r])
+      {
+        const quint64 key = (static_cast<quint64>(c.addr) << 8) | c.value;
+        quint8 v = 0;
+        const bool isTrue = m_core->memory().readValue<quint8>(&v, c.addr) && v == c.value;
+
+        if (!isTrue)
+          m_seenFalse.insert(key);
+        if (m_seenFalse.contains(key))
+        {
+          eligible++;
+          if (isTrue)
+            flipped[r]++;
+        }
+      }
+      m_eligible[r] = eligible;
+    }
+
     /* How many of each player's learned values are true right now. Most of a rule
      * is true at a real round end; almost none of it is at any other time. */
     int hits[2] = { 0, 0 };
@@ -882,11 +912,12 @@ void FsGame::onFrame()
 
     for (int r = 0; r < 2; r++)
     {
-      const int n = m_profile.rules[r].size();
+      /* Measured against the values that can still change this fight */
+      const int n = m_eligible[r];
       /* 20% of a small rule (at least 2); half of a big one */
-      const int needed = (n <= 1) ? 1 : (n <= FS_RULE_MAX) ? qMax(2, (n + 4) / 5) : (n + 1) / 2;
+      const int needed = (n <= 1) ? 2 : (n <= FS_RULE_MAX) ? qMax(2, (n + 4) / 5) : (n + 1) / 2;
 
-      hits[r] = trueNow(r).size();
+      hits[r] = flipped[r];
       share[r] = n > 0 ? double(hits[r]) / n : 0.0;
       active[r] = n > 0 && hits[r] >= needed;
     }
@@ -940,9 +971,10 @@ void FsGame::onFrame()
       if (!drop.isEmpty())
         dropCandidates(drop);
 
-      emit logMessage(QString("detected: player %1 won (P1 rule %2 of %3 true, P2 rule %4 of %5 true)")
-        .arg(winner).arg(hits[0]).arg(m_profile.rules[0].size())
-        .arg(hits[1]).arg(m_profile.rules[1].size()));
+      emit logMessage(QString("detected: player %1 won (P1 rule %2 of %3 flipped true, %4 values; "
+                              "P2 rule %5 of %6 flipped true, %7 values)")
+        .arg(winner).arg(hits[0]).arg(m_eligible[0]).arg(m_profile.rules[0].size())
+        .arg(hits[1]).arg(m_eligible[1]).arg(m_profile.rules[1].size()));
       enterPhase(Done, frame);
       emit winnerDetected(winner);
     }
