@@ -73,9 +73,9 @@ static QPixmap fs_card(const QString &name, const QString &system)
   p.setPen(Qt::white);
   p.drawText(r.adjusted(14, 10, -14, -40), Qt::AlignCenter | Qt::TextWordWrap, name);
 
-  QFont small;
-  small.setPixelSize(20);
-  p.setFont(small);
+  QFont smallFont;
+  smallFont.setPixelSize(20);
+  p.setFont(smallFont);
   p.setPen(QColor(255, 255, 255, 200));
   p.drawText(r.adjusted(10, 0, -10, -10), Qt::AlignHCenter | Qt::AlignBottom, system);
   p.end();

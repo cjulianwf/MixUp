@@ -50,13 +50,13 @@ void FsLoading::paintEvent(QPaintEvent *)
   QFont big = font();
   big.setPixelSize(qMax(20, h / 16));
   big.setBold(true);
-  QFont small = font();
-  small.setPixelSize(qMax(14, h / 30));
+  QFont smallFont = font();
+  smallFont.setPixelSize(qMax(14, h / 30));
 
   int total = 0;
   const int flags = Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap;
   auto lineHeight = [&](int i) {
-    return QFontMetrics(i == 0 ? big : small).boundingRect(QRect(0, 0, w - 80, 10000), flags, lines[i]).height();
+    return QFontMetrics(i == 0 ? big : smallFont).boundingRect(QRect(0, 0, w - 80, 10000), flags, lines[i]).height();
   };
   for (int i = 0; i < lines.size(); i++)
     total += lineHeight(i) + h / 80;
@@ -65,7 +65,7 @@ void FsLoading::paintEvent(QPaintEvent *)
 
   for (int i = 0; i < lines.size(); i++)
   {
-    const QFont &f = (i == 0) ? big : small;
+    const QFont &f = (i == 0) ? big : smallFont;
     const int lh = lineHeight(i);
     const QRect r(40, y, w - 80, lh);
 
