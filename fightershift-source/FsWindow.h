@@ -47,6 +47,7 @@ private:
   FsGame *m_current = nullptr;
   int m_round = 0;
   int m_token = 0;
+  int m_manualToken = -1; // a hand-scored switch is already on its way
   int m_score[2] = { 0, 0 };
   int m_setupTotal = 0;
   bool m_inSetup = false;

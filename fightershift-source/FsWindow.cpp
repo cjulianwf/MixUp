@@ -338,9 +338,27 @@ void FsWindow::manualWinner(int player)
     m_current->requestLabel(player);
   else if ((m_current->stage() == FsStagePlay || m_current->stage() == FsStageManual) && !m_inSetup)
   {
-    /* Emergency fallback: score it by hand */
+    /* Score it by hand. If the program has learned rules for this game, the
+     * press also corrects them (a missed round, or the wrong player credited),
+     * so give the game a moment to read its memory before switching. */
+    if (m_manualToken == m_token)
+      return; /* already scored, switching in a moment */
+
+    const int token = ++m_token;
+
+    m_manualToken = token;
     m_score[player - 1]++;
-    advance();
+    if (m_current->stage() == FsStagePlay)
+    {
+      m_current->requestTeach(player);
+      updateLabels();
+      QTimer::singleShot(300, this, [this, token]() {
+        if (token == m_token)
+          advance();
+      });
+    }
+    else
+      advance();
   }
 }
 

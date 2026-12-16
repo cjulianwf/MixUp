@@ -122,6 +122,8 @@ bool FsGame::boot(QString *error)
   m_labelRequested = 0;
   m_pruneRequested = false;
   m_undoRequested = false;
+  m_teachRequested = 0;
+  m_speedFrame = 0;
   m_hasBefore = false;
   m_stage = FsStagePlay;
 
@@ -138,7 +140,18 @@ bool FsGame::boot(QString *error)
     /* Native resolution keeps the fast-forwarded menu replay quick. Change "1" to "2"
      * for a sharper picture (the replay gets slower). */
     m_core->options()->setOptionValue("dolphin_efb_scale", "1");
+    /* derailleur's defaults for every GameCube game (DrRetro::applyQuirks):
+     * "Skip EFB copy to RAM" on and normal texture cache accuracy. Both are
+     * big speed settings, and options persist in the core's config.ini, so set
+     * them every boot instead of relying on whatever was saved last. */
+    m_core->options()->setOptionValue("dolphin_efb_to_texture", "enabled");
+    m_core->options()->setOptionValue("dolphin_texture_cache_accuracy", "128");
   }
+
+  /* derailleur (SonicShuffleHost): Flycast crashes if its content loads before
+   * the game window has a native surface, so make sure it has one. */
+  if (m_rom.core == "flycast")
+    m_core->create();
 
   if (!m_core->loadContent(m_rom.path.toUtf8().constData()))
   {
@@ -254,6 +267,12 @@ void FsGame::requestPrune()
   m_pruneRequested = true;
 }
 
+void FsGame::requestTeach(int player)
+{
+  if (player == 1 || player == 2)
+    m_teachRequested = player;
+}
+
 void FsGame::setStage(int stage, const QString &text)
 {
   m_stage = stage;
@@ -333,8 +352,22 @@ FsSnapshot FsGame::captureSnapshot()
   QVector<const char *> seen;
   size_t total = 0;
 
-  if (!map || !map->descriptors)
+  if (!map || !map->descriptors || map->num_descriptors == 0)
+  {
+    /* Cores without a memory map (Flycast, mupen64plus-next) only expose their
+     * main RAM, which QRetro reads from address 0. Snapshot that instead. */
+    QByteArray ram(FS_MAX_SNAPSHOT_BYTES, Qt::Uninitialized);
+    const size_t got = m_core->memory().readBuffer(ram.data(), 0, static_cast<size_t>(ram.size()));
+
+    if (got > 0)
+    {
+      FsRegion region;
+      region.start = 0;
+      region.data = QByteArray(ram.constData(), static_cast<int>(got)); /* only what was read */
+      snapshot.append(region);
+    }
     return snapshot;
+  }
 
   for (unsigned i = 0; i < map->num_descriptors; i++)
   {
@@ -517,6 +550,58 @@ void FsGame::pruneTrueNow()
     dropCandidates(drop);
 }
 
+/* The player says "player X won this round" while the result is showing,
+ * because the program missed it or credited the wrong player. Apply the same
+ * test the learner uses to the saved rules:
+ *  - the winner's values must all be true at that player's win, so the ones
+ *    that are false right now are dropped;
+ *  - the other player's values must all be false at this player's win, so the
+ *    ones that are true right now are dropped.
+ * Every correction makes the rules smaller and more exact. */
+void FsGame::teach(int player)
+{
+  const int win = player - 1;
+  const int lose = 1 - win;
+  const QVector<FsCandidate> winTrue = trueNow(win);
+  const QVector<FsCandidate> loseTrue = trueNow(lose);
+  int before[2];
+  int after[2];
+
+  {
+    std::lock_guard<std::mutex> lock(m_profileLock);
+
+    before[0] = m_profile.rules[0].size();
+    before[1] = m_profile.rules[1].size();
+
+    /* Only trust the press if some of the winner's rule reads true: a press
+     * long after the result screen would otherwise wipe out a good rule. */
+    if (winTrue.size() >= 2 && winTrue.size() < m_profile.rules[win].size())
+      m_profile.rules[win] = winTrue;
+
+    if (!loseTrue.isEmpty() && loseTrue.size() < m_profile.rules[lose].size())
+    {
+      QSet<quint64> bad;
+      QVector<FsCandidate> kept;
+
+      for (const FsCandidate &c : loseTrue)
+        bad.insert((static_cast<quint64>(c.addr) << 8) | c.value);
+      for (const FsCandidate &c : m_profile.rules[lose])
+        if (!bad.contains((static_cast<quint64>(c.addr) << 8) | c.value))
+          kept.append(c);
+      m_profile.rules[lose] = kept;
+    }
+
+    after[0] = m_profile.rules[0].size();
+    after[1] = m_profile.rules[1].size();
+  }
+  emit profileChanged();
+  emit logMessage(QString("correction: player %1 won. P1 rule %2 -> %3 values (%4 true), "
+                          "P2 rule %5 -> %6 values (%7 true)")
+    .arg(player)
+    .arg(before[0]).arg(after[0]).arg(win == 0 ? winTrue.size() : loseTrue.size())
+    .arg(before[1]).arg(after[1]).arg(win == 1 ? winTrue.size() : loseTrue.size()));
+}
+
 /* ---------------------------------------------------------------- frame */
 
 /* Timing thread, start of every emulated frame */
@@ -555,6 +640,33 @@ void FsGame::onFrame()
         m_core->setFastForwarding(true);
       }
     }
+  }
+
+  /* Real emulation speed, every 10 seconds of normal-speed play, for mixup.log.
+   * Full speed is about 60 frames per second for these games. */
+  if (phase == Recording || phase == Learning || phase == Playing || phase == Done)
+  {
+    if (m_speedFrame == 0 || !m_speedTimer.isValid())
+    {
+      m_speedTimer.start();
+      m_speedFrame = frame ? frame : 1;
+    }
+    else if (m_speedTimer.elapsed() >= 10000)
+    {
+      const double fps = (frame - m_speedFrame) * 1000.0 / m_speedTimer.elapsed();
+      emit logMessage(QString("speed: %1 frames per second").arg(fps, 0, 'f', 1));
+      m_speedTimer.restart();
+      m_speedFrame = frame;
+    }
+  }
+  else
+    m_speedFrame = 0;
+
+  /* A correction from the player while the round result is showing */
+  if (const int teachPlayer = m_teachRequested.exchange(0))
+  {
+    if ((phase == Playing || phase == Done) && !m_profile.manualScoring && m_profile.hasRules)
+      teach(teachPlayer);
   }
 
   /* The core changes its screen size while booting; ask the window to refit */
@@ -765,16 +877,30 @@ void FsGame::onFrame()
     /* How many of each player's learned values are true right now. Most of a rule
      * is true at a real round end; almost none of it is at any other time. */
     int hits[2] = { 0, 0 };
+    double share[2] = { 0.0, 0.0 };
     bool active[2] = { false, false };
 
     for (int r = 0; r < 2; r++)
     {
       const int n = m_profile.rules[r].size();
-      /* 20% of a small rule (at least 2); 35% of a big one */
-      const int needed = (n <= 1) ? 1 : (n <= FS_RULE_MAX) ? qMax(2, (n + 4) / 5) : (n * 35 + 99) / 100;
+      /* 20% of a small rule (at least 2); half of a big one */
+      const int needed = (n <= 1) ? 1 : (n <= FS_RULE_MAX) ? qMax(2, (n + 4) / 5) : (n + 1) / 2;
 
       hits[r] = trueNow(r).size();
+      share[r] = n > 0 ? double(hits[r]) / n : 0.0;
       active[r] = n > 0 && hits[r] >= needed;
+    }
+
+    /* A real win lights up the winner's rule far more than the other player's.
+     * When both read about the same, it is not a clear result: don't fire. */
+    if (active[0] && active[1])
+    {
+      if (share[0] >= 2.0 * share[1])
+        active[1] = false;
+      else if (share[1] >= 2.0 * share[0])
+        active[0] = false;
+      else
+        active[0] = active[1] = false;
     }
 
     /* Keep a few "still fighting" samples; if a result fires later, anything that was
@@ -814,6 +940,9 @@ void FsGame::onFrame()
       if (!drop.isEmpty())
         dropCandidates(drop);
 
+      emit logMessage(QString("detected: player %1 won (P1 rule %2 of %3 true, P2 rule %4 of %5 true)")
+        .arg(winner).arg(hits[0]).arg(m_profile.rules[0].size())
+        .arg(hits[1]).arg(m_profile.rules[1].size()));
       enterPhase(Done, frame);
       emit winnerDetected(winner);
     }

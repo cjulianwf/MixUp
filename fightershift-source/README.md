@@ -12,7 +12,8 @@ program notices who won, adds it to the score, and switches games by itself.
 
 1. Extract this folder anywhere.
 2. Copy your fighting games into the **roms** folder
-   (GameCube: .rvz .iso .gcm .gcz .ciso .wbfs   N64: .z64 .n64 .v64   GBA: .gba).
+   (GameCube/Wii: .rvz .iso .gcm .gcz .ciso .wbfs   N64: .z64 .n64 .v64
+   Dreamcast: .chd .cdi .gdi). `roms/README.txt` lists games to try.
 3. Run **MixUp.exe** and press Start.
 
 ### First time with each game (one-time setup, a few minutes per game)
@@ -40,7 +41,7 @@ game's file there to redo its setup.
 | F5 / F6 | setup | Player 1 / Player 2 won the round |
 | F7 | setup | Undo my last F5 / F6 (pressed the wrong one) |
 | F10 | playing | It switched too early (teaches it not to) |
-| F5 / F6 | playing | Emergency: score the round by hand and switch |
+| F5 / F6 | playing | Score the round by hand and switch. Also corrects the game's learned result: use it when a round end was missed, or right after it credited the wrong player |
 | F11 | any | Fullscreen |
 | F1 / F2 | any | Emulator options / controller setup (QRetro's own menus) |
 
@@ -53,8 +54,23 @@ game's file there to redo its setup.
 - **Menu replay lands on the wrong screen:** redo the menu part of setup (delete
   the profile). Don't touch the controller while a game is booting.
 - **Game window black / won't start:** check that `cores` has the emulator files
-  and `system` has the `dolphin-emu` folder.
+  (`flycast_libretro.dll` for Dreamcast) and `system` has the `dolphin-emu` folder.
 
+
+## Fixing a game's round detection while you play
+
+If a game misses a round end, or gives the round to the wrong player, press
+**F5** (Player 1 won) or **F6** (Player 2 won) **while the KO / result is still on
+screen**. It scores the round, switches games, and uses that moment to sharpen what
+it learned for that game, so it gets more exact each time you correct it. A
+detection now only fires when one player's result clearly reads stronger than the
+other's, and `mixup.log` records every detection and correction.
+
+## Speed
+
+GameCube games use derailleur's speed settings (Skip EFB copy to RAM on, normal
+texture cache accuracy). Every 10 seconds `mixup.log` records the real speed:
+about 60 frames per second is full speed.
 
 ## Tip for the "who won" setup
 

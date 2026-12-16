@@ -1,0 +1,87 @@
+MIX-UP - GAMES FOR THE ROMS FOLDER
+==================================
+
+Copy your fighting games into this folder and start MixUp.exe. Every game it
+finds here goes into the rotation, so the file names don't have to match the
+list below. You can name a file anything; Mix-Up shows the name without the
+"(USA)" style tags.
+
+The first time each game is played, Mix-Up runs a short one-time setup for it:
+you play to character select and press F9, then tell it who won a few rounds
+with F5 / F6. After that, the game is fully automatic.
+
+Formats
+ - GameCube : .rvz .iso .gcm .gcz .ciso   (Dolphin core)
+ - Wii      : .rvz .iso .wbfs             (Dolphin core)
+ - N64      : .z64 .n64 .v64              (mupen64plus core)
+ - Dreamcast: .chd .cdi .gdi              (Flycast core)
+
+Legend
+ [TESTED]  played with Mix-Up, round detection works
+ [ ]       should load, not tried yet. Tell us how it goes!
+
+-------------------------------------------------------------------------------
+GameCube
+-------------------------------------------------------------------------------
+[TESTED] Naruto - Clash of Ninja (USA).rvz
+[TESTED] Soulcalibur II (USA).rvz
+[ ] Naruto - Clash of Ninja 2 (USA).rvz
+[ ] Super Smash Bros. Melee (USA).rvz
+[ ] Capcom vs. SNK 2 EO (USA).rvz
+[ ] Dragon Ball Z - Budokai (USA).rvz
+[ ] Dragon Ball Z - Budokai 2 (USA).rvz
+[ ] Mortal Kombat - Deadly Alliance (USA).rvz
+[ ] Mortal Kombat - Deception (USA).rvz
+[ ] Bloody Roar - Primal Fury (USA).rvz
+[ ] Def Jam Vendetta (USA).rvz
+[ ] Def Jam - Fight for NY (USA).rvz
+[ ] Godzilla - Destroy All Monsters Melee (USA).rvz
+[ ] X-Men - Next Dimension (USA).rvz
+[ ] Ultimate Muscle - Legends vs. New Generation (USA).rvz
+
+-------------------------------------------------------------------------------
+Nintendo 64
+-------------------------------------------------------------------------------
+[ ] Super Smash Bros. (USA).z64
+[ ] Killer Instinct Gold (USA).z64
+[ ] Mortal Kombat Trilogy (USA).z64
+[ ] Mortal Kombat 4 (USA).z64
+[ ] ClayFighter 63 1-3 (USA).z64
+[ ] Mace - The Dark Age (USA).z64
+[ ] Fighters Destiny (USA).z64
+[ ] Flying Dragon (USA).z64
+[ ] Bio F.R.E.A.K.S. (USA).z64
+
+-------------------------------------------------------------------------------
+Wii  (not tried yet: Wii games may need their controller set up with F2)
+-------------------------------------------------------------------------------
+[ ] Super Smash Bros. Brawl (USA).rvz
+[ ] Tatsunoko vs. Capcom - Ultimate All-Stars (USA).rvz
+[ ] Naruto - Clash of Ninja Revolution (USA).rvz
+[ ] Dragon Ball Z - Budokai Tenkaichi 3 (USA).rvz
+[ ] Mortal Kombat - Armageddon (USA).rvz
+
+-------------------------------------------------------------------------------
+Dreamcast  (new: not tried yet. Uses Flycast, the core derailleur uses for
+Sonic Shuffle. .chd is the easiest format: one file per game)
+-------------------------------------------------------------------------------
+[ ] Marvel vs. Capcom 2 - New Age of Heroes (USA).chd
+[ ] Marvel vs. Capcom - Clash of Super Heroes (USA).chd
+[ ] Capcom vs. SNK - Millennium Fight 2000 (USA).chd
+[ ] Street Fighter III - 3rd Strike - Fight for the Future (USA).chd
+[ ] Street Fighter Alpha 3 (USA).chd
+[ ] Soulcalibur (USA).chd
+[ ] Dead or Alive 2 (USA).chd
+[ ] Power Stone (USA).chd
+[ ] Power Stone 2 (USA).chd
+[ ] Project Justice (USA).chd
+[ ] Mortal Kombat Gold (USA).chd
+
+Notes
+ - Use one file per game. GameCube/Wii games in several parts: convert them
+   to one .rvz with Dolphin. Dreamcast .gdi games come with extra track files:
+   keep them next to the .gdi, or use a single .chd instead.
+ - The emulator cores come from derailleur's "cores" folder. N64 needs
+   mupen64plus_next_libretro.dll and Dreamcast needs flycast_libretro.dll
+   in "cores".
+ - To redo a game's setup, delete its file in the "profiles" folder.

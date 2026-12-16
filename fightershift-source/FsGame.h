@@ -55,6 +55,7 @@ public:
   void requestLabel(int player);
   void requestUndo();
   void requestPrune();
+  void requestTeach(int player); // during play: "player X really won this round, right now"
 
 signals:
   void playable();                                  // the game window should be shown
@@ -94,6 +95,7 @@ private:
   QVector<FsCandidate> trueNow(int rule);
   void dropCandidates(const QVector<FsCandidate> &drop);
   void pruneTrueNow();
+  void teach(int player);
   void setStage(int stage, const QString &text);
 
   /* Checkpoint at character select: later loads take seconds instead of minutes */
@@ -119,6 +121,7 @@ private:
   std::atomic<int> m_labelRequested{ 0 };
   std::atomic<bool> m_pruneRequested{ false };
   std::atomic<bool> m_undoRequested{ false };
+  std::atomic<int> m_teachRequested{ 0 };
   std::atomic<int> m_stateResult{ 0 }; // 0 waiting, 1 loaded, -1 failed
   bool m_restoreState = false;         // this boot starts from the checkpoint
   bool m_skipRestore = false;          // set after a failed checkpoint
@@ -127,6 +130,8 @@ private:
   QElapsedTimer m_bootTimer;
   quint32 m_warmupStart = 0;
   quint32 m_warmupEnd = 0;
+  QElapsedTimer m_speedTimer;  // measures the real emulation speed for the log
+  quint32 m_speedFrame = 0;
 
   /* Timing-thread state */
   quint32 m_frame = 0;

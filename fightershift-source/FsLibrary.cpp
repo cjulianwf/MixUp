@@ -21,6 +21,8 @@ static const QMap<QString, QString> &extensionCores()
     { "gcz", "dolphin" },  { "ciso", "dolphin" }, { "wbfs", "dolphin" },
     { "z64", "mupen64plus" }, { "n64", "mupen64plus" }, { "v64", "mupen64plus" },
     { "gba", "mgba" },
+    /* Dreamcast, through Flycast (the core derailleur ships for Sonic Shuffle) */
+    { "chd", "flycast" }, { "cdi", "flycast" }, { "gdi", "flycast" },
   };
   return map;
 }
@@ -31,6 +33,7 @@ QString fs_core_file(const QString &coresDir, const QString &core)
     { "dolphin", "dolphin_libretro" },
     { "mupen64plus", "mupen64plus_next_libretro" },
     { "mgba", "mgba_libretro" },
+    { "flycast", "flycast_libretro" },
   };
   const QString exact =
     QDir(coresDir).absoluteFilePath(names.value(core, core + "_libretro") + FS_CORE_EXT);
