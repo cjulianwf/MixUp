@@ -44,6 +44,11 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
     connect(game, &FsGame::stageChanged, this, &FsWindow::onStageChanged);
     connect(game, &FsGame::setupFinished, this, &FsWindow::onSetupFinished);
     connect(game, &FsGame::winnerDetected, this, &FsWindow::onWinnerDetected);
+    connect(game, &FsGame::replayProgress, this, [this, game](int percent) {
+      if (game == m_current && m_stack->currentWidget() == m_status)
+        setStatus(QString("Loading %1...\nGetting to character select: %2%")
+          .arg(game->rom().name).arg(percent));
+    });
     connect(game, &FsGame::logMessage, this, [](const QString &m) {
       fprintf(stderr, "[fightershift] %s\n", qPrintable(m));
     });
@@ -88,7 +93,8 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   m_macroButton = new QPushButton("I'm at character select (F9)");
   m_p1Button = new QPushButton("Player 1 won (F5)");
   m_p2Button = new QPushButton("Player 2 won (F6)");
-  for (QPushButton *b : { m_macroButton, m_p1Button, m_p2Button })
+  m_undoButton = new QPushButton("Undo last answer (F7)");
+  for (QPushButton *b : { m_macroButton, m_p1Button, m_p2Button, m_undoButton })
   {
     b->setFocusPolicy(Qt::NoFocus); /* keep keyboard focus on the game */
     setupLayout->addWidget(b);
@@ -113,6 +119,10 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   });
   connect(m_p1Button, &QPushButton::clicked, this, [this]() { manualWinner(1); });
   connect(m_p2Button, &QPushButton::clicked, this, [this]() { manualWinner(2); });
+  connect(m_undoButton, &QPushButton::clicked, this, [this]() {
+    if (m_current && m_current->stage() == FsStageLearn)
+      m_current->requestUndo();
+  });
 
   auto addKey = [this](const QKeySequence &key, auto slot) {
     auto *action = new QAction(this);
@@ -128,6 +138,10 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   });
   addKey(Qt::Key_F5, [this]() { manualWinner(1); });
   addKey(Qt::Key_F6, [this]() { manualWinner(2); });
+  addKey(Qt::Key_F7, [this]() {
+    if (m_current && m_current->stage() == FsStageLearn)
+      m_current->requestUndo();
+  });
   addKey(Qt::Key_F10, &FsWindow::tooEarly);
   addKey(Qt::Key_F11, &FsWindow::toggleFullscreen);
   addKey(Qt::Key_Return, [this]() {
@@ -265,10 +279,11 @@ void FsWindow::onStageChanged(int stage, const QString &text)
 
   m_banner->setText(text);
   m_banner->setVisible(stage != FsStagePlay && !text.isEmpty());
-  m_setupBar->setVisible(stage != FsStagePlay);
+  m_setupBar->setVisible(stage == FsStageRecord || stage == FsStageLearn);
   m_macroButton->setVisible(stage == FsStageRecord);
   m_p1Button->setVisible(stage == FsStageLearn);
   m_p2Button->setVisible(stage == FsStageLearn);
+  m_undoButton->setVisible(stage == FsStageLearn);
   updateLabels();
   QTimer::singleShot(0, this, &FsWindow::fitCore);
 }
@@ -314,7 +329,7 @@ void FsWindow::manualWinner(int player)
 
   if (m_current->stage() == FsStageLearn)
     m_current->requestLabel(player);
-  else if (m_current->stage() == FsStagePlay && !m_inSetup)
+  else if ((m_current->stage() == FsStagePlay || m_current->stage() == FsStageManual) && !m_inSetup)
   {
     /* Emergency fallback: score it by hand */
     m_score[player - 1]++;

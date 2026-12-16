@@ -34,6 +34,7 @@ game's file there to redo its setup.
 |-----|------|------|
 | F9 | setup | I'm at character select |
 | F5 / F6 | setup | Player 1 / Player 2 won the round |
+| F7 | setup | Undo my last F5 / F6 (pressed the wrong one) |
 | F10 | playing | It switched too early (teaches it not to) |
 | F5 / F6 | playing | Emergency: score the round by hand and switch |
 | F11 | any | Fullscreen |

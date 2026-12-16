@@ -45,8 +45,17 @@ bool FsProfile::load(const QString &path)
                           static_cast<quint8>(a[1].toInt()) });
     }
   }
-  hasRules = root.value("has_rules").toBool(false) && !rules[0].isEmpty() &&
-             !rules[1].isEmpty();
+  /* Rules saved by older versions used a weaker detector; learn them again
+   * (the recorded menu steps are kept). */
+  manualScoring = root.value("manual").toBool(false);
+  hasRules = root.value("has_rules").toBool(false) && root.value("rules_version").toInt(1) >= 2 &&
+             (manualScoring || (!rules[0].isEmpty() && !rules[1].isEmpty()));
+  if (!hasRules)
+  {
+    manualScoring = false;
+    rules[0].clear();
+    rules[1].clear();
+  }
   return true;
 }
 
@@ -71,6 +80,8 @@ bool FsProfile::save(const QString &path) const
     root[keys[r]] = a;
   }
   root["has_rules"] = hasRules;
+  root["manual"] = manualScoring;
+  root["rules_version"] = 2;
 
   QFile f(path);
   if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))

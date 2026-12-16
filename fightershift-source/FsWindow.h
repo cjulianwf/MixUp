@@ -62,6 +62,7 @@ private:
   QPushButton *m_macroButton = nullptr;
   QPushButton *m_p1Button = nullptr;
   QPushButton *m_p2Button = nullptr;
+  QPushButton *m_undoButton = nullptr;
 };
 
 #endif

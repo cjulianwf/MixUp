@@ -24,6 +24,7 @@ struct FsProfile
   quint32 macroEnd = 0;        // frame at which character select is reached
 
   bool hasRules = false;
+  bool manualScoring = false; // result can't be detected for this game: score by hand
   QVector<FsCandidate> rules[2]; // [0] = P1 won, [1] = P2 won
 
   bool complete() const { return hasMacro && hasRules; }

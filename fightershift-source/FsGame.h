@@ -18,7 +18,8 @@ enum FsStage
 {
   FsStagePlay = 0,   // normal play: nothing to do, the program handles everything
   FsStageRecord = 1, // one-time setup: get to character select, then say so
-  FsStageLearn = 2   // one-time setup: play rounds and say who won
+  FsStageLearn = 2,  // one-time setup: play rounds and say who won
+  FsStageManual = 3  // playing, but this game's result can't be detected: score by hand
 };
 
 /**
@@ -51,6 +52,7 @@ public:
   /* Requests from the GUI thread; handled at the next frame boundary */
   void requestMacroDone();
   void requestLabel(int player);
+  void requestUndo();
   void requestPrune();
 
 signals:
@@ -58,6 +60,7 @@ signals:
   void stageChanged(int stage, const QString &text); // instructions for the player
   void setupFinished();
   void winnerDetected(int player); // 1 or 2
+  void replayProgress(int percent); // how far the automatic menu replay has got
   void profileChanged();
   void logMessage(const QString &message);
 
@@ -84,6 +87,10 @@ private:
   void takeLabeled(int player, quint32 frame);
   void learnStatus();
   void enterPhase(Phase phase, quint32 frame);
+  void finishLearning(bool manual, quint32 frame);
+  QVector<FsCandidate> trueNow(int rule);
+  void dropCandidates(const QVector<FsCandidate> &drop);
+  void pruneTrueNow();
   void setStage(int stage, const QString &text);
 
   FsRom m_rom;
@@ -100,6 +107,7 @@ private:
   std::atomic<bool> m_macroDoneRequested{ false };
   std::atomic<int> m_labelRequested{ 0 };
   std::atomic<bool> m_pruneRequested{ false };
+  std::atomic<bool> m_undoRequested{ false };
 
   /* Timing-thread state */
   quint32 m_frame = 0;
@@ -110,6 +118,8 @@ private:
   size_t m_replayIndex = 0;
   FsMacroEvent m_target[4];
   FsLearner m_learner;
+  FsLearner m_learnerBefore; // state before the last answer, for Undo
+  bool m_hasBefore = false;
   struct PendingNegative
   {
     quint32 frame;
@@ -117,6 +127,14 @@ private:
   };
   QVector<PendingNegative> m_pending;
   int m_streak[2] = { 0, 0 };
+  bool m_armed = false;
+  int m_lowFrames = 0;
+  struct TrueSample
+  {
+    quint32 frame;
+    QVector<FsCandidate> trues;
+  };
+  QVector<TrueSample> m_playSamples; // what read as "true" while a fight was certainly going on
 };
 
 #endif

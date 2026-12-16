@@ -10,8 +10,13 @@
 #define FS_NEGATIVE_EVERY 180        // frames between "normal gameplay" samples (3 s)
 #define FS_NEGATIVE_HOLD 720         // a sample is held 12 s in case a round ends
 #define FS_AFTER_LABEL_QUIET 900     // 15 s with no samples after a round-end label
-#define FS_FIGHT_GUARD 900           // ignore results for 15 s after character select
-#define FS_STREAK_FRAMES 20          // a result must hold this many frames in a row
+#define FS_FIGHT_GUARD 1800          // ignore results for 30 s after character select
+#define FS_STREAK_FRAMES 10          // a result must hold this many frames in a row
+#define FS_ARM_FRAMES 60             // the result must read "off" this long before it may fire
+#define FS_PLAY_SAMPLE_EVERY 120     // frames between "still fighting" samples
+#define FS_RULE_MAX 48               // learning is done when each rule is this small
+#define FS_WINS_MIN 3                // at least this many wins of each player
+#define FS_WINS_GIVEUP 10            // after this many each, fall back to scoring by hand
 #define FS_MAX_SNAPSHOT_BYTES (48u * 1024u * 1024u)
 #define FS_STICK_TO_DPAD 16000
 
@@ -26,9 +31,12 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   m_core->setSavingEnabled(false);
   m_core->options()->setConfigAccess(QRetroOptions::NoRead);
 
-    if (m_rom.core == "dolphin")
+  if (m_rom.core == "dolphin")
   {
     m_core->setEnvironmentCallbackSupported(RETRO_ENVIRONMENT_GET_SENSOR_INTERFACE, false);
+
+    /* Dolphin's Vulkan renderer is buggy under QRetro (derailleur forces OpenGL
+     * for the same reason): the picture only fills a corner of the window. */
     m_core->setPreferredRenderer(RETRO_HW_CONTEXT_OPENGL);
   }
 
@@ -92,6 +100,9 @@ bool FsGame::boot(QString *error)
   m_pending.clear();
   m_learner.reset();
   m_streak[0] = m_streak[1] = 0;
+  m_armed = false;
+  m_lowFrames = 0;
+  m_playSamples.clear();
   for (int i = 0; i < 4; i++)
   {
     m_last[i] = FsMacroEvent();
@@ -100,6 +111,8 @@ bool FsGame::boot(QString *error)
   m_macroDoneRequested = false;
   m_labelRequested = 0;
   m_pruneRequested = false;
+  m_undoRequested = false;
+  m_hasBefore = false;
   m_stage = FsStagePlay;
 
   if (!m_core->loadCore(m_corePath.toUtf8().constData()))
@@ -112,7 +125,9 @@ bool FsGame::boot(QString *error)
     m_core->options()->setOptionValue("dolphin_main_cpu_thread", "disabled");
     m_core->options()->setOptionValue("dolphin_fastmem", "disabled");
     m_core->options()->setOptionValue("dolphin_osd_enabled", "disabled");
-    m_core->options()->setOptionValue("dolphin_efb_scale", "2");
+    /* Native resolution keeps the fast-forwarded menu replay quick. Change "1" to "2"
+     * for a sharper picture (the replay gets slower). */
+    m_core->options()->setOptionValue("dolphin_efb_scale", "1");
   }
 
   if (!m_core->loadContent(m_rom.path.toUtf8().constData()))
@@ -147,6 +162,11 @@ void FsGame::requestLabel(int player)
 {
   if (player == 1 || player == 2)
     m_labelRequested = player;
+}
+
+void FsGame::requestUndo()
+{
+  m_undoRequested = true;
 }
 
 void FsGame::requestPrune()
@@ -286,31 +306,118 @@ void FsGame::learnStatus()
   const int w2 = m_learner.samples(FsLearner::P2Win);
   const int c1 = m_learner.candidateCount(1);
   const int c2 = m_learner.candidateCount(2);
-  const int need = 3;
   QString next;
 
-  if (w1 < need && (w1 <= w2))
+  if (w1 < FS_WINS_MIN && w1 <= w2)
     next = "Play another round and let PLAYER 1 win it.";
-  else if (w2 < need)
+  else if (w2 < FS_WINS_MIN)
     next = "Play another round and let PLAYER 2 win it.";
   else
-    next = "Play one more round, either player.";
+    next = "Play another round (either player can win). The program is still narrowing it down.";
 
   emit logMessage(QString("learn: P1 wins=%1 (%2 candidates), P2 wins=%3 (%4 candidates)")
     .arg(w1).arg(c1).arg(w2).arg(c2));
 
   setStage(FsStageLearn,
-    QString("SETUP 2 of 2 - Learning who wins.  Recorded: Player 1 wins %1/%3, "
-            "Player 2 wins %2/%3.\n%4  As soon as the round is over and the result shows, "
-            "press the matching button (F5 = Player 1 won, F6 = Player 2 won).")
-      .arg(w1).arg(w2).arg(need).arg(next));
+    QString("SETUP 2 of 2 - Learning who wins.  Recorded so far: Player 1 wins %1, Player 2 wins %2 "
+            "(needs at least %3 of each).\n%4  As soon as the round is over and the result shows, "
+            "press the matching button (F5 = Player 1 won, F6 = Player 2 won).  "
+            "Pressed the wrong one? Press F7 to undo it.")
+      .arg(w1).arg(w2).arg(FS_WINS_MIN).arg(next));
 }
 
 void FsGame::enterPhase(Phase phase, quint32 frame)
 {
   m_phase = phase;
   if (phase == Playing)
+  {
     m_playStart = frame;
+    m_armed = false;
+    m_lowFrames = 0;
+    m_streak[0] = m_streak[1] = 0;
+    m_playSamples.clear();
+
+    if (m_profile.manualScoring)
+      setStage(FsStageManual,
+        QString("This game's round result can't be detected automatically.  When the round is "
+                "over, press F5 if Player 1 won or F6 if Player 2 won and the program will "
+                "switch games."));
+  }
+}
+
+void FsGame::finishLearning(bool manual, quint32 frame)
+{
+  {
+    std::lock_guard<std::mutex> lock(m_profileLock);
+
+    m_profile.manualScoring = manual;
+    m_profile.rules[0] = manual ? QVector<FsCandidate>() : m_learner.rule(1, FS_RULE_MAX);
+    m_profile.rules[1] = manual ? QVector<FsCandidate>() : m_learner.rule(2, FS_RULE_MAX);
+    m_profile.hasRules = true;
+  }
+  emit profileChanged();
+  emit logMessage(manual ? "result not detectable: manual scoring" : "rules learned");
+  enterPhase(Done, frame);
+  setStage(FsStagePlay, QString());
+  emit setupFinished();
+}
+
+/* The learned memory values that are true right now */
+QVector<FsCandidate> FsGame::trueNow(int rule)
+{
+  QVector<FsCandidate> now;
+
+  for (const FsCandidate &c : m_profile.rules[rule])
+  {
+    quint8 v = 0;
+
+    if (m_core->memory().readValue<quint8>(&v, c.addr) && v == c.value)
+      now.append(c);
+  }
+  return now;
+}
+
+/* Forgets values that were seen "true" at a moment no round could have ended */
+void FsGame::dropCandidates(const QVector<FsCandidate> &drop)
+{
+  std::lock_guard<std::mutex> lock(m_profileLock);
+  bool changed = false;
+
+  for (int r = 0; r < 2; r++)
+  {
+    QVector<FsCandidate> kept;
+
+    for (const FsCandidate &c : m_profile.rules[r])
+    {
+      bool bad = false;
+
+      for (const FsCandidate &d : drop)
+        if (d.addr == c.addr && d.value == c.value)
+        {
+          bad = true;
+          break;
+        }
+      if (!bad)
+        kept.append(c);
+    }
+    /* Never prune a rule down to nothing */
+    if (!kept.isEmpty() && kept.size() != m_profile.rules[r].size())
+    {
+      m_profile.rules[r] = kept;
+      changed = true;
+    }
+  }
+  if (changed)
+    emit profileChanged();
+}
+
+void FsGame::pruneTrueNow()
+{
+  QVector<FsCandidate> drop = trueNow(0);
+
+  drop += trueNow(1);
+  if (!drop.isEmpty())
+    dropCandidates(drop);
 }
 
 /* ---------------------------------------------------------------- frame */
@@ -345,8 +452,11 @@ void FsGame::onFrame()
         audio->setMute(true);
     }
   }
+
+  /* The core changes its screen size while booting; ask the window to refit */
   if ((frame == 30 || frame == 150) && (phase == Recording || phase == Learning))
-  emit playable();
+    emit playable();
+
   switch (phase)
   {
   case Recording:
@@ -383,6 +493,9 @@ void FsGame::onFrame()
     m_core->setFastForwarding(true);
     replayInput(pads, frame);
 
+    if (frame % 30 == 0 && m_profile.macroEnd > 0)
+      emit replayProgress(static_cast<int>(100.0 * frame / m_profile.macroEnd));
+
     if (frame >= m_profile.macroEnd)
     {
       releaseInput(pads);
@@ -406,35 +519,60 @@ void FsGame::onFrame()
 
   case Learning:
   {
+    if (m_undoRequested.exchange(false) && m_hasBefore)
+    {
+      /* "I pressed the wrong one": go back to before the last answer */
+      m_learner = m_learnerBefore;
+      m_hasBefore = false;
+      m_pending.clear();
+      m_noSampleUntil = frame + 120;
+      emit logMessage("learn: last answer undone");
+      learnStatus();
+      return;
+    }
+
     const int label = m_labelRequested.exchange(0);
 
     if (label)
     {
+      m_learnerBefore = m_learner;
+      m_hasBefore = true;
       takeLabeled(label, frame);
 
       const int w1 = m_learner.samples(FsLearner::P1Win);
       const int w2 = m_learner.samples(FsLearner::P2Win);
       const int c1 = m_learner.candidateCount(1);
       const int c2 = m_learner.candidateCount(2);
-      /* If many candidates remain, ask for more rounds before finishing */
-      const bool narrowed = (c1 >= 0 && c1 <= 20000 && c2 >= 0 && c2 <= 20000) ||
-                            (w1 >= 6 && w2 >= 6);
 
-      if (m_learner.complete(3) && narrowed)
+      /* The results contradict each other: almost always a button pressed for the
+       * wrong player. Start the winner learning over rather than learn nonsense. */
+      if (c1 == 0 || c2 == 0)
       {
-        {
-          std::lock_guard<std::mutex> lock(m_profileLock);
-          m_profile.rules[0] = m_learner.rule(1);
-          m_profile.rules[1] = m_learner.rule(2);
-          m_profile.hasRules = true;
-        }
-        emit profileChanged();
-        emit logMessage("rules learned");
-        enterPhase(Done, frame);
-        setStage(FsStagePlay, QString());
-        emit setupFinished();
+        m_learner.reset();
+        m_pending.clear();
+        m_noSampleUntil = frame + 120;
+        emit logMessage("learn: results disagreed, starting over");
+        setStage(FsStageLearn,
+          QString("SETUP 2 of 2 - The rounds you reported didn't agree with each other (was a "
+                  "button pressed for the wrong player?).  Starting the winner learning over.\n"
+                  "Play another round and press F5 if Player 1 won or F6 if Player 2 won, the "
+                  "moment the result shows."));
         return;
       }
+
+      const bool small = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_MAX && c2 <= FS_RULE_MAX;
+
+      if (m_learner.complete(FS_WINS_MIN) && small)
+      {
+        finishLearning(false, frame);
+        return;
+      }
+      if (w1 >= FS_WINS_GIVEUP && w2 >= FS_WINS_GIVEUP)
+      {
+        finishLearning(true, frame);
+        return;
+      }
+      learnStatus();
       return;
     }
     break;
@@ -442,9 +580,12 @@ void FsGame::onFrame()
 
   case Playing:
   {
+    if (m_profile.manualScoring)
+      return; /* the player scores each round with F5 / F6 */
+
     if (m_pruneRequested.exchange(false))
     {
-      /* "That switched too early": forget the rules that were true just now */
+      /* "That switched too early": forget the values that were true just now */
       std::lock_guard<std::mutex> lock(m_profileLock);
 
       for (int r = 0; r < 2; r++)
@@ -461,31 +602,73 @@ void FsGame::onFrame()
           m_profile.rules[r] = kept;
       }
       m_streak[0] = m_streak[1] = 0;
+      m_armed = false;
+      m_lowFrames = 0;
+      m_playSamples.clear();
       m_playStart = frame; /* restart the grace period */
       emit profileChanged();
       return;
     }
 
+    /* Character select and loading are certainly not a round ending: any learned
+     * value that reads "true" there was a coincidence, so drop it. */
     if (frame - m_playStart < FS_FIGHT_GUARD)
+    {
+      if (frame % 30 == 0)
+        pruneTrueNow();
       return;
+    }
 
+    /* How many of each player's learned values are true right now. Most of a rule
+     * is true at a real round end; almost none of it is at any other time. */
     int hits[2] = { 0, 0 };
+    bool active[2] = { false, false };
 
     for (int r = 0; r < 2; r++)
     {
-      for (const FsCandidate &c : m_profile.rules[r])
-      {
-        quint8 v = 0;
+      const int n = m_profile.rules[r].size();
+      const int needed = (n <= 1) ? 1 : qMax(2, (n + 4) / 5); /* 20%, at least 2 */
 
-        if (m_core->memory().readValue<quint8>(&v, c.addr) && v == c.value)
-          hits[r]++;
-      }
-      m_streak[r] = hits[r] > 0 ? m_streak[r] + 1 : 0;
+      hits[r] = trueNow(r).size();
+      active[r] = n > 0 && hits[r] >= needed;
     }
+
+    /* Keep a few "still fighting" samples; if a result fires later, anything that was
+     * true that long before it was a coincidence and is dropped. */
+    if (!active[0] && !active[1] && frame % FS_PLAY_SAMPLE_EVERY == 0)
+    {
+      TrueSample sample;
+
+      sample.frame = frame;
+      sample.trues = trueNow(0) + trueNow(1);
+      m_playSamples.append(sample);
+      while (m_playSamples.size() > 40)
+        m_playSamples.removeFirst();
+    }
+
+    /* Only start watching once the result has read "off" for a while, so a value left
+     * over from loading cannot fire straight away. */
+    if (!m_armed)
+    {
+      m_lowFrames = (!active[0] && !active[1]) ? m_lowFrames + 1 : 0;
+      if (m_lowFrames >= FS_ARM_FRAMES)
+        m_armed = true;
+      return;
+    }
+
+    for (int r = 0; r < 2; r++)
+      m_streak[r] = active[r] ? m_streak[r] + 1 : 0;
 
     if (m_streak[0] >= FS_STREAK_FRAMES || m_streak[1] >= FS_STREAK_FRAMES)
     {
       const int winner = (m_streak[0] >= m_streak[1]) ? 1 : 2;
+      QVector<FsCandidate> drop;
+
+      for (const TrueSample &sample : m_playSamples)
+        if (frame - sample.frame >= FS_NEGATIVE_HOLD)
+          drop += sample.trues;
+      if (!drop.isEmpty())
+        dropCandidates(drop);
 
       enterPhase(Done, frame);
       emit winnerDetected(winner);
