@@ -918,7 +918,7 @@ void FsGame::onFrame()
       /* Measured against the values that can still change this fight */
       const int n = m_eligible[r];
       /* 20% of a small rule (at least 2); 30% of a big one */
-      const int needed = (n <= 1) ? 2 : (n <= FS_RULE_MAX) ? qMax(2, (n + 4) / 5) : (n * 3 + 9) / 10;
+      const int needed = (n <= 1) ? 1 : (n <= FS_RULE_MAX) ? qMax(2, (n + 4) / 5) : (n * 3 + 9) / 10;
 
       hits[r] = flipped[r];
       m_lastHits[r] = flipped[r];

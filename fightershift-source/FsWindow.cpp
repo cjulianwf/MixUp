@@ -3,6 +3,7 @@
 #include <QDateTime>
 
 #include "FsLibrary.h"
+#include "FsLoading.h"
 
 #include <QAction>
 #include <QCloseEvent>
@@ -48,7 +49,7 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
     connect(game, &FsGame::winnerDetected, this, &FsWindow::onWinnerDetected);
     connect(game, &FsGame::replayProgress, this, [this, game](int percent) {
       if (game == m_current && m_stack->currentWidget() == m_status)
-        setStatus(QString("Loading %1...\nGetting to character select: %2%")
+        setStatus(QString("%1\nGetting to character select: %2%")
           .arg(game->rom().name).arg(percent));
     });
     connect(game, &FsGame::logMessage, this, [](const QString &m) {
@@ -80,10 +81,7 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   top->addWidget(m_scoreLabel);
 
   m_stack = new QStackedWidget();
-  m_status = new QLabel();
-  m_status->setAlignment(Qt::AlignCenter);
-  m_status->setWordWrap(true);
-  m_status->setStyleSheet("font-size: 18px;");
+  m_status = new FsLoading();
   m_stack->addWidget(m_status);
   for (FsGame *g : m_games)
     m_stack->addWidget(g->createWidget(m_stack));
@@ -252,8 +250,12 @@ void FsWindow::advance()
 
   m_current = next;
   updateLabels();
-  setStatus(m_inSetup ? QString("Starting %1 for setup...").arg(next->rom().name)
-                      : QString("Loading %1...").arg(next->rom().name));
+  if (m_inSetup)
+    setStatus(QString("Setting up %1\nOne-time setup, %2 of %3")
+      .arg(next->rom().name).arg(m_setupTotal - m_setupQueue.size()).arg(m_setupTotal));
+  else
+    setStatus(QString("Round %1: %2\nP1  %3  -  %4  P2")
+      .arg(m_round).arg(next->rom().name).arg(m_score[0]).arg(m_score[1]));
   m_stack->setCurrentWidget(m_status);
 
   if (!next->boot(&error))

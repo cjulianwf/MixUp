@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="/mixup">
     <file>mixup_icon.png</file>
+    <file>mixup_wordmark.png</file>
     <file>roms_readme.txt</file>
   </qresource>
 </RCC>

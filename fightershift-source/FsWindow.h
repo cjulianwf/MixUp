@@ -7,6 +7,7 @@
 #include <QMainWindow>
 
 class QLabel;
+class FsLoading;
 class QPushButton;
 class QStackedWidget;
 class QWidget;
@@ -56,7 +57,7 @@ private:
   QLabel *m_roundLabel = nullptr;
   QLabel *m_gameLabel = nullptr;
   QLabel *m_scoreLabel = nullptr;
-  QLabel *m_status = nullptr;
+  FsLoading *m_status = nullptr;
   QLabel *m_banner = nullptr;
   QWidget *m_setupBar = nullptr;
   QPushButton *m_startButton = nullptr;
