@@ -26,8 +26,11 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   m_core->setSavingEnabled(false);
   m_core->options()->setConfigAccess(QRetroOptions::NoRead);
 
-  if (m_rom.core == "dolphin")
+    if (m_rom.core == "dolphin")
+  {
     m_core->setEnvironmentCallbackSupported(RETRO_ENVIRONMENT_GET_SENSOR_INTERFACE, false);
+    m_core->setPreferredRenderer(RETRO_HW_CONTEXT_OPENGL);
+  }
 
   m_profile.load(m_rom.profilePath);
 
@@ -342,7 +345,8 @@ void FsGame::onFrame()
         audio->setMute(true);
     }
   }
-
+  if ((frame == 30 || frame == 150) && (phase == Recording || phase == Learning))
+  emit playable();
   switch (phase)
   {
   case Recording:
