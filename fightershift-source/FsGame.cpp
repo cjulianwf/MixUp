@@ -453,6 +453,7 @@ void FsGame::enterPhase(Phase phase, quint32 frame)
     m_playSamples.clear();
     m_seenFalse.clear();
     m_eligible[0] = m_eligible[1] = 0;
+    m_lastHits[0] = m_lastHits[1] = 0;
 
     if (m_profile.manualScoring)
       setStage(FsStageManual,
@@ -597,6 +598,8 @@ void FsGame::teach(int player)
     after[1] = m_profile.rules[1].size();
   }
   emit profileChanged();
+  emit logMessage(QString("correction context: P1 %1 of %2 flipped, P2 %3 of %4 flipped")
+    .arg(m_lastHits[0]).arg(m_eligible[0]).arg(m_lastHits[1]).arg(m_eligible[1]));
   emit logMessage(QString("correction: player %1 won. P1 rule %2 -> %3 values (%4 true), "
                           "P2 rule %5 -> %6 values (%7 true)")
     .arg(player)
@@ -914,13 +917,21 @@ void FsGame::onFrame()
     {
       /* Measured against the values that can still change this fight */
       const int n = m_eligible[r];
-      /* 20% of a small rule (at least 2); half of a big one */
-      const int needed = (n <= 1) ? 2 : (n <= FS_RULE_MAX) ? qMax(2, (n + 4) / 5) : (n + 1) / 2;
+      /* 20% of a small rule (at least 2); 30% of a big one */
+      const int needed = (n <= 1) ? 2 : (n <= FS_RULE_MAX) ? qMax(2, (n + 4) / 5) : (n * 3 + 9) / 10;
 
       hits[r] = flipped[r];
+      m_lastHits[r] = flipped[r];
       share[r] = n > 0 ? double(hits[r]) / n : 0.0;
       active[r] = n > 0 && hits[r] >= needed;
     }
+
+    /* Diagnostics for mixup.log: twice a second, whenever either rule is partly lit */
+    if (frame % 30 == 0 && (share[0] >= 0.05 || share[1] >= 0.05))
+      emit logMessage(QString("watch: P1 %1 of %2 flipped (%3%), P2 %4 of %5 flipped (%6%), rules %7 / %8 values")
+        .arg(hits[0]).arg(m_eligible[0]).arg(int(share[0] * 100))
+        .arg(hits[1]).arg(m_eligible[1]).arg(int(share[1] * 100))
+        .arg(m_profile.rules[0].size()).arg(m_profile.rules[1].size()));
 
     /* A real win lights up the winner's rule far more than the other player's.
      * When both read about the same, it is not a clear result: don't fire. */

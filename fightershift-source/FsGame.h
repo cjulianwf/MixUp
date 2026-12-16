@@ -164,6 +164,7 @@ private:
    * characters) is not a round ending. */
   QSet<quint64> m_seenFalse;
   int m_eligible[2] = { 0, 0 };
+  int m_lastHits[2] = { 0, 0 };
   QVector<TrueSample> m_playSamples; // what read as "true" while a fight was certainly going on
 };
 
