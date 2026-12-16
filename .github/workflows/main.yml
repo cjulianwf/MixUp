@@ -1,4 +1,4 @@
-name: Build Fighter Shifter (Windows)
+name: Build Mix-Up (Windows)
 
 on:
   push:
@@ -64,20 +64,21 @@ jobs:
       - name: Package program
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Recurse -Filter fightershift.exe | Select-Object -First 1
-          if (-not $exe) { throw "fightershift.exe was not produced by the build." }
+          $exe = Get-ChildItem -Recurse -Filter MixUp.exe | Select-Object -First 1
+          if (-not $exe) { throw "MixUp.exe was not produced by the build." }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item $exe.FullName dist\ -Force
-          windeployqt --release --no-translations --no-compiler-runtime dist\fightershift.exe
+          windeployqt --release --no-translations --no-compiler-runtime dist\MixUp.exe
           Copy-Item "$env:SDL3_PATH\lib\SDL3.dll" dist\ -Force
           New-Item -ItemType Directory -Force -Path dist\roms, dist\profiles, dist\cores, dist\system | Out-Null
           Set-Content dist\roms\PUT-YOUR-GAMES-HERE.txt "Copy your GameCube (.rvz .iso .gcm .gcz .ciso .wbfs), N64 (.z64 .n64 .v64) or GBA (.gba) fighting games into this folder."
           Set-Content dist\cores\PUT-CORES-HERE.txt "Copy the emulator core files (the *_libretro.dll files) from your derailleur folder into this folder."
           Set-Content dist\system\PUT-SYSTEM-FILES-HERE.txt "Copy the contents of the system folder from your derailleur folder into this folder."
           Copy-Item README.md dist\README.md -Force
+          Copy-Item mixup_icon.png dist\mixup_icon.png -Force
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: FighterShifter-windows
+          name: MixUp-windows
           path: fightershift-source/dist
