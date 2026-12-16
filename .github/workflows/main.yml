@@ -70,32 +70,11 @@ jobs:
           Copy-Item $exe.FullName dist\ -Force
           windeployqt --release --no-translations --no-compiler-runtime dist\fightershift.exe
           Copy-Item "$env:SDL3_PATH\lib\SDL3.dll" dist\ -Force
-          New-Item -ItemType Directory -Force -Path dist\roms, dist\profiles, dist\cores | Out-Null
+          New-Item -ItemType Directory -Force -Path dist\roms, dist\profiles, dist\cores, dist\system | Out-Null
           Set-Content dist\roms\PUT-YOUR-GAMES-HERE.txt "Copy your GameCube (.rvz .iso .gcm .gcz .ciso .wbfs), N64 (.z64 .n64 .v64) or GBA (.gba) fighting games into this folder."
+          Set-Content dist\cores\PUT-CORES-HERE.txt "Copy the emulator core files (the *_libretro.dll files) from your derailleur folder into this folder."
+          Set-Content dist\system\PUT-SYSTEM-FILES-HERE.txt "Copy the contents of the system folder from your derailleur folder into this folder."
           Copy-Item README.md dist\README.md -Force
-
-      - name: Add emulator cores and system files
-        shell: pwsh
-        run: |
-          # derailleur ships unmodified libretro cores (Dolphin, mupen64plus, mGBA, ...)
-          # plus the system files Dolphin needs. Reuse them so the result runs as-is.
-          Invoke-WebRequest -Uri "https://www.doggylongface.com/derailleur/download/derailleur-windows-x64.zip" -OutFile derailleur.zip
-          Expand-Archive derailleur.zip -DestinationPath derailleur-dl
-          Write-Host "---- contents of the derailleur download ----"
-          Get-ChildItem -Recurse derailleur-dl | Select-Object -First 300 | ForEach-Object { $_.FullName.Replace((Get-Location).Path, '') }
-          Write-Host "---------------------------------------------"
-
-          $cores = Get-ChildItem -Recurse derailleur-dl -Filter "*_libretro.dll"
-          if (-not $cores) { throw "No *_libretro.dll cores were found in the derailleur download." }
-          $cores | ForEach-Object { Copy-Item $_.FullName dist\cores\ -Force }
-
-          $sys = Get-ChildItem -Recurse -Directory derailleur-dl | Where-Object { $_.Name -eq 'dolphin-emu' } | Select-Object -First 1
-          New-Item -ItemType Directory -Force -Path dist\system | Out-Null
-          if ($sys) {
-            Copy-Item -Path (Join-Path $sys.Parent.FullName '*') -Destination dist\system -Recurse -Force
-          } else {
-            Write-Warning "No dolphin-emu system folder found; GameCube games may not start."
-          }
 
       - name: Upload
         uses: actions/upload-artifact@v4
