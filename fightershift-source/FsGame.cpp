@@ -109,6 +109,7 @@ bool FsGame::boot(QString *error)
     m_core->options()->setOptionValue("dolphin_main_cpu_thread", "disabled");
     m_core->options()->setOptionValue("dolphin_fastmem", "disabled");
     m_core->options()->setOptionValue("dolphin_osd_enabled", "disabled");
+    m_core->options()->setOptionValue("dolphin_efb_scale", "2");
   }
 
   if (!m_core->loadContent(m_rom.path.toUtf8().constData()))
