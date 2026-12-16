@@ -1,0 +1,76 @@
+#ifndef FS_LEARNER_H
+#define FS_LEARNER_H
+
+#include <QByteArray>
+#include <QVector>
+#include <QtGlobal>
+
+/// A block of emulated memory starting at `start`
+struct FsRegion
+{
+  quint32 start = 0;
+  QByteArray data;
+};
+typedef QVector<FsRegion> FsSnapshot;
+
+/// "Player X won" is signalled when the byte at `addr` equals `value`
+struct FsCandidate
+{
+  quint32 addr = 0;
+  quint8 value = 0;
+};
+
+/**
+ * Finds, by itself, where a game keeps its round result.
+ *
+ * It is fed memory snapshots with a label: "Negative" for any moment that is
+ * NOT a round ending (menus, fighting), and "P1Win" / "P2Win" for the moment a
+ * round ended. For each player it keeps every (address, value) pair that is
+ *   - equal in all of that player's win snapshots,
+ *   - different in all of the other player's win snapshots, and
+ *   - different in every negative snapshot.
+ * Real result flags (a KO'd fighter's health reaching 0, a "winner" byte, a
+ * round-over state) survive that filtering; almost everything else does not.
+ */
+class FsLearner
+{
+public:
+  enum Label
+  {
+    Negative = 0,
+    P1Win = 1,
+    P2Win = 2
+  };
+
+  void reset();
+  void add(const FsSnapshot &snapshot, Label label);
+
+  int samples(Label label) const { return m_samples[label]; }
+
+  /// Remaining candidates for the player's rule (1 or 2); -1 if not started
+  int candidateCount(int player) const;
+
+  /// Enough wins of each kind seen, with a usable number of candidates left.
+  /// A rule needs at least `minSamples` of its own and of the other player's wins.
+  bool complete(int minSamples = 3) const;
+
+  /// The player's candidates, capped at `maxCount` (random sample if more)
+  QVector<FsCandidate> rule(int player, int maxCount = 4000) const;
+
+  static int byteAt(const FsSnapshot &snapshot, quint32 addr);
+
+private:
+  void initRule(int r, const FsSnapshot &first);
+  void filterRule(int r, const FsSnapshot &snapshot, bool mustEqual);
+  void keepStored(const FsSnapshot &snapshot, Label label);
+
+  bool m_init[2] = { false, false };
+  QVector<FsCandidate> m_rule[2];
+  int m_samples[3] = { 0, 0, 0 };
+
+  /* Kept only until both rules have been started */
+  QVector<FsSnapshot> m_negatives;
+  QVector<FsSnapshot> m_wins[3];
+};
+
+#endif

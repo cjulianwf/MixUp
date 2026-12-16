@@ -1,0 +1,16 @@
+QT       += core gui widgets gui-private
+CONFIG   += c++17
+TARGET    = fightershift
+TEMPLATE  = app
+
+# QRetro, configured the same way derailleur does it
+DEFINES += QRETRO_INTERNAL
+CONFIG  += QRETRO_CONFIG_NO_GAMEPAD
+CONFIG  += QRETRO_CONFIG_NO_LOCATION
+CONFIG  += QRETRO_CONFIG_NO_MIDI
+CONFIG  += QRETRO_CONFIG_NO_SENSORS
+CONFIG  += QRETRO_CONFIG_NO_SYSTEMINFO
+include(QRetro/QRetro.pri)
+
+SOURCES += main.cpp FsLearner.cpp FsProfile.cpp FsLibrary.cpp FsGame.cpp FsWindow.cpp
+HEADERS += FsLearner.h FsProfile.h FsLibrary.h FsGame.h FsWindow.h

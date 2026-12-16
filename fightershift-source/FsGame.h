@@ -1,0 +1,122 @@
+#ifndef FS_GAME_H
+#define FS_GAME_H
+
+#include "FsLearner.h"
+#include "FsLibrary.h"
+#include "FsProfile.h"
+
+#include <atomic>
+#include <mutex>
+#include <QObject>
+#include <QPointer>
+#include <QRetro.h>
+
+class QWidget;
+
+/// What the player is being asked to do right now
+enum FsStage
+{
+  FsStagePlay = 0,   // normal play: nothing to do, the program handles everything
+  FsStageRecord = 1, // one-time setup: get to character select, then say so
+  FsStageLearn = 2   // one-time setup: play rounds and say who won
+};
+
+/**
+ * One game with its own libretro core, booted fresh every time.
+ *
+ *  - Setup 1: records the button presses that get from boot to character select.
+ *  - Setup 2: learns where the game stores the round result.
+ *  - Normal play: replays the recorded presses (fast, muted), hands over at
+ *    character select, then watches the learned memory to see who won.
+ */
+class FsGame : public QObject
+{
+  Q_OBJECT
+
+public:
+  FsGame(const FsRom &rom, const QString &corePath, QObject *parent = nullptr);
+  ~FsGame() override;
+
+  const FsRom &rom() const { return m_rom; }
+  QRetro *core() const { return m_core; }
+  QWidget *widget() const { return m_container; }
+  QWidget *createWidget(QWidget *parent);
+
+  bool needsSetup() const;
+  int stage() const { return m_stage; }
+
+  bool boot(QString *error = nullptr); // GUI thread
+  void shutdown();                     // GUI thread
+
+  /* Requests from the GUI thread; handled at the next frame boundary */
+  void requestMacroDone();
+  void requestLabel(int player);
+  void requestPrune();
+
+signals:
+  void playable();                                  // the game window should be shown
+  void stageChanged(int stage, const QString &text); // instructions for the player
+  void setupFinished();
+  void winnerDetected(int player); // 1 or 2
+  void profileChanged();
+  void logMessage(const QString &message);
+
+private slots:
+  void saveProfile();
+
+private:
+  enum Phase
+  {
+    Idle,
+    Recording,
+    ReplayMacro,
+    Learning,
+    Playing,
+    Done
+  };
+
+  void onFrame();
+  void recordInput(QRetroInputJoypad *pads, quint32 frame);
+  void replayInput(QRetroInputJoypad *pads, quint32 frame);
+  void releaseInput(QRetroInputJoypad *pads);
+  FsSnapshot captureSnapshot();
+  void takeNegative(quint32 frame);
+  void takeLabeled(int player, quint32 frame);
+  void learnStatus();
+  void enterPhase(Phase phase, quint32 frame);
+  void setStage(int stage, const QString &text);
+
+  FsRom m_rom;
+  QString m_corePath;
+  QPointer<QRetro> m_core;
+  QWidget *m_container = nullptr;
+  bool m_booted = false;
+
+  std::mutex m_profileLock;
+  FsProfile m_profile;
+
+  std::atomic<int> m_phase{ Idle };
+  std::atomic<int> m_stage{ FsStagePlay };
+  std::atomic<bool> m_macroDoneRequested{ false };
+  std::atomic<int> m_labelRequested{ 0 };
+  std::atomic<bool> m_pruneRequested{ false };
+
+  /* Timing-thread state */
+  quint32 m_frame = 0;
+  quint32 m_playStart = 0;     // frame at which fighting is expected to begin
+  quint32 m_noSampleUntil = 0; // no "normal" samples before this frame
+  QVector<FsMacroEvent> m_recorded;
+  FsMacroEvent m_last[4];
+  size_t m_replayIndex = 0;
+  FsMacroEvent m_target[4];
+  FsLearner m_learner;
+  struct PendingNegative
+  {
+    quint32 frame;
+    FsSnapshot snapshot;
+  };
+  QVector<PendingNegative> m_pending;
+  int m_streak[2] = { 0, 0 };
+};
+
+#endif

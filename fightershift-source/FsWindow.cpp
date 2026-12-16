@@ -1,0 +1,358 @@
+#include "FsWindow.h"
+
+#include "FsLibrary.h"
+
+#include <QAction>
+#include <QCloseEvent>
+#include <QDir>
+#include <QFile>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QRandomGenerator>
+#include <QStackedWidget>
+#include <QTimer>
+#include <QVBoxLayout>
+
+#define FS_WINNER_DELAY_MS 4000 /* let the win animation play */
+#define FS_SETUP_DONE_DELAY_MS 2500
+
+FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
+  : QMainWindow(parent)
+  , m_baseDir(baseDir)
+{
+  setWindowTitle("Fighter Shifter");
+  resize(1100, 780);
+
+  const QVector<FsRom> roms = fs_scan_roms(baseDir + "/roms", baseDir + "/profiles");
+  QStringList problems;
+
+  for (const FsRom &rom : roms)
+  {
+    const QString core = fs_core_file(baseDir + "/cores", rom.core);
+
+    if (!QFile::exists(core))
+    {
+      problems << QString("%1: missing emulator core (%2)").arg(rom.name, core);
+      continue;
+    }
+
+    auto *game = new FsGame(rom, core, this);
+
+    connect(game, &FsGame::playable, this, &FsWindow::onPlayable);
+    connect(game, &FsGame::stageChanged, this, &FsWindow::onStageChanged);
+    connect(game, &FsGame::setupFinished, this, &FsWindow::onSetupFinished);
+    connect(game, &FsGame::winnerDetected, this, &FsWindow::onWinnerDetected);
+    connect(game, &FsGame::logMessage, this, [](const QString &m) {
+      fprintf(stderr, "[fightershift] %s\n", qPrintable(m));
+    });
+    m_games << game;
+  }
+
+  auto *central = new QWidget(this);
+  auto *layout = new QVBoxLayout(central);
+  auto *top = new QHBoxLayout();
+
+  layout->setContentsMargins(6, 6, 6, 6);
+
+  m_roundLabel = new QLabel();
+  m_roundLabel->setStyleSheet("font-size: 20px; font-weight: bold;");
+  m_gameLabel = new QLabel();
+  m_gameLabel->setStyleSheet("font-size: 16px;");
+  m_scoreLabel = new QLabel();
+  m_scoreLabel->setStyleSheet("font-size: 18px; font-weight: bold;");
+  top->addWidget(m_roundLabel);
+  top->addSpacing(20);
+  top->addWidget(m_gameLabel, 1);
+  top->addWidget(m_scoreLabel);
+
+  m_stack = new QStackedWidget();
+  m_status = new QLabel();
+  m_status->setAlignment(Qt::AlignCenter);
+  m_status->setWordWrap(true);
+  m_status->setStyleSheet("font-size: 18px;");
+  m_stack->addWidget(m_status);
+  for (FsGame *g : m_games)
+    m_stack->addWidget(g->createWidget(m_stack));
+
+  m_banner = new QLabel();
+  m_banner->setWordWrap(true);
+  m_banner->setStyleSheet(
+    "background: #fff3c4; color: #222; border: 1px solid #d4b200; padding: 8px; font-size: 14px;");
+  m_banner->hide();
+
+  m_setupBar = new QWidget();
+  auto *setupLayout = new QHBoxLayout(m_setupBar);
+  setupLayout->setContentsMargins(0, 0, 0, 0);
+  m_macroButton = new QPushButton("I'm at character select (F9)");
+  m_p1Button = new QPushButton("Player 1 won (F5)");
+  m_p2Button = new QPushButton("Player 2 won (F6)");
+  for (QPushButton *b : { m_macroButton, m_p1Button, m_p2Button })
+  {
+    b->setFocusPolicy(Qt::NoFocus); /* keep keyboard focus on the game */
+    setupLayout->addWidget(b);
+  }
+  m_setupBar->hide();
+
+  m_startButton = new QPushButton("Start");
+  m_startButton->setStyleSheet("font-size: 18px; padding: 8px;");
+  m_startButton->setFocusPolicy(Qt::NoFocus);
+
+  layout->addLayout(top);
+  layout->addWidget(m_stack, 1);
+  layout->addWidget(m_banner);
+  layout->addWidget(m_setupBar);
+  layout->addWidget(m_startButton);
+  setCentralWidget(central);
+
+  connect(m_startButton, &QPushButton::clicked, this, &FsWindow::startMatch);
+  connect(m_macroButton, &QPushButton::clicked, this, [this]() {
+    if (m_current && m_current->stage() == FsStageRecord)
+      m_current->requestMacroDone();
+  });
+  connect(m_p1Button, &QPushButton::clicked, this, [this]() { manualWinner(1); });
+  connect(m_p2Button, &QPushButton::clicked, this, [this]() { manualWinner(2); });
+
+  auto addKey = [this](const QKeySequence &key, auto slot) {
+    auto *action = new QAction(this);
+
+    action->setShortcut(key);
+    action->setShortcutContext(Qt::ApplicationShortcut);
+    connect(action, &QAction::triggered, this, slot);
+    addAction(action);
+  };
+  addKey(Qt::Key_F9, [this]() {
+    if (m_current && m_current->stage() == FsStageRecord)
+      m_current->requestMacroDone();
+  });
+  addKey(Qt::Key_F5, [this]() { manualWinner(1); });
+  addKey(Qt::Key_F6, [this]() { manualWinner(2); });
+  addKey(Qt::Key_F10, &FsWindow::tooEarly);
+  addKey(Qt::Key_F11, &FsWindow::toggleFullscreen);
+  addKey(Qt::Key_Return, [this]() {
+    if (m_startButton->isVisible() && m_startButton->isEnabled())
+      startMatch();
+  });
+
+  QString text;
+  if (m_games.isEmpty())
+  {
+    text = "No games found.\n\nCopy your GameCube, N64 or GBA fighting games into the "
+           "\"roms\" folder next to this program, then start it again.";
+    if (!problems.isEmpty())
+      text += "\n\n" + problems.join("\n");
+    m_startButton->setEnabled(false);
+  }
+  else
+  {
+    QStringList names;
+    int setups = 0;
+
+    for (FsGame *g : m_games)
+    {
+      names << g->rom().name;
+      setups += g->needsSetup() ? 1 : 0;
+    }
+    text = QString("%1 game(s) found:\n%2\n\n").arg(m_games.size()).arg(names.join("\n"));
+    if (setups)
+      text += QString("%1 of them need a quick one-time setup first. The program will "
+                      "guide you through it.\n\n").arg(setups);
+    text += "Press Start (or Enter).";
+    if (!problems.isEmpty())
+      text += "\n\nSkipped:\n" + problems.join("\n");
+  }
+  m_status->setText(text);
+  updateLabels();
+}
+
+void FsWindow::setStatus(const QString &text)
+{
+  m_status->setText(text);
+}
+
+void FsWindow::updateLabels()
+{
+  if (m_inSetup)
+    m_roundLabel->setText(QString("Setup %1 of %2")
+      .arg(m_setupTotal - m_setupQueue.size()).arg(m_setupTotal));
+  else
+    m_roundLabel->setText(m_round ? QString("Round %1").arg(m_round) : QString());
+  m_gameLabel->setText(m_current ? m_current->rom().name : QString());
+  m_scoreLabel->setText(m_round || m_score[0] || m_score[1]
+    ? QString("P1  %1  -  %2  P2").arg(m_score[0]).arg(m_score[1])
+    : QString());
+}
+
+FsGame *FsWindow::pickNext()
+{
+  QList<FsGame *> choices = m_games;
+
+  /* Never the same game twice in a row, if there is a choice */
+  if (choices.size() > 1)
+    choices.removeAll(m_current);
+  return choices.at(QRandomGenerator::global()->bounded(choices.size()));
+}
+
+void FsWindow::startMatch()
+{
+  m_round = 0;
+  m_score[0] = m_score[1] = 0;
+  m_current = nullptr;
+  m_setupQueue.clear();
+  for (FsGame *g : m_games)
+    if (g->needsSetup())
+      m_setupQueue << g;
+  m_setupTotal = m_setupQueue.size();
+  m_startButton->hide();
+  advance();
+}
+
+void FsWindow::advance()
+{
+  FsGame *previous = m_current;
+  FsGame *next = nullptr;
+  QString error;
+
+  m_token++;
+  m_banner->hide();
+  m_setupBar->hide();
+  if (previous)
+    previous->shutdown();
+
+  m_inSetup = !m_setupQueue.isEmpty();
+  if (m_inSetup)
+    next = m_setupQueue.takeFirst();
+  else
+  {
+    next = pickNext();
+    m_round++;
+  }
+
+  m_current = next;
+  updateLabels();
+  setStatus(m_inSetup ? QString("Starting %1 for setup...").arg(next->rom().name)
+                      : QString("Loading %1...").arg(next->rom().name));
+  m_stack->setCurrentWidget(m_status);
+
+  if (!next->boot(&error))
+  {
+    QMessageBox::warning(this, "Could not start game", error);
+    m_startButton->setText("Try again");
+    m_startButton->show();
+    m_current = nullptr;
+  }
+}
+
+void FsWindow::onPlayable()
+{
+  auto *game = qobject_cast<FsGame *>(sender());
+
+  if (!game || game != m_current)
+    return;
+
+  m_stack->setCurrentWidget(game->widget());
+  game->widget()->setFocus();
+  QTimer::singleShot(0, this, &FsWindow::fitCore);
+}
+
+void FsWindow::onStageChanged(int stage, const QString &text)
+{
+  auto *game = qobject_cast<FsGame *>(sender());
+
+  if (!game || game != m_current)
+    return;
+
+  m_banner->setText(text);
+  m_banner->setVisible(stage != FsStagePlay && !text.isEmpty());
+  m_setupBar->setVisible(stage != FsStagePlay);
+  m_macroButton->setVisible(stage == FsStageRecord);
+  m_p1Button->setVisible(stage == FsStageLearn);
+  m_p2Button->setVisible(stage == FsStageLearn);
+  updateLabels();
+  QTimer::singleShot(0, this, &FsWindow::fitCore);
+}
+
+void FsWindow::onSetupFinished()
+{
+  auto *game = qobject_cast<FsGame *>(sender());
+  const int token = m_token;
+
+  if (!game || game != m_current)
+    return;
+
+  m_banner->setText(QString("%1 is set up. Moving on...").arg(game->rom().name));
+  m_banner->show();
+  m_setupBar->hide();
+  QTimer::singleShot(FS_SETUP_DONE_DELAY_MS, this, [this, token]() {
+    if (token == m_token)
+      advance();
+  });
+}
+
+void FsWindow::onWinnerDetected(int player)
+{
+  auto *game = qobject_cast<FsGame *>(sender());
+  const int token = m_token;
+
+  if (!game || game != m_current)
+    return;
+
+  /* Let the win animation play, then score it and go to the next game */
+  QTimer::singleShot(FS_WINNER_DELAY_MS, this, [this, player, token]() {
+    if (token != m_token)
+      return;
+    m_score[player - 1]++;
+    advance();
+  });
+}
+
+void FsWindow::manualWinner(int player)
+{
+  if (!m_current)
+    return;
+
+  if (m_current->stage() == FsStageLearn)
+    m_current->requestLabel(player);
+  else if (m_current->stage() == FsStagePlay && !m_inSetup)
+  {
+    /* Emergency fallback: score it by hand */
+    m_score[player - 1]++;
+    advance();
+  }
+}
+
+void FsWindow::tooEarly()
+{
+  if (!m_current || m_inSetup)
+    return;
+
+  /* Cancel the pending switch and teach the program that was too early */
+  m_token++;
+  m_current->requestPrune();
+}
+
+void FsWindow::toggleFullscreen()
+{
+  isFullScreen() ? showNormal() : showFullScreen();
+  QTimer::singleShot(100, this, &FsWindow::fitCore);
+}
+
+void FsWindow::fitCore()
+{
+  if (m_current && m_current->widget() && m_current->core())
+    m_current->core()->resize(m_current->widget()->width(), m_current->widget()->height());
+}
+
+void FsWindow::resizeEvent(QResizeEvent *event)
+{
+  QMainWindow::resizeEvent(event);
+  QTimer::singleShot(0, this, &FsWindow::fitCore);
+}
+
+void FsWindow::closeEvent(QCloseEvent *event)
+{
+  for (FsGame *g : m_games)
+    g->shutdown();
+  QMainWindow::closeEvent(event);
+}

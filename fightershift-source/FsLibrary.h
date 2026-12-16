@@ -1,0 +1,21 @@
+#ifndef FS_LIBRARY_H
+#define FS_LIBRARY_H
+
+#include <QString>
+#include <QVector>
+
+struct FsRom
+{
+  QString name;        // shown on screen
+  QString path;        // full path to the game file
+  QString core;        // "dolphin", "mupen64plus", "mgba"
+  QString profilePath; // where what has been learned is saved
+};
+
+/// Every game file in `romsDir` that one of the bundled cores can run
+QVector<FsRom> fs_scan_roms(const QString &romsDir, const QString &profilesDir);
+
+/// The libretro core file for a core name, inside `coresDir`
+QString fs_core_file(const QString &coresDir, const QString &core);
+
+#endif
