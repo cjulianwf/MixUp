@@ -598,6 +598,17 @@ void QRetro::setImagePtr(const void *data, unsigned width, unsigned height, unsi
   else if (surfaceType() == QSurface::OpenGLSurface && m_OpenGlContextCore &&
            m_DeviceRect.isValid())
   {
+    /* Fast-forwarding, present only at screen refresh rate or if requested */
+    if (m_FastForwarding && !m_GrabRequested.load())
+    {
+      const double hz = m_ScreenRefreshRate > 0.0 ? m_ScreenRefreshRate.load() : 60.0;
+      const qint64 now = m_Stats.clock.nsecsElapsed();
+
+      if (now - m_Stats.lastPresentNs < static_cast<qint64>(1e9 / hz))
+        return;
+      m_Stats.lastPresentNs = now;
+    }
+
     /* The default framebuffer is sized in device pixels and its origin is
      * bottom-left, so the destination comes from m_DeviceRect, flipped. */
     int h = deviceSize().height();
@@ -1527,7 +1538,7 @@ void QRetro::timing()
 
     if (inputReady() && // stall if waiting for input (netplay)
         !m_Paused && // stall if content is paused
-        !m_Audio->shouldStallEmulation()) // stall to play the audio queue
+        (m_FastForwarding || !m_Audio->shouldStallEmulation())) // stall to play the audio queue
     {
       /* Hold the SRAM restore window open: allow the first frames to run so the
        * core can expose SAVE_RAM, but don't advance past the window until the
@@ -1581,9 +1592,7 @@ void QRetro::timing()
       //m_Camera.update();
 
       emit frameBegin();
-      /* unloadCore() may have stopped this core while a frameBegin handler held
-       * the thread (netplay parks frozen contexts there); don't advance a core
-       * that is being torn down. */
+
       if (m_Active)
       {
         m_Stats.runStartNs = m_Stats.clock.nsecsElapsed();
@@ -1600,33 +1609,56 @@ void QRetro::timing()
 
     if (m_Core.audio_callback.callback)
       m_Core.audio_callback.callback();
-    if (mode == AudioSync)
+
+    /* Audio playback modes */
+
+    if (m_FastForwarding) // fastforward mode, play some and drop the remainder
+    {
+      if (m_Audio->queuedFrames() < QRETRO_AUDIO_SYNC_FRAMES)
+        m_Audio->playFrame();
+      m_Audio->discard();
+    }
+    else if (mode == AudioSync) // audio sync mode, play exactly as much as exists
       m_Audio->playAvailable();
-    else
+    else // normal mode, play as much as possible
       m_Audio->playFrame();
 
 #if QRETRO_HAVE_OPENGL
-    /* At normal speed, swapBuffers in setImagePtr already provided vsync pacing — no sleep needed.
-     * When fast-forwarding, vsync is disabled so fall through to the sleep
-     * logic below which respects m_FastForwardRatio. */
-    if (mode == VSync && surfaceType() == QSurface::OpenGLSurface && m_OpenGlContextCore &&
+    /* Vsync timing method for OpenGL */
+    if (mode == VSync &&
+        surfaceType() == QSurface::OpenGLSurface &&
+        m_OpenGlContextCore &&
         !m_FastForwarding)
       continue;
 #endif
 #if QRETRO_HAVE_VULKAN
-    /* Same for a FIFO present, but only if one happened; a hidden window
-     * presents nothing and falls through to the clock instead. */
-    if (mode == VSync && m_Vulkan && m_VulkanPresented && !m_FastForwarding)
+    /* Vsync timing method for Vulkan */
+    if (mode == VSync &&
+      m_Vulkan &&
+      m_VulkanPresented &&
+      !m_FastForwarding)
       continue;
 #endif
 
     if (m_FastForwarding && m_FastForwardRatio <= 1.0f)
-      continue; /* Unlimited fast-forward: run as fast as possible */
+      continue;
+    else if (m_FastForwarding)
+    {
+      /* Use a waitloop regardless of the timing mode */
+      const auto now = steady_clock::now();
 
-    if (mode == AudioSync && !m_FastForwarding)
+      if (now - next > milliseconds(100) || next - now > milliseconds(100))
+        next = now; /* Too far off to catch up, so start over from now */
+      this_thread::sleep_until(next);
+      next += nanoseconds(
+        static_cast<long long>(1000000000.0 / (m_TargetRefreshRate * m_FastForwardRatio)));
+      continue;
+    }
+
+    if (mode == AudioSync)
       continue;
 
-    if (mode == Waitloop && !m_FastForwarding)
+    if (mode == Waitloop)
     {
       if (steady_clock::now() - next > milliseconds(100))
         next = steady_clock::now(); /* Too far behind to catch up, so start over from now */
@@ -1643,8 +1675,6 @@ void QRetro::timing()
       const double hz = (mode == VSync && m_ScreenRefreshRate > 0.0) ? m_ScreenRefreshRate.load()
                                                                      : m_TargetRefreshRate;
       int ms = static_cast<int>(1000.0 / hz);
-      if (m_FastForwarding && m_FastForwardRatio > 1.0f)
-        ms = static_cast<int>(ms / m_FastForwardRatio);
 
       /* Only the GL paths release m_FramePresented; anything else would sit
        * out the whole timeout on it, so it sleeps off the rest of the frame */

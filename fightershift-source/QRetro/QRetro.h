@@ -850,6 +850,7 @@ private:
     qint64 runStartNs = 0;
     qint64 presentNs = 0;
     qint64 gpuWaitNs = 0;
+    qint64 lastPresentNs = 0;
     qint64 windowStartNs = 0;
     unsigned windowSlow = 0;
     qint64 slowWindowStartNs = 0;

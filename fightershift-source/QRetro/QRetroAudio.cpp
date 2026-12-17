@@ -21,6 +21,9 @@
  */
 #define QRETRO_AUDIO_CHANNELS 2
 
+/* Device buffer, in video frames (5 = about 83 ms at 60 fps) */
+#define MIXUP_AUDIO_BUFFER_FRAMES 5
+
 /* How long the queue may fail to drain before the device is presumed stuck. */
 #define QRETRO_AUDIO_NO_DRAIN_MS 250
 
@@ -268,6 +271,19 @@ bool QRetroAudio::shouldStallEmulation(void)
 #endif
 }
 
+void QRetroAudio::discard(void)
+{
+#if QRETRO_HAVE_MULTIMEDIA
+  const qint64 align = static_cast<qint64>(QRETRO_AUDIO_CHANNELS * sizeof(sample_t));
+  qint64 excess =
+    m_AudioBuffer.size() - static_cast<qint64>(m_BufferFrames) * m_SampleRateBytesPerFrame;
+
+  excess -= excess % align;
+  if (excess > 0)
+    m_AudioBuffer.remove(0, static_cast<int>(excess));
+#endif
+}
+
 void QRetroAudio::flush(void)
 {
   m_AudioBuffer.clear();
@@ -434,14 +450,18 @@ bool QRetroAudio::start(void)
 #else
     m_AudioOutput = new QAudioOutput(info, format);
 #endif
+    /* Mix-Up: Qt's default device buffer is half a second, and it is kept full,
+     * so sound came out that late. Keep it to a few frames instead. */
+    m_AudioOutput->setBufferSize(static_cast<qsizetype>(m_SampleRateBytesPerFrame) * MIXUP_AUDIO_BUFFER_FRAMES);
     m_AudioDevice = m_AudioOutput->start();
     applyVolume();
 
     if (m_AudioDevice)
     {
-      emit logMessage(RETRO_LOG_INFO, QString("Audio: started, state %1, %2 bytes free")
+      emit logMessage(RETRO_LOG_INFO, QString("Audio: started, state %1, %2 bytes free, buffer %3 ms")
                                         .arg(static_cast<int>(m_AudioOutput->state()))
-                                        .arg(static_cast<qint64>(m_AudioOutput->bytesFree())));
+                                        .arg(static_cast<qint64>(m_AudioOutput->bytesFree()))
+                                        .arg(format.durationForBytes(static_cast<qint32>(m_AudioOutput->bufferSize())) / 1000));
       return true;
     }
 

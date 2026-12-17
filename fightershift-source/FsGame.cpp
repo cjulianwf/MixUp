@@ -55,6 +55,11 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
 
   /* Runs on the core's timing thread */
   connect(m_core, &QRetro::frameBegin, this, [this]() { onFrame(); }, Qt::DirectConnection);
+  /* Sound device messages (buffer size, restarts) go in mixup.log too */
+  connect(m_core, &QRetro::onCoreLog, this, [this](int, const QString &msg) {
+    if (msg.startsWith("Audio:"))
+      emit logMessage(msg.trimmed());
+  }, Qt::QueuedConnection);
   connect(this, &FsGame::profileChanged, this, &FsGame::saveProfile, Qt::QueuedConnection);
 }
 

@@ -52,6 +52,9 @@ public:
    * queue as much as it likes; only a queue that stops draining is a fault. */
   bool shouldStallEmulation(void);
 
+  /* Drops the oldest queued audio past the buffer size */
+  void discard(void);
+
   /* Drops the queue without touching the device. */
   void flush(void);
 
