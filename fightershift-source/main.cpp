@@ -52,6 +52,31 @@ int main(int argc, char *argv[])
     }
   }
 
+  /* Box art for the Start Game page: the player's own pictures */
+  QDir().mkpath(baseDir + "/boxart");
+  {
+    QFile info(baseDir + "/boxart/README.txt");
+    if (!info.exists() && info.open(QIODevice::WriteOnly))
+    {
+      QByteArray text =
+        "Box art for the Start Game page\n"
+        "===============================\n\n"
+        "Put a picture of each game's box (front cover) in this folder.\n"
+        "Name it like the game, for example:\n\n"
+        "  Soulcalibur II.png\n"
+        "  Naruto - Clash of Ninja.jpg\n\n"
+        "Using the game file's name also works, e.g. \"Soulcalibur II (USA).png\".\n"
+        "Capitals, spaces, punctuation and tags like (USA) don't matter.\n"
+        "Formats: .png .jpg .jpeg .bmp .webp\n\n"
+        "Restart Mix-Up to see new pictures. A game with no picture shows a\n"
+        "card with its name instead.\n";
+#ifdef Q_OS_WIN
+      text.replace("\n", "\r\n");
+#endif
+      info.write(text);
+    }
+  }
+
   /* derailleur's layout: a window of pages (Log, Start Game, Game Filter), and
    * the game in its own window once a host is chosen */
   FsWindow window(baseDir);

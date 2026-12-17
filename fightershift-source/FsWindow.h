@@ -4,6 +4,10 @@
 #include "FsGame.h"
 
 #include <QList>
+#include <QMutex>
+
+#include "QRetroInput.h"
+#include "QRetroInputBackend.h"
 #include <QSet>
 #include <QMainWindow>
 
@@ -67,6 +71,11 @@ private:
   FsGame *m_host = nullptr;
   QSet<QString> m_disabled;
   bool m_inSetup = false;
+
+  /* derailleur-style shared controllers: one hardware backend for every game */
+  QRetroInputJoypad m_pads[QRETRO_INPUT_DEFAULT_MAX_JOYPADS];
+  QRetroInputBackend *m_padSource = nullptr;
+  QMutex m_padLock;
 
   QStackedWidget *m_stack = nullptr;
   QLabel *m_roundLabel = nullptr;

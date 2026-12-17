@@ -7,8 +7,10 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFrame>
 #include <QGridLayout>
 #include <QIcon>
+#include <QImageReader>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPainter>
@@ -16,10 +18,12 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
-/* Same grid and icon size as derailleur's picker */
+/* Same grid as derailleur's picker. The picture is portrait so box art fits. */
 #define FS_PICKER_COLUMNS 4
-#define FS_PICKER_ICON_W 160
-#define FS_PICKER_ICON_H 120
+#define FS_PICKER_ICON_W 132
+#define FS_PICKER_ICON_H 176
+
+static const char *const fs_systems[] = { "GameCube", "Nintendo 64", "Wii", "Dreamcast" };
 
 static QColor fs_system_color(const QString &system)
 {
@@ -42,14 +46,11 @@ static QString fs_system_for_core(const QString &core)
     return "Nintendo 64";
   if (core == "flycast")
     return "Dreamcast";
-  if (core == "mgba")
-    return "Game Boy Advance";
   return QString();
 }
 
-/* derailleur shows each game's title screen. Mix-Up doesn't ship other games'
- * artwork, so each button is a card: the game's name on its system's colour,
- * with the Mix-Up split across it. */
+/* Without box art, a card: the game's name on its system's colour, with the
+ * Mix-Up split across it */
 static QPixmap fs_card(const QString &name, const QString &system)
 {
   QPixmap pm(FS_PICKER_ICON_W * 2, FS_PICKER_ICON_H * 2);
@@ -60,8 +61,8 @@ static QPixmap fs_card(const QString &name, const QString &system)
   p.setRenderHint(QPainter::Antialiasing);
   p.fillRect(r, base.darker(160));
   QPolygonF upper;
-  upper << QPointF(0, 0) << QPointF(r.width(), 0) << QPointF(r.width(), r.height() * 0.35)
-        << QPointF(0, r.height() * 0.6);
+  upper << QPointF(0, 0) << QPointF(r.width(), 0) << QPointF(r.width(), r.height() * 0.4)
+        << QPointF(0, r.height() * 0.62);
   p.setPen(Qt::NoPen);
   p.setBrush(base);
   p.drawPolygon(upper);
@@ -71,18 +72,30 @@ static QPixmap fs_card(const QString &name, const QString &system)
   title.setPixelSize(30);
   p.setFont(title);
   p.setPen(Qt::white);
-  p.drawText(r.adjusted(14, 10, -14, -40), Qt::AlignCenter | Qt::TextWordWrap, name);
+  p.drawText(r.adjusted(14, 10, -14, -50), Qt::AlignCenter | Qt::TextWordWrap, name);
 
   QFont smallFont;
   smallFont.setPixelSize(20);
   p.setFont(smallFont);
   p.setPen(QColor(255, 255, 255, 200));
-  p.drawText(r.adjusted(10, 0, -10, -10), Qt::AlignHCenter | Qt::AlignBottom, system);
+  p.drawText(r.adjusted(10, 0, -10, -12), Qt::AlignHCenter | Qt::AlignBottom, system);
   p.end();
   return pm;
 }
 
-/* Grayed card with a circled "?" in the corner, as derailleur's dr_missing_icon */
+/* A picture scaled to fit the button, centred, keeping its shape */
+static QPixmap fs_fit(const QImage &img)
+{
+  QPixmap pm(FS_PICKER_ICON_W * 2, FS_PICKER_ICON_H * 2);
+  pm.fill(Qt::transparent);
+  const QImage scaled = img.scaled(pm.size(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
+  QPainter p(&pm);
+  p.drawImage((pm.width() - scaled.width()) / 2, (pm.height() - scaled.height()) / 2, scaled);
+  p.end();
+  return pm;
+}
+
+/* Grayed picture with a circled "?" in the corner, as derailleur's dr_missing_icon */
 static QIcon fs_missing_icon(const QIcon &base, const QToolButton *btn)
 {
   QPixmap pm = base.pixmap(QSize(FS_PICKER_ICON_W, FS_PICKER_ICON_H), QIcon::Disabled);
@@ -115,12 +128,15 @@ FsHostPicker::FsHostPicker(const QString &baseDir, const QList<FsGame *> &games,
 
   m_page = new QWidget(this);
   m_page->setLayout(layout);
-  m_grid = new QGridLayout;
   label->setAlignment(Qt::AlignCenter);
-  layout->addStretch();
   layout->addWidget(label);
-  layout->addLayout(m_grid);
-  layout->addStretch();
+
+  /* Pictures in the boxart folder, by match key of their file name */
+  const QStringList imageTypes = { "png", "jpg", "jpeg", "bmp", "webp" };
+  const QFileInfoList pics = QDir(baseDir + "/boxart").entryInfoList(QDir::Files, QDir::Name);
+  for (const QFileInfo &f : pics)
+    if (imageTypes.contains(f.suffix().toLower()))
+      m_boxArt.insert(fs_match_key(f.completeBaseName()), f.absoluteFilePath());
 
   /* Every game file in roms, by match key */
   QHash<QString, FsGame *> byKey;
@@ -132,37 +148,135 @@ FsHostPicker::FsHostPicker(const QString &baseDir, const QList<FsGame *> &games,
     if (!fs_core_for_extension(f.suffix()).isEmpty())
       filesByKey.insert(fs_match_key(f.completeBaseName()), f.absoluteFilePath());
 
+  QList<Section> sections;
+  for (const char *s : fs_systems)
+    sections.append(Section{ QString::fromLatin1(s), {}, {} });
   QSet<FsGame *> shown;
 
-  /* The games in the roms list first, in its order */
+  /* The games in the roms list, in its order, under their system */
   for (const FsCatalogGame &c : fs_catalog())
   {
     const QString key = fs_match_key(c.file);
-    FsGame *game = byKey.value(key);
-    const QString path = filesByKey.value(key, QDir(baseDir + "/roms").absoluteFilePath(c.file));
-    const QString core = fs_core_for_extension(QFileInfo(path).suffix());
+    Entry e;
+    e.name = c.name;
+    e.game = byKey.value(key);
+    e.romPath = filesByKey.value(key, QDir(baseDir + "/roms").absoluteFilePath(c.file));
+    e.core = fs_core_for_extension(QFileInfo(e.romPath).suffix());
 
-    if (game)
-      shown.insert(game);
-    addButton(c.name, c.system, path, core, game);
+    Section *section = nullptr;
+    for (Section &s : sections)
+      if (s.system == c.system)
+        section = &s;
+    if (!section)
+    {
+      sections.append(Section{ c.system, {}, {} });
+      section = &sections.last();
+    }
+    if (e.game)
+      shown.insert(e.game);
+    (e.game ? section->owned : section->missing).append(e);
   }
 
   /* Then any other game found in the roms folder, like derailleur's custom ROMs */
+  Section other{ tr("Other games"), {}, {} };
   for (FsGame *g : games)
     if (!shown.contains(g))
-      addButton(g->rom().name, fs_system_for_core(g->rom().core), g->rom().path, g->rom().core, g);
+      other.owned.append(Entry{ g->rom().name, g->rom().path, g->rom().core, g });
+  sections.append(other);
+
+  for (const Section &s : sections)
+    if (!s.owned.isEmpty() || !s.missing.isEmpty())
+      addSection(layout, s);
+  layout->addStretch();
 
   setWidget(m_page);
   setWidgetResizable(true);
   setFrameShape(QFrame::NoFrame);
 }
 
-void FsHostPicker::addButton(const QString &name, const QString &system, const QString &romPath,
-  const QString &core, FsGame *game)
+void FsHostPicker::addSection(QVBoxLayout *layout, const Section &section)
+{
+  auto *header = new QLabel(section.system, m_page);
+  QFont font = header->font();
+  font.setBold(true);
+  font.setPointSizeF(font.pointSizeF() * 1.15);
+  header->setFont(font);
+  layout->addSpacing(8);
+  layout->addWidget(header);
+
+  auto *line = new QFrame(m_page);
+  line->setFrameShape(QFrame::HLine);
+  line->setFrameShadow(QFrame::Sunken);
+  layout->addWidget(line);
+
+  if (!section.owned.isEmpty())
+  {
+    auto *grid = new QGridLayout;
+    for (int i = 0; i < section.owned.size(); i++)
+      addButton(grid, i, section.system, section.owned[i]);
+    for (int c = 0; c < FS_PICKER_COLUMNS; c++)
+      grid->setColumnStretch(c, 1);
+    layout->addLayout(grid);
+  }
+
+  if (!section.missing.isEmpty())
+  {
+    const int n = section.missing.size();
+    const QString games = n == 1 ? tr("game") : tr("games");
+    const QString closed = section.owned.isEmpty()
+      ? tr("%1 %2 %3 you don't have").arg(n).arg(section.system, games)
+      : tr("%1 more %2 %3 you don't have").arg(n).arg(section.system, games);
+
+    auto *toggle = new QToolButton(m_page);
+    toggle->setText(closed);
+    toggle->setCheckable(true);
+    toggle->setAutoRaise(true);
+    toggle->setArrowType(Qt::RightArrow);
+    toggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    layout->addWidget(toggle);
+
+    auto *box = new QWidget(m_page);
+    auto *grid = new QGridLayout(box);
+    grid->setContentsMargins(0, 0, 0, 0);
+    for (int i = 0; i < n; i++)
+      addButton(grid, i, section.system, section.missing[i]);
+    for (int c = 0; c < FS_PICKER_COLUMNS; c++)
+      grid->setColumnStretch(c, 1);
+    box->setVisible(false);
+    layout->addWidget(box);
+
+    connect(toggle, &QToolButton::toggled, this, [toggle, box](bool open) {
+      toggle->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
+      box->setVisible(open);
+    });
+  }
+}
+
+QIcon FsHostPicker::boxArt(const QString &name, const QString &romPath) const
+{
+  /* A picture named like the game, or like its file in roms */
+  QString path = m_boxArt.value(fs_match_key(name));
+  if (path.isEmpty())
+    path = m_boxArt.value(fs_match_key(QFileInfo(romPath).completeBaseName()));
+  if (path.isEmpty())
+    return QIcon();
+
+  QImageReader reader(path);
+  reader.setAutoTransform(true);
+  const QImage img = reader.read();
+  return img.isNull() ? QIcon() : QIcon(fs_fit(img));
+}
+
+void FsHostPicker::addButton(QGridLayout *grid, int index, const QString &system, const Entry &entry)
 {
   QToolButton *btn = new QToolButton(m_page);
-  const QIcon icon(fs_card(name, system));
+  QIcon art = boxArt(entry.name, entry.romPath);
+  const QString cardSystem = system == tr("Other games") ? fs_system_for_core(entry.core) : system;
+  const QIcon icon = art.isNull() ? QIcon(fs_card(entry.name, cardSystem)) : art;
   const QString coresDir = m_baseDir + "/cores";
+  const QString romPath = entry.romPath;
+  const QString core = entry.core;
+  FsGame *game = entry.game;
   auto refresh = [btn, icon, romPath, core, coresDir, game]() {
     QStringList missing;
 
@@ -177,12 +291,13 @@ void FsHostPicker::addButton(const QString &name, const QString &system, const Q
     return missing;
   };
 
-  btn->setText(name);
+  btn->setText(entry.name);
   btn->setIconSize(QSize(FS_PICKER_ICON_W, FS_PICKER_ICON_H));
   btn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-  btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+  btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
   refresh();
 
+  const QString name = entry.name;
   connect(btn, &QToolButton::clicked, this, [this, name, refresh, game]() {
     const QStringList missing = refresh();
 
@@ -194,6 +309,5 @@ void FsHostPicker::addButton(const QString &name, const QString &system, const Q
           .arg(name, missing.join("\n")));
   });
 
-  m_grid->addWidget(btn, m_count / FS_PICKER_COLUMNS, m_count % FS_PICKER_COLUMNS);
-  m_count++;
+  grid->addWidget(btn, index / FS_PICKER_COLUMNS, index % FS_PICKER_COLUMNS);
 }

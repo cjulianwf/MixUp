@@ -4,6 +4,9 @@
 
 #include "FsLibrary.h"
 #include "FsLoading.h"
+#include "FsSharedInput.h"
+
+#include <QRetro.h>
 
 #include <QAction>
 #include <QCloseEvent>
@@ -62,6 +65,25 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
       emit logLine(line);
     });
     m_games << game;
+  }
+
+  /* Like derailleur: one hardware controller backend, read by every game, so
+   * the controller order is the same in all of them */
+  if (!m_games.isEmpty())
+    m_padSource = m_games.first()->core()->input()->backend();
+  if (m_padSource)
+  {
+    const unsigned ports = QRETRO_INPUT_DEFAULT_MAX_JOYPADS;
+
+    m_padSource->init(m_pads, ports);
+    for (FsGame *g : m_games)
+    {
+      QRetroInput *input = g->core()->input();
+      auto *shared = new FsSharedInput(m_padSource, m_pads, ports, &m_padLock, g->core());
+
+      shared->init(input->joypads(), input->maxUsers());
+      input->setBackend(shared);
+    }
   }
 
   auto *central = new QWidget(this);
@@ -224,6 +246,23 @@ FsGame *FsWindow::pickNext()
 void FsWindow::startWithHost(FsGame *host)
 {
   m_host = host;
+
+  /* Which controller is which player, for the log */
+  if (m_padSource)
+  {
+    QStringList pads;
+    for (unsigned p = 0; p < 2; p++)
+    {
+      const QString name = m_padSource->deviceName(p);
+      pads << QString("P%1 = %2").arg(p + 1).arg(name.isEmpty() ? QString("(none)") : name);
+    }
+    const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") +
+      "controllers: " + pads.join(", ");
+    QFile log("mixup.log");
+    if (log.open(QIODevice::Append | QIODevice::Text))
+      log.write((line + "\n").toUtf8());
+    emit logLine(line);
+  }
   startMatch();
 }
 

@@ -16,6 +16,12 @@ program notices who won, adds it to the score, and switches games by itself.
    Dreamcast: .chd .cdi .gdi). `roms/README.txt` lists games to try.
 3. Run **MixUp.exe** and press Start.
 
+### Box art (optional)
+Put a picture of each game's box in the **boxart** folder, named like the game
+(for example `Soulcalibur II.png` or `Soulcalibur II (USA).jpg`; .png .jpg .jpeg
+.bmp .webp). The Start Game page shows it on that game's button. Games with no
+picture show a card with their name. `boxart/README.txt` explains the naming.
+
 ### First time with each game (one-time setup, a few minutes per game)
 The program can't know where each game keeps its menus or round results, so it
 learns them from you once, then never asks again:
