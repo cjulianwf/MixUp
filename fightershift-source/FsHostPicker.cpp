@@ -143,11 +143,16 @@ static QIcon fs_setup_icon(const QIcon &base, const QToolButton *btn)
   return QIcon(pm);
 }
 
+void FsHostPicker::refreshBadges()
+{
+  for (const auto &refresh : m_refreshers)
+    refresh();
+}
+
 void FsHostPicker::showEvent(QShowEvent *event)
 {
   /* Setups finish while playing: bring the badges up to date */
-  for (const auto &refresh : m_refreshers)
-    refresh();
+  refreshBadges();
   QScrollArea::showEvent(event);
 }
 

@@ -33,6 +33,10 @@ signals:
 protected:
   void showEvent(QShowEvent *event) override;
 
+public:
+  /// Redraws every game's badges (SETUP NEEDED, missing files)
+  void refreshBadges();
+
 private:
   struct Entry
   {

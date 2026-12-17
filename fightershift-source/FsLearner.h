@@ -77,11 +77,15 @@ public:
   int counterCount(int player) const { return m_ctrInit[player - 1] ? m_ctr[player - 1].size() : -1; }
   const QVector<quint32> &counters(int player) const { return m_ctr[player - 1]; }
 
-  /// Health or stock bytes: 0 at every one of this player's wins (the other
-  /// player's health), not 0 at the other player's wins, and only ever going
-  /// down during a fight. -1 if not started.
+  /// Health or stock bytes (the other player's): they only ever go down during
+  /// a fight, and have fallen to the same value (0, or 255 for "-1") at every
+  /// one of this player's wins but not at the other player's. -1 if not started.
   int zeroCount(int player) const { return m_zeroInit[player - 1] ? m_zero[player - 1].size() : -1; }
-  const QVector<quint32> &zeros(int player) const { return m_zero[player - 1]; }
+  const QVector<FsCandidate> &zeros(int player) const { return m_zero[player - 1]; }
+
+  /// A moment of the current fight, shortly before its result, for the counters
+  /// and health values to compare the result with
+  void setFightMoment(const FsSnapshot &snapshot) { m_prevNeg = snapshot; m_havePrevNeg = true; }
 
   /// Round results that contradicted every remaining candidate and were left out
   int ignored() const { return m_ignored; }
@@ -98,8 +102,10 @@ private:
   /* Round-win counters, and the last "still fighting" snapshot of this fight */
   bool m_ctrInit[2] = { false, false };
   QVector<quint32> m_ctr[2];
+  QVector<quint8> m_ctrMiss[2];
   bool m_zeroInit[2] = { false, false };
-  QVector<quint32> m_zero[2];
+  QVector<FsCandidate> m_zero[2];
+  QVector<quint8> m_zeroMiss[2];
   FsSnapshot m_prevNeg;
   bool m_havePrevNeg = false;
 

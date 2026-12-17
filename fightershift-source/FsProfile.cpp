@@ -46,7 +46,7 @@ bool FsProfile::load(const QString &path)
     }
   }
   const char *counterKeys[2] = { "p1_counters", "p2_counters" };
-  const char *zeroKeys[2] = { "p1_zeros", "p2_zeros" };
+  const char *zeroKeys[2] = { "p1_falls", "p2_falls" };
   for (int r = 0; r < 2; r++)
   {
     counters[r].clear();
@@ -54,7 +54,11 @@ bool FsProfile::load(const QString &path)
       counters[r].append(static_cast<quint32>(v.toDouble()));
     zeros[r].clear();
     for (const QJsonValue &v : root.value(zeroKeys[r]).toArray())
-      zeros[r].append(static_cast<quint32>(v.toDouble()));
+    {
+      const QJsonArray a = v.toArray();
+      if (a.size() >= 2)
+        zeros[r].append({ static_cast<quint32>(a[0].toDouble()), static_cast<quint8>(a[1].toInt()) });
+    }
   }
   /* Rules saved by older versions used a weaker detector; learn them again
    * (the recorded menu steps are kept). */
@@ -109,9 +113,9 @@ bool FsProfile::save(const QString &path) const
     root[counterKeys[r]] = a;
 
     QJsonArray z;
-    for (quint32 addr : zeros[r])
-      z.append(static_cast<double>(addr));
-    root[r == 0 ? "p1_zeros" : "p2_zeros"] = z;
+    for (const FsCandidate &c : zeros[r])
+      z.append(QJsonArray{ static_cast<double>(c.addr), c.value });
+    root[r == 0 ? "p1_falls" : "p2_falls"] = z;
   }
   root["has_rules"] = hasRules;
   root["manual"] = manualScoring;

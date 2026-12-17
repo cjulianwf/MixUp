@@ -138,7 +138,12 @@ int main(int argc, char *argv[])
     window.activateWindow();
     window.startWithHost(host);
   });
-  QObject::connect(&window, &FsWindow::sessionEnded, picker, [&]() { picker->setEnabled(true); });
+  QObject::connect(&window, &FsWindow::sessionEnded, picker, [&]() {
+    picker->setEnabled(true);
+    /* The picker stays open while playing, so it never gets a new show event:
+     * clear SETUP NEEDED from games that finished setup */
+    picker->refreshBadges();
+  });
 
   filter->restoreLastList();
   window.setDisabledGames(filter->disabled());

@@ -270,37 +270,56 @@ int FsLearner::removeCandidates(int player, const QSet<quint64> &keys)
   return removed;
 }
 
+/* A health or stock byte went down (as a plain byte, or as a signed one for
+ * "0 lives left" becoming -1) */
+static bool fs_fell(int before, int now)
+{
+  return before >= 0 && now >= 0 &&
+         (now < before || static_cast<qint8>(now) < static_cast<qint8>(before));
+}
+
+/* Keeps the entries `keep` says yes to; one disagreeing result is forgiven
+ * once this many of that kind of result have been seen */
+template <typename T, typename F>
+static void fs_filter(QVector<T> &list, QVector<quint8> &miss, bool forgive, F keep)
+{
+  QVector<T> kept;
+  QVector<quint8> keptMiss;
+
+  for (int i = 0; i < list.size(); i++)
+  {
+    int m = miss.value(i);
+    if (!keep(list[i]))
+      m++;
+    if (m <= (forgive ? FS_MISSES_ALLOWED : 0))
+    {
+      kept.append(list[i]);
+      keptMiss.append(static_cast<quint8>(m));
+    }
+  }
+  list = kept;
+  miss = keptMiss;
+}
+
 void FsLearner::counterNegative(const FsSnapshot &negative)
 {
-  /* During a fight a rounds-won counter only ever stays put, or goes back to 0
-   * when a new match starts */
   if (m_havePrevNeg)
     for (int r = 0; r < 2; r++)
     {
-      if (!m_ctrInit[r])
-        continue;
-      QVector<quint32> kept;
-
-      for (quint32 addr : m_ctr[r])
-      {
-        const int now = byteAt(negative, addr);
-        if (now == byteAt(m_prevNeg, addr) || now == 0)
-          kept.append(addr);
-      }
-      m_ctr[r] = kept;
-    }
-  /* Health and stocks only go down during a fight */
-  if (m_havePrevNeg)
-    for (int r = 0; r < 2; r++)
-    {
-      if (!m_zeroInit[r])
-        continue;
-      QVector<quint32> kept;
-
-      for (quint32 addr : m_zero[r])
-        if (byteAt(negative, addr) <= byteAt(m_prevNeg, addr))
-          kept.append(addr);
-      m_zero[r] = kept;
+      /* During a fight a rounds-won counter only ever stays put, or goes back
+       * to 0 when a new match starts */
+      if (m_ctrInit[r])
+        fs_filter(m_ctr[r], m_ctrMiss[r], false, [&](quint32 addr) {
+          const int now = byteAt(negative, addr);
+          return now == byteAt(m_prevNeg, addr) || now == 0;
+        });
+      /* Health and stocks only go down during a fight */
+      if (m_zeroInit[r])
+        fs_filter(m_zero[r], m_zeroMiss[r], false, [&](const FsCandidate &c) {
+          const int before = byteAt(m_prevNeg, c.addr);
+          const int now = byteAt(negative, c.addr);
+          return now == before || fs_fell(before, now);
+        });
     }
   m_prevNeg = negative;
   m_havePrevNeg = true;
@@ -314,7 +333,11 @@ void FsLearner::counterWin(const FsSnapshot &win, Label label)
 
   const int pos = (label == P1Win) ? 0 : 1;
   const int opp = 1 - pos;
+  const Label oppLabel = (label == P1Win) ? P2Win : P1Win;
+  const bool forgive = m_samples[label] > FS_WINS_TRUSTED;
+  const bool forgiveOpp = m_samples[oppLabel] > FS_WINS_TRUSTED;
 
+  /* Rounds-won counter: up by exactly one */
   if (!m_ctrInit[pos])
   {
     for (const FsRegion &region : win)
@@ -324,62 +347,48 @@ void FsLearner::counterWin(const FsSnapshot &win, Label label)
         const int before = byteAt(m_prevNeg, addr);
         if (before >= 0 && before <= FS_COUNTER_START_MAX &&
             static_cast<quint8>(region.data[i]) == before + 1)
+        {
           m_ctr[pos].append(addr);
+          m_ctrMiss[pos].append(0);
+        }
       }
-    /* The other player's wins seen so far aren't kept, so it is checked from here on */
     m_ctrInit[pos] = true;
   }
   else
-  {
-    QVector<quint32> kept;
-
-    for (quint32 addr : m_ctr[pos])
-    {
+    fs_filter(m_ctr[pos], m_ctrMiss[pos], forgive, [&](quint32 addr) {
       const int before = byteAt(m_prevNeg, addr);
-      if (before >= 0 && byteAt(win, addr) == before + 1)
-        kept.append(addr);
-    }
-    m_ctr[pos] = kept;
-  }
-
+      return before >= 0 && byteAt(win, addr) == before + 1;
+    });
   if (m_ctrInit[opp])
-  {
-    QVector<quint32> kept;
+    fs_filter(m_ctr[opp], m_ctrMiss[opp], forgiveOpp, [&](quint32 addr) {
+      return byteAt(win, addr) == byteAt(m_prevNeg, addr);
+    });
 
-    for (quint32 addr : m_ctr[opp])
-      if (byteAt(win, addr) == byteAt(m_prevNeg, addr))
-        kept.append(addr);
-    m_ctr[opp] = kept;
-  }
-
-  /* The loser's health or stocks: 0 now, more than 0 earlier in this fight */
+  /* The loser's health or stocks: fallen to this value since earlier in the fight */
   if (!m_zeroInit[pos])
   {
     for (const FsRegion &region : win)
       for (int i = 0; i < region.data.size(); i++)
       {
         const quint32 addr = region.start + static_cast<quint32>(i);
-        if (region.data[i] == 0 && byteAt(m_prevNeg, addr) > 0)
-          m_zero[pos].append(addr);
+        const int now = static_cast<quint8>(region.data[i]);
+        /* Health or stocks run out at 0, or at -1 */
+        if ((now == 0 || now == 0xFF) && fs_fell(byteAt(m_prevNeg, addr), now))
+        {
+          m_zero[pos].append({ addr, static_cast<quint8>(now) });
+          m_zeroMiss[pos].append(0);
+        }
       }
     m_zeroInit[pos] = true;
   }
   else
-  {
-    QVector<quint32> kept;
-    for (quint32 addr : m_zero[pos])
-      if (byteAt(win, addr) == 0)
-        kept.append(addr);
-    m_zero[pos] = kept;
-  }
+    fs_filter(m_zero[pos], m_zeroMiss[pos], forgive, [&](const FsCandidate &c) {
+      return byteAt(win, c.addr) == c.value;
+    });
   if (m_zeroInit[opp])
-  {
-    QVector<quint32> kept;
-    for (quint32 addr : m_zero[opp])
-      if (byteAt(win, addr) > 0)
-        kept.append(addr);
-    m_zero[opp] = kept;
-  }
+    fs_filter(m_zero[opp], m_zeroMiss[opp], forgiveOpp, [&](const FsCandidate &c) {
+      return byteAt(win, c.addr) != c.value;
+    });
 
   /* The next fight starts after this result */
   m_havePrevNeg = false;

@@ -356,7 +356,12 @@ void QRetroInput::poll(void)
   /* Check keyboard macros, which may also update m_Buttons. Macros always
    * target whichever port the keyboard is currently assigned to, not the
    * port baked into the default mapping (which is always 0). */
-  if (m_UseMaps && m_KeyboardPort >= 0)
+  /* Mix-Up: the keyboard falls back to Player 1 while no controller is plugged
+   * in. Once a controller is in that port again, the keyboard map would keep
+   * writing "not pressed" over its buttons (only the sticks still worked), so
+   * the keyboard only drives a port that has no controller. */
+  if (m_UseMaps && m_KeyboardPort >= 0 &&
+      (!m_Backend || m_Backend->assignedDeviceId(static_cast<unsigned>(m_KeyboardPort)) == QRETRO_NO_DEVICE))
     for (const auto &map : m_KeyboardMaps)
     {
       auto button = &map.buttons[0];
