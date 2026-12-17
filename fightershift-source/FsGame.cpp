@@ -34,12 +34,12 @@
 #define FS_WARMUP_MIN 30             // idle frames after a state load (so the RNG differs)
 #define FS_WARMUP_RANGE 150
 
-/* GameCube games that need Dolphin's safe texture cache (derailleur:
- * quirks.dolphin.needs_safe_texture_cache). Matched by fs_match_key of the name. */
-static bool fs_needs_safe_texture_cache(const QString &name)
+/* GameCube games that need EFB copies written to RAM (derailleur:
+ * quirks.dolphin.needs_efb_to_texture). Matched by fs_match_key of the name. */
+static bool fs_needs_efb_copy_to_ram(const QString &name)
 {
   static const char *const games[] = {
-    "narutoclashofninja2", /* menu and story text is written a letter at a time */
+    "narutoclashofninja2", /* only the first letter of each line of text shows */
   };
   const QString key = fs_match_key(name);
 
@@ -71,6 +71,21 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   }
 
   m_profile.load(m_rom.profilePath);
+
+  /* Who-wins rules that the older learner got wrong (it threw away values a
+   * game keeps set until the next result): learn them again, once. The
+   * recorded menu steps are kept. */
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 2 &&
+      fs_match_key(m_rom.name) == QLatin1String("digimonrumblearena2"))
+  {
+    m_profile.hasRules = false;
+    m_profile.rules[0].clear();
+    m_profile.rules[1].clear();
+    m_profile.misses = 0;
+    m_profile.learner = 2;
+    QFileInfo(m_rom.profilePath).dir().mkpath(".");
+    m_profile.save(m_rom.profilePath);
+  }
 
   /* Runs on the core's timing thread */
   connect(m_core, &QRetro::frameBegin, this, [this]() { onFrame(); }, Qt::DirectConnection);
@@ -160,12 +175,11 @@ bool FsGame::boot(QString *error)
     /* One CPU thread keeps emulation frame-exact, so recorded button
      * presses replay identically every boot. */
     m_core->options()->setOptionValue("dolphin_main_cpu_thread", "disabled");
-    /* derailleur turns fastmem off because it runs several Dolphins in one
-     * program at once ("multiple instances need fastmem off"). Mix-Up runs one
-     * game at a time, so it keeps Dolphin's own default (on), which is much
-     * faster for heavy games. mixup.ini [dolphin] fastmem=false turns it off. */
+    /* derailleur keeps fastmem off. Turning it on made no difference to speed
+     * in testing and a game hung on its second boot, so it stays off.
+     * mixup.ini [dolphin] fastmem=true turns it on. */
     const bool fastmem = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
-                           .value("dolphin/fastmem", true).toBool();
+                           .value("dolphin/fastmem", false).toBool();
     m_core->options()->setOptionValue("dolphin_fastmem", fastmem ? "enabled" : "disabled");
     m_core->options()->setOptionValue("dolphin_osd_enabled", "disabled");
     /* Native resolution keeps the fast-forwarded menu replay quick. Change "1" to "2"
@@ -175,14 +189,15 @@ bool FsGame::boot(QString *error)
      * "Skip EFB copy to RAM" on and normal texture cache accuracy. Both are
      * big speed settings, and options persist in the core's config.ini, so set
      * them every boot instead of relying on whatever was saved last. */
-    m_core->options()->setOptionValue("dolphin_efb_to_texture", "enabled");
-    /* derailleur's needs_safe_texture_cache quirk: games that write text into a
-     * texture one letter at a time only show the first letter with the normal
-     * texture cache, because it only checks part of each texture for changes. */
-    const bool safeTextures = fs_needs_safe_texture_cache(m_rom.name);
-    m_core->options()->setOptionValue("dolphin_texture_cache_accuracy", safeTextures ? "0" : "128");
-    emit logMessage(QString("dolphin: fastmem %1, texture cache %2")
-      .arg(fastmem ? "on" : "off").arg(safeTextures ? "safe" : "normal"));
+    /* derailleur's needs_efb_to_texture quirk ("Skip EFB copy to RAM" off) for
+     * games that build their text out of many small EFB copies side by side:
+     * with copies kept as textures only, just the first letter of each line
+     * shows. */
+    const bool efbToRam = fs_needs_efb_copy_to_ram(m_rom.name);
+    m_core->options()->setOptionValue("dolphin_efb_to_texture", efbToRam ? "disabled" : "enabled");
+    m_core->options()->setOptionValue("dolphin_texture_cache_accuracy", "128");
+    emit logMessage(QString("dolphin: fastmem %1, EFB copies %2")
+      .arg(fastmem ? "on" : "off").arg(efbToRam ? "to RAM" : "texture only"));
   }
 
   /* derailleur (SonicShuffleHost): Flycast crashes if its content loads before
@@ -509,6 +524,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.rules[0] = manual ? QVector<FsCandidate>() : m_learner.rule(1, FS_RULE_STORE);
     m_profile.rules[1] = manual ? QVector<FsCandidate>() : m_learner.rule(2, FS_RULE_STORE);
     m_profile.hasRules = true;
+    m_profile.learner = 2;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring" : "rules learned");
