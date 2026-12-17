@@ -223,8 +223,7 @@ void FsWindow::setStatus(const QString &text)
 void FsWindow::updateLabels()
 {
   if (m_inSetup)
-    m_roundLabel->setText(QString("Setup %1 of %2")
-      .arg(m_setupTotal - m_setupQueue.size()).arg(m_setupTotal));
+    m_roundLabel->setText("One-time setup");
   else
     m_roundLabel->setText(m_round ? QString("Round %1").arg(m_round) : QString());
   m_gameLabel->setText(m_current ? m_current->rom().name : QString());
@@ -263,13 +262,10 @@ void FsWindow::startMatch()
   m_score[0] = m_score[1] = 0;
   m_current = nullptr;
   m_setupQueue.clear();
-  /* Games that will be played need their one-time setup first: the host and
-   * every game the filter leaves in the pool. The host goes first. */
+  /* Only the chosen game is set up before the match starts. Any other game
+   * that still needs its one-time setup gets it when it comes up. */
   if (m_host && m_host->needsSetup())
     m_setupQueue << m_host;
-  for (FsGame *g : m_games)
-    if (g != m_host && g->needsSetup() && !m_disabled.contains(g->rom().name))
-      m_setupQueue << g;
   m_setupTotal = m_setupQueue.size();
   m_startButton->hide();
   advance();
@@ -306,14 +302,18 @@ void FsWindow::advance()
   {
     /* Round 1 is the host the player chose; after that, the filtered pool */
     next = (m_round == 0 && m_host) ? m_host : pickNext();
-    m_round++;
+    /* A game that comes up before its one-time setup is done gets it now (that
+     * doesn't count as a round) */
+    if (next->needsSetup())
+      m_inSetup = true;
+    else
+      m_round++;
   }
 
   m_current = next;
   updateLabels();
   if (m_inSetup)
-    setStatus(QString("Setting up %1\nOne-time setup, %2 of %3")
-      .arg(next->rom().name).arg(m_setupTotal - m_setupQueue.size()).arg(m_setupTotal));
+    setStatus(QString("Setting up %1\nOne-time setup").arg(next->rom().name));
   else
     setStatus(QString("Round %1: %2\nP1  %3  -  %4  P2")
       .arg(m_round).arg(next->rom().name).arg(m_score[0]).arg(m_score[1]));

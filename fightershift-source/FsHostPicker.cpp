@@ -120,6 +120,37 @@ static QIcon fs_missing_icon(const QIcon &base, const QToolButton *btn)
   return QIcon(pm);
 }
 
+/* "SETUP NEEDED" band across the bottom of the picture: the game still needs
+ * its one-time setup (menu steps, then who wins) before it can be played */
+static QIcon fs_setup_icon(const QIcon &base, const QToolButton *btn)
+{
+  QPixmap pm = base.pixmap(QSize(FS_PICKER_ICON_W, FS_PICKER_ICON_H));
+  const qreal w = pm.width() / pm.devicePixelRatio();
+  const qreal h = pm.height() / pm.devicePixelRatio();
+  const QRectF band(0, h - 34, w, 30);
+  QPainter p(&pm);
+  QFont font = btn->font();
+
+  p.setRenderHint(QPainter::Antialiasing);
+  p.fillRect(band, QColor(214, 96, 0, 230));
+  p.setPen(Qt::white);
+  font.setBold(true);
+  font.setPixelSize(14);
+  p.setFont(font);
+  p.drawText(band, Qt::AlignCenter, QStringLiteral("SETUP NEEDED"));
+  p.end();
+
+  return QIcon(pm);
+}
+
+void FsHostPicker::showEvent(QShowEvent *event)
+{
+  /* Setups finish while playing: bring the badges up to date */
+  for (const auto &refresh : m_refreshers)
+    refresh();
+  QScrollArea::showEvent(event);
+}
+
 FsHostPicker::FsHostPicker(const QString &baseDir, const QList<FsGame *> &games, QWidget *parent)
   : QScrollArea(parent)
   , m_baseDir(baseDir)
@@ -278,7 +309,8 @@ void FsHostPicker::addButton(QGridLayout *grid, int index, const QString &system
   const QString romPath = entry.romPath;
   const QString core = entry.core;
   FsGame *game = entry.game;
-  auto refresh = [btn, icon, romPath, core, coresDir, game]() {
+  const QString fullName = entry.name;
+  auto refresh = [btn, icon, romPath, core, coresDir, game, fullName]() {
     QStringList missing;
 
     if (!QFile::exists(romPath))
@@ -288,17 +320,26 @@ void FsHostPicker::addButton(QGridLayout *grid, int index, const QString &system
     /* A file added after Mix-Up started is only picked up on the next start */
     if (missing.isEmpty() && !game)
       missing.append(QDir::toNativeSeparators(romPath) + "  (restart Mix-Up to load it)");
-    btn->setIcon(missing.isEmpty() ? icon : fs_missing_icon(icon, btn));
+    if (!missing.isEmpty())
+      btn->setIcon(fs_missing_icon(icon, btn));
+    else if (game && game->needsSetup())
+      btn->setIcon(fs_setup_icon(icon, btn));
+    else
+      btn->setIcon(icon);
+    btn->setToolTip(missing.isEmpty() && game && game->needsSetup()
+      ? tr("%1\nSetup needed: the first time it comes up, get it to character select, "
+           "then show the program who wins a few times.").arg(fullName)
+      : fullName);
     return missing;
   };
 
   /* Long names are shortened to the card's width; the full name shows on hover */
   btn->setText(btn->fontMetrics().elidedText(entry.name, Qt::ElideRight, FS_PICKER_ICON_W + 24));
-  btn->setToolTip(entry.name);
   btn->setIconSize(QSize(FS_PICKER_ICON_W, FS_PICKER_ICON_H));
   btn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
   btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
   refresh();
+  m_refreshers.append([refresh]() { refresh(); });
 
   const QString name = entry.name;
   connect(btn, &QToolButton::clicked, this, [this, name, refresh, game]() {

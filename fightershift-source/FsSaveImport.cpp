@@ -102,9 +102,22 @@ static QByteArray fs_to_gci(const QByteArray &raw, const QString &ext, QString *
 
   if (swapped)
   {
-    /* MaxDrive/Action Replay .sav files keep some entry fields byte-swapped */
-    for (int o : { 0x06, 0x2C, 0x2E, 0x30, 0x32, 0x34, 0x3C, 0x3E })
+    /* MaxDrive/Action Replay .sav files keep some entry fields byte-swapped
+     * (Dolphin: ByteswapDEntrySavHeader) */
+    for (int o : { 0x06, 0x2C, 0x2E, 0x30, 0x32, 0x34, 0x36, 0x38, 0x3A, 0x3C, 0x3E })
       fs_swap_pair(gci, o);
+  }
+
+  if (ext == "gcs")
+  {
+    /* A .gcs always says "1 block" in its entry (Dolphin: ReadSavefileInternalGCS):
+     * the real count comes from the file size */
+    const int dataSize = gci.size() - FS_GCI_DENTRY;
+    if (dataSize % FS_GC_BLOCK != 0)
+      return *why = "its size doesn't match a GameCube save", QByteArray();
+    const int count = dataSize / FS_GC_BLOCK;
+    gci[0x38] = static_cast<char>((count >> 8) & 0xFF);
+    gci[0x39] = static_cast<char>(count & 0xFF);
   }
 
   const int blocks = (static_cast<quint8>(gci[0x38]) << 8) | static_cast<quint8>(gci[0x39]);

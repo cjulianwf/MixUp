@@ -3,6 +3,7 @@
 
 #include <QList>
 #include <QScrollArea>
+#include <functional>
 
 class FsGame;
 class QGridLayout;
@@ -16,7 +17,8 @@ class QVBoxLayout;
  * "?", and clicking one says which files are missing.
  *
  * A button shows the game's box art when the boxart folder has a picture for
- * it, otherwise a card with the game's name on its system's colour.
+ * it, otherwise a card with the game's name on its system's colour. A game
+ * whose one-time setup isn't finished gets a "SETUP NEEDED" band across it.
  */
 class FsHostPicker : public QScrollArea
 {
@@ -27,6 +29,9 @@ public:
 
 signals:
   void hostChosen(FsGame *game);
+
+protected:
+  void showEvent(QShowEvent *event) override;
 
 private:
   struct Entry
@@ -49,6 +54,7 @@ private:
 
   QString m_baseDir;
   QWidget *m_page = nullptr;
+  QList<std::function<void()>> m_refreshers; /* redraw each button's state */
   QHash<QString, QString> m_boxArt; /* match key -> picture path */
 };
 
