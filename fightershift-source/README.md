@@ -67,6 +67,10 @@ game's file there to redo its setup.
   the profile). Don't touch the controller while a game is booting.
 - **Game window black / won't start:** check that `cores` has the emulator files
   (`flycast_libretro.dll` for Dreamcast) and `system` has the `dolphin-emu` folder.
+- **GameCube menu text shows only the first letter of each line:** check that
+  `system\dolphin-emu\Sys\GC` has `font_western.bin` and `font_japanese.bin`
+  (copy the whole `dolphin-emu` folder from derailleur's `system` folder).
+  `mixup.log` says at each GameCube boot whether they were found.
 
 
 ## Fixing a game's round detection while you play

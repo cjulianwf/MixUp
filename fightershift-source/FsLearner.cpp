@@ -240,3 +240,27 @@ void FsLearner::add(const FsSnapshot &snapshot, Label label)
     m_wins[P2Win].clear();
   }
 }
+
+int FsLearner::removeCandidates(int player, const QSet<quint64> &keys)
+{
+  const int r = player - 1;
+  QVector<FsCandidate> kept;
+  QVector<quint8> keptMiss;
+
+  for (int i = 0; i < m_rule[r].size(); i++)
+  {
+    const FsCandidate &c = m_rule[r][i];
+    if (!keys.contains((static_cast<quint64>(c.addr) << 8) | c.value))
+    {
+      kept.append(c);
+      keptMiss.append(m_miss[r].value(i));
+    }
+  }
+  if (kept.isEmpty())
+    return 0;
+
+  const int removed = m_rule[r].size() - kept.size();
+  m_rule[r] = kept;
+  m_miss[r] = keptMiss;
+  return removed;
+}

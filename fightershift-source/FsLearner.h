@@ -2,6 +2,7 @@
 #define FS_LEARNER_H
 
 #include <QByteArray>
+#include <QSet>
 #include <QVector>
 #include <QtGlobal>
 
@@ -60,6 +61,14 @@ public:
   QVector<FsCandidate> rule(int player, int maxCount = 4000) const;
 
   static int byteAt(const FsSnapshot &snapshot, quint32 addr);
+
+  /// The player's remaining candidates (1 or 2) and whether that rule has started
+  const QVector<FsCandidate> &candidates(int player) const { return m_rule[player - 1]; }
+  bool started(int player) const { return m_init[player - 1]; }
+
+  /// Drops these candidates ((addr << 8) | value) from the player's rule, unless
+  /// that would leave it empty. Returns how many were dropped.
+  int removeCandidates(int player, const QSet<quint64> &keys);
 
   /// Round results that contradicted every remaining candidate and were left out
   int ignored() const { return m_ignored; }

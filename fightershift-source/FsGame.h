@@ -90,6 +90,8 @@ private:
   FsSnapshot captureSnapshot();
   void takeNegative(quint32 frame);
   void takeLabeled(int player, quint32 frame);
+  void watchFlips(quint32 frame);
+  void clearFlipWatch();
   void learnStatus();
   void enterPhase(Phase phase, quint32 frame);
   void finishLearning(bool manual, quint32 frame);
@@ -151,6 +153,19 @@ private:
     FsSnapshot snapshot;
   };
   QVector<PendingNegative> m_pending;
+
+  /* While learning: candidates that go off and then on again in the middle of a
+   * fight (a stock lost, a KO, a hit) are not the result. They are dropped once
+   * no round end has been reported for FS_NEGATIVE_HOLD frames after. */
+  struct PendingFlip
+  {
+    quint32 frame;
+    int player;
+    quint64 key;
+  };
+  QVector<PendingFlip> m_pendingFlips;
+  QSet<quint64> m_flipKeys[2];  /* already in m_pendingFlips */
+  QSet<quint64> m_offSince[2];  /* read "off" since the last report */
   int m_streak[2] = { 0, 0 };
   bool m_armed = false;
   int m_lowFrames = 0;

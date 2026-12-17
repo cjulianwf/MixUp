@@ -15,6 +15,7 @@
 #include <QtGlobal>
 
 #define FS_NEGATIVE_EVERY 180        // frames between "normal gameplay" samples (3 s)
+#define FS_FLIP_WATCH_MAX 20000      // values per rule checked every other frame while learning
 #define FS_NEGATIVE_HOLD 720         // a sample is held 12 s in case a round ends
 #define FS_AFTER_LABEL_QUIET 900     // 15 s with no samples after a round-end label
 #define FS_TEACH_MISSES 2           // F5 / F6 presses in a row with the rule unlit before relearning
@@ -33,24 +34,6 @@
 #define FS_DOLPHIN_BOOT_FRAMES 120   // derailleur: Dolphin runs this many frames before a state is loaded
 #define FS_WARMUP_MIN 30             // idle frames after a state load (so the RNG differs)
 #define FS_WARMUP_RANGE 150
-
-/* GameCube games that need "EFB Access from CPU". The libretro Dolphin core
- * turns it off by default, while standalone Dolphin has it on, and these
- * games show only the first letter of each line of text without it. Matched
- * by fs_match_key of the name. */
-static bool fs_needs_efb_access(const QString &name)
-{
-  static const char *const games[] = {
-    "narutoclashofninja",
-    "narutoclashofninja2",
-  };
-  const QString key = fs_match_key(name);
-
-  for (const char *game : games)
-    if (key == QLatin1String(game))
-      return true;
-  return false;
-}
 
 FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   : QObject(parent)
@@ -75,17 +58,19 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
 
   m_profile.load(m_rom.profilePath);
 
-  /* Digimon's who-wins rules from older learners were wrong (first one threw
-   * away values the game keeps until the next result, then one finished too
-   * early): learn them again, once. The recorded menu steps are kept. */
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 3 &&
-      fs_match_key(m_rom.name) == QLatin1String("digimonrumblearena2"))
+  /* Who-wins rules that older learners got wrong for these games (they threw
+   * away values a game keeps until the next result, finished too early, or
+   * kept values that also turn on mid-fight, like a lost stock): learn them
+   * again, once. The recorded menu steps are kept. */
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 4 &&
+      (fs_match_key(m_rom.name) == QLatin1String("digimonrumblearena2") ||
+       fs_match_key(m_rom.name) == QLatin1String("narutoclashofninja2")))
   {
     m_profile.hasRules = false;
     m_profile.rules[0].clear();
     m_profile.rules[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 3;
+    m_profile.learner = 4;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -97,7 +82,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     /* Sound device messages, and QRetro's frame timing ones: whether frames
      * miss the display's refresh, and what the refresh is */
     if (msg.startsWith("Audio") || msg.startsWith("Display refresh") || msg.startsWith("Slow frame") ||
-        msg.startsWith("Last 10 s") || msg.startsWith("The core is overrunning"))
+        msg.startsWith("Last 10 s") || msg.startsWith("The core is overrunning") ||
+        /* Dolphin's own warnings about its system files and fonts */
+        msg.contains("System Directory") || msg.contains("Suppressed popup") ||
+        msg.contains("font", Qt::CaseInsensitive) || msg.contains("IPL"))
       emit logMessage(msg.trimmed());
   }, Qt::QueuedConnection);
   connect(this, &FsGame::profileChanged, this, &FsGame::saveProfile, Qt::QueuedConnection);
@@ -154,6 +142,7 @@ bool FsGame::boot(QString *error)
   m_recorded.clear();
   m_replayIndex = 0;
   m_pending.clear();
+  clearFlipWatch();
   m_learner.reset();
   m_streak[0] = m_streak[1] = 0;
   m_armed = false;
@@ -197,10 +186,23 @@ bool FsGame::boot(QString *error)
      * them every boot instead of relying on whatever was saved last. */
     m_core->options()->setOptionValue("dolphin_efb_to_texture", "enabled");
     m_core->options()->setOptionValue("dolphin_texture_cache_accuracy", "128");
-    const bool efbAccess = fs_needs_efb_access(m_rom.name);
-    m_core->options()->setOptionValue("dolphin_efb_access_enable", efbAccess ? "enabled" : "disabled");
-    emit logMessage(QString("dolphin: fastmem %1, EFB access from CPU %2")
-      .arg(fastmem ? "on" : "off").arg(efbAccess ? "on" : "off"));
+    /* The core's own default (derailleur leaves it alone). Set every boot because
+     * an earlier test build turned it on for Clash of Ninja and options persist. */
+    m_core->options()->setOptionValue("dolphin_efb_access_enable", "disabled");
+    emit logMessage(QString("dolphin: fastmem %1").arg(fastmem ? "on" : "off"));
+
+    /* Games that use the GameCube's built-in font read it from these files
+     * (Dolphin's EXI_DeviceIPL.cpp). Without them their text comes out broken. */
+    const QDir gc(QString::fromUtf8(m_core->directories()->get(QRetroDirectories::System)) +
+                  "/dolphin-emu/Sys/GC");
+    QStringList missing;
+    for (const char *file : { "font_western.bin", "font_japanese.bin" })
+      if (!gc.exists(QLatin1String(file)))
+        missing << QLatin1String(file);
+    emit logMessage(missing.isEmpty()
+      ? QString("dolphin: GameCube fonts found in %1").arg(QDir::toNativeSeparators(gc.path()))
+      : QString("dolphin: MISSING %1 in %2 (games that use the console font show broken text)")
+          .arg(missing.join(", "), QDir::toNativeSeparators(gc.path())));
   }
 
   /* derailleur (SonicShuffleHost): Flycast crashes if its content loads before
@@ -463,9 +465,64 @@ void FsGame::takeLabeled(int player, quint32 frame)
 {
   /* Anything sampled in the last few seconds may already be the round ending */
   m_pending.clear();
+  clearFlipWatch();
   m_learner.add(captureSnapshot(), player == 1 ? FsLearner::P1Win : FsLearner::P2Win);
   m_noSampleUntil = frame + FS_AFTER_LABEL_QUIET;
   learnStatus();
+}
+
+void FsGame::clearFlipWatch()
+{
+  m_pendingFlips.clear();
+  for (int r = 0; r < 2; r++)
+  {
+    m_flipKeys[r].clear();
+    m_offSince[r].clear();
+  }
+}
+
+void FsGame::watchFlips(quint32 frame)
+{
+  if (frame % 2 || frame < m_noSampleUntil)
+    return;
+
+  /* Flips old enough that no round end came after them: drop those values */
+  QSet<quint64> drop[2];
+  while (!m_pendingFlips.isEmpty() && frame - m_pendingFlips.first().frame >= FS_NEGATIVE_HOLD)
+  {
+    const PendingFlip &f = m_pendingFlips.first();
+    drop[f.player - 1].insert(f.key);
+    m_flipKeys[f.player - 1].remove(f.key);
+    m_pendingFlips.removeFirst();
+  }
+  for (int r = 0; r < 2; r++)
+    if (!drop[r].isEmpty())
+    {
+      const int removed = m_learner.removeCandidates(r + 1, drop[r]);
+      if (removed > 0)
+        emit logMessage(QString("learn: P%1 rule: %2 values dropped (they turned on mid-fight), %3 left")
+          .arg(r + 1).arg(removed).arg(m_learner.candidateCount(r + 1)));
+    }
+
+  for (int r = 0; r < 2; r++)
+  {
+    if (!m_learner.started(r + 1) || m_learner.candidateCount(r + 1) > FS_FLIP_WATCH_MAX)
+      continue;
+    for (const FsCandidate &c : m_learner.candidates(r + 1))
+    {
+      const quint64 key = (static_cast<quint64>(c.addr) << 8) | c.value;
+      quint8 v = 0;
+      const bool on = m_core->memory().readValue<quint8>(&v, c.addr) && v == c.value;
+
+      if (!on)
+        m_offSince[r].insert(key);
+      else if (m_offSince[r].contains(key) && !m_flipKeys[r].contains(key))
+      {
+        m_pendingFlips.append({ frame, r + 1, key });
+        m_flipKeys[r].insert(key);
+      }
+    }
+  }
 }
 
 void FsGame::learnStatus()
@@ -528,7 +585,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.rules[0] = manual ? QVector<FsCandidate>() : m_learner.rule(1, FS_RULE_STORE);
     m_profile.rules[1] = manual ? QVector<FsCandidate>() : m_learner.rule(2, FS_RULE_STORE);
     m_profile.hasRules = true;
-    m_profile.learner = 3;
+    m_profile.learner = 4;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring" : "rules learned");
@@ -862,12 +919,15 @@ void FsGame::onFrame()
 
   case Learning:
   {
+    watchFlips(frame);
+
     if (m_undoRequested.exchange(false) && m_hasBefore)
     {
       /* "I pressed the wrong one": go back to before the last answer */
       m_learner = m_learnerBefore;
       m_hasBefore = false;
       m_pending.clear();
+  clearFlipWatch();
       m_noSampleUntil = frame + 120;
       emit logMessage("learn: last answer undone");
       learnStatus();
@@ -895,6 +955,7 @@ void FsGame::onFrame()
       {
         m_learner.reset();
         m_pending.clear();
+  clearFlipWatch();
         m_noSampleUntil = frame + 120;
         emit logMessage("learn: results disagreed, starting over");
         setStage(FsStageLearn,
