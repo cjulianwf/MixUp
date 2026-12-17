@@ -4,6 +4,8 @@
 #include <algorithm>
 
 #define FS_NEGATIVE_RESERVOIR 10
+#define FS_MISSES_ALLOWED 1
+#define FS_WINS_TRUSTED 3      /* wins of each player before an outlier result is left out */
 
 void FsLearner::reset()
 {
@@ -35,12 +37,23 @@ bool FsLearner::complete(int minSamples) const
 
 QVector<FsCandidate> FsLearner::rule(int player, int maxCount) const
 {
-  QVector<FsCandidate> out = m_rule[player - 1];
+  const int r = player - 1;
+  QVector<FsCandidate> out;
 
-  if (out.size() > maxCount)
+  /* Candidates that agreed with every round first */
+  for (int miss = 0; miss <= FS_MISSES_ALLOWED; miss++)
   {
-    std::shuffle(out.begin(), out.end(), *QRandomGenerator::global());
-    out.resize(maxCount);
+    QVector<FsCandidate> level;
+
+    for (int i = 0; i < m_rule[r].size(); i++)
+      if (m_miss[r].value(i) == miss)
+        level.append(m_rule[r][i]);
+    if (out.size() + level.size() > maxCount)
+    {
+      std::shuffle(level.begin(), level.end(), *QRandomGenerator::global());
+      level.resize(maxCount - out.size());
+    }
+    out += level;
   }
   return out;
 }
@@ -63,20 +76,19 @@ void FsLearner::initRule(int r, const FsSnapshot &first)
     mustDiffer << &s;
 
   m_rule[r].clear();
+  m_miss[r].clear();
   for (const FsRegion &region : first)
   {
     for (int i = 0; i < region.data.size(); i++)
     {
       const quint32 addr = region.start + static_cast<quint32>(i);
       const quint8 value = static_cast<quint8>(region.data[i]);
-      bool ok = true;
+      int miss = 0;
 
       for (const FsSnapshot *other : mustDiffer)
-        if (byteAt(*other, addr) == value)
-        {
-          ok = false;
+        if (byteAt(*other, addr) == value && ++miss > 0)
           break;
-        }
+      bool ok = miss == 0;
       /* A negative only rules a value out if it wasn't already set at the
        * round end before it */
       for (int n = 0; ok && n < m_negatives.size(); n++)
@@ -87,7 +99,10 @@ void FsLearner::initRule(int r, const FsSnapshot &first)
             ok = false;
         }
       if (ok)
+      {
         m_rule[r].append({ addr, value });
+        m_miss[r].append(static_cast<quint8>(miss));
+      }
     }
   }
   m_init[r] = true;
@@ -96,23 +111,47 @@ void FsLearner::initRule(int r, const FsSnapshot &first)
 void FsLearner::filterNegative(int r, const FsSnapshot &negative, const FsSnapshot *lastWin)
 {
   QVector<FsCandidate> kept;
+  QVector<quint8> keptMiss;
 
   kept.reserve(m_rule[r].size());
-  for (const FsCandidate &c : m_rule[r])
+  for (int i = 0; i < m_rule[r].size(); i++)
+  {
+    const FsCandidate &c = m_rule[r][i];
     if (byteAt(negative, c.addr) != c.value || (lastWin && byteAt(*lastWin, c.addr) == c.value))
+    {
       kept.append(c);
+      keptMiss.append(m_miss[r][i]);
+    }
+  }
   m_rule[r] = kept;
+  m_miss[r] = keptMiss;
 }
 
-void FsLearner::filterRule(int r, const FsSnapshot &snapshot, bool mustEqual)
+void FsLearner::filterRule(int r, const FsSnapshot &snapshot, bool mustEqual, Label label)
 {
+  /* Strict for the first rounds, while the candidates are many; after that one
+   * disagreeing round per candidate is forgiven */
+  const int allowed = m_samples[label] > FS_WINS_TRUSTED ? FS_MISSES_ALLOWED : 0;
+
   QVector<FsCandidate> kept;
+  QVector<quint8> keptMiss;
 
   kept.reserve(m_rule[r].size());
-  for (const FsCandidate &c : m_rule[r])
-    if ((byteAt(snapshot, c.addr) == c.value) == mustEqual)
+  for (int i = 0; i < m_rule[r].size(); i++)
+  {
+    const FsCandidate &c = m_rule[r][i];
+    int miss = m_miss[r][i];
+
+    if ((byteAt(snapshot, c.addr) == c.value) != mustEqual)
+      miss++;
+    if (miss <= allowed)
+    {
       kept.append(c);
+      keptMiss.append(static_cast<quint8>(miss));
+    }
+  }
   m_rule[r] = kept;
+  m_miss[r] = keptMiss;
 }
 
 void FsLearner::keepStored(const FsSnapshot &snapshot, Label label)
@@ -155,14 +194,33 @@ void FsLearner::add(const FsSnapshot &snapshot, Label label)
   {
     const int pos = (label == P1Win) ? 0 : 1;
     const int opp = 1 - pos;
+    const QVector<FsCandidate> rules[2] = { m_rule[0], m_rule[1] };
+    const QVector<quint8> misses[2] = { m_miss[0], m_miss[1] };
 
     if (!m_init[pos])
       initRule(pos, snapshot);
     else
-      filterRule(pos, snapshot, true);
+      filterRule(pos, snapshot, true, label);
 
     if (m_init[opp])
-      filterRule(opp, snapshot, false);
+      filterRule(opp, snapshot, false, label);
+
+    /* A result that no remaining candidate agrees with, after several that
+     * all did, is far more likely a late or wrong button press than a sign
+     * that everything so far was wrong: leave it out. */
+    if (m_init[0] && m_init[1] && (m_rule[0].isEmpty() || m_rule[1].isEmpty()) &&
+        !rules[0].isEmpty() && !rules[1].isEmpty() &&
+        m_samples[label] > FS_WINS_TRUSTED && m_samples[label == P1Win ? P2Win : P1Win] >= FS_WINS_TRUSTED)
+    {
+      for (int r = 0; r < 2; r++)
+      {
+        m_rule[r] = rules[r];
+        m_miss[r] = misses[r];
+      }
+      m_samples[label]--;
+      m_ignored++;
+      return;
+    }
   }
 
   keepStored(snapshot, label);

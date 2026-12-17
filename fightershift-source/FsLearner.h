@@ -26,8 +26,8 @@ struct FsCandidate
  * It is fed memory snapshots with a label: "Negative" for any moment that is
  * NOT a round ending (menus, fighting), and "P1Win" / "P2Win" for the moment a
  * round ended. For each player it keeps every (address, value) pair that is
- *   - equal in all of that player's win snapshots,
- *   - different in all of the other player's win snapshots, and
+ *   - equal in all of that player's win snapshots and different in all of the
+ *     other player's (after the first few, one disagreeing win is forgiven), and
  *   - different in every negative snapshot, unless it already had that value
  *     at the previous round's end (games often keep "who won" until the next
  *     result, so it is still set during the following fight).
@@ -61,15 +61,22 @@ public:
 
   static int byteAt(const FsSnapshot &snapshot, quint32 addr);
 
+  /// Round results that contradicted every remaining candidate and were left out
+  int ignored() const { return m_ignored; }
+
 private:
   void initRule(int r, const FsSnapshot &first);
-  void filterRule(int r, const FsSnapshot &snapshot, bool mustEqual);
+  void filterRule(int r, const FsSnapshot &snapshot, bool mustEqual, Label label);
   void filterNegative(int r, const FsSnapshot &negative, const FsSnapshot *lastWin);
   const FsSnapshot *storedWin(int ref) const;
   void keepStored(const FsSnapshot &snapshot, Label label);
 
   bool m_init[2] = { false, false };
   QVector<FsCandidate> m_rule[2];
+  /* Win snapshots each candidate has disagreed with (one is forgiven: a
+   * button pressed a moment late, or for the wrong player) */
+  QVector<quint8> m_miss[2];
+  int m_ignored = 0;
   int m_samples[3] = { 0, 0, 0 };
 
   /* Kept only until both rules have been started */

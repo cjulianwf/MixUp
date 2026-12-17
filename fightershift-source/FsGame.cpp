@@ -22,7 +22,8 @@
 #define FS_STREAK_FRAMES 10          // a result must hold this many frames in a row
 #define FS_ARM_FRAMES 60             // the result must read "off" this long before it may fire
 #define FS_PLAY_SAMPLE_EVERY 120     // frames between "still fighting" samples
-#define FS_RULE_MAX 48               // learning is done when each rule is this small
+#define FS_RULE_MAX 48               // a rule this small needs only 20% of it lit
+#define FS_RULE_FINISH 200           // learning is done when each rule is this small (after FS_WINS_MIN)
 #define FS_RULE_BIG 6000             // ...or, after FS_WINS_BIG wins each, this small
 #define FS_RULE_STORE 1500           // at most this many values are kept per rule
 #define FS_WINS_MIN 3                // at least this many wins of each player
@@ -474,9 +475,9 @@ void FsGame::learnStatus()
   QString next;
 
   if (w1 < FS_WINS_MIN && w1 <= w2)
-    next = "Play another round and let PLAYER 1 win it.";
+    next = "Play another round (or stock match) and let PLAYER 1 win it.";
   else if (w2 < FS_WINS_MIN)
-    next = "Play another round and let PLAYER 2 win it.";
+    next = "Play another round (or stock match) and let PLAYER 2 win it.";
   else
     next = QString("Play another round (either player can win). Still narrowing it down "
                    "(%1 / %2 possibilities left).").arg(c1).arg(c2);
@@ -486,10 +487,11 @@ void FsGame::learnStatus()
 
   setStage(FsStageLearn,
     QString("SETUP 2 of 2 - Learning who wins.  Recorded so far: Player 1 wins %1, Player 2 wins %2 "
-            "(needs at least %3 of each).\n%4  As soon as the round is over and the result shows, "
+            "(needs at least %3 of each).\n%4  As soon as the winner is shown (end of the round, or of "
+            "the whole match in stock games like Digimon or Smash), "
             "press the matching button (F5 = Player 1 won, F6 = Player 2 won).  "
             "Pressed the wrong one? Press F7 to undo it.\n"
-            "TIP: pick DIFFERENT characters, sides and stages each round - it learns much faster.")
+            "TIP: pick DIFFERENT characters, sides and stages each time - it learns much faster.")
       .arg(w1).arg(w2).arg(FS_WINS_MIN).arg(next));
 }
 
@@ -865,6 +867,8 @@ void FsGame::onFrame()
 
     if (label)
     {
+      const int ignoredBefore = m_learner.ignored();
+
       m_learnerBefore = m_learner;
       m_hasBefore = true;
       takeLabeled(label, frame);
@@ -890,7 +894,13 @@ void FsGame::onFrame()
         return;
       }
 
-      const bool narrowEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_MAX && c2 <= FS_RULE_MAX;
+      if (m_learner.ignored() > ignoredBefore)
+        emit logMessage("learn: that result disagreed with every earlier round, so it was left out "
+                        "(pressed late, or for the wrong player?)");
+
+      /* Small enough after the minimum rounds: the detector only needs part of
+       * a rule to light up, and corrections during play narrow it further */
+      const bool narrowEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_FINISH && c2 <= FS_RULE_FINISH;
       /* Some games keep many values that all say "this player won" (a rule that is
        * big but still consistent). With enough rounds seen, a big rule is fine: the
        * detector needs a large share of it to be true at once. */
