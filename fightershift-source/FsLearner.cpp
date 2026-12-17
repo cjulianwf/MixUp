@@ -45,13 +45,20 @@ QVector<FsCandidate> FsLearner::rule(int player, int maxCount) const
   return out;
 }
 
+const FsSnapshot *FsLearner::storedWin(int ref) const
+{
+  if (ref < 0)
+    return nullptr;
+  const int label = ref / 1000;
+  const int index = ref % 1000;
+  return (label >= 1 && label <= 2 && index < m_wins[label].size()) ? &m_wins[label][index] : nullptr;
+}
+
 void FsLearner::initRule(int r, const FsSnapshot &first)
 {
   const Label opposite = (r == 0) ? P2Win : P1Win;
   QVector<const FsSnapshot *> mustDiffer;
 
-  for (const FsSnapshot &s : m_negatives)
-    mustDiffer << &s;
   for (const FsSnapshot &s : m_wins[opposite])
     mustDiffer << &s;
 
@@ -70,11 +77,31 @@ void FsLearner::initRule(int r, const FsSnapshot &first)
           ok = false;
           break;
         }
+      /* A negative only rules a value out if it wasn't already set at the
+       * round end before it */
+      for (int n = 0; ok && n < m_negatives.size(); n++)
+        if (byteAt(m_negatives[n], addr) == value)
+        {
+          const FsSnapshot *before = storedWin(m_negativeWin.value(n, -1));
+          if (!before || byteAt(*before, addr) != value)
+            ok = false;
+        }
       if (ok)
         m_rule[r].append({ addr, value });
     }
   }
   m_init[r] = true;
+}
+
+void FsLearner::filterNegative(int r, const FsSnapshot &negative, const FsSnapshot *lastWin)
+{
+  QVector<FsCandidate> kept;
+
+  kept.reserve(m_rule[r].size());
+  for (const FsCandidate &c : m_rule[r])
+    if (byteAt(negative, c.addr) != c.value || (lastWin && byteAt(*lastWin, c.addr) == c.value))
+      kept.append(c);
+  m_rule[r] = kept;
 }
 
 void FsLearner::filterRule(int r, const FsSnapshot &snapshot, bool mustEqual)
@@ -96,12 +123,22 @@ void FsLearner::keepStored(const FsSnapshot &snapshot, Label label)
   if (label == Negative)
   {
     if (m_negatives.size() < FS_NEGATIVE_RESERVOIR)
+    {
       m_negatives.append(snapshot);
+      m_negativeWin.append(m_lastWinRef);
+    }
     else
-      m_negatives[QRandomGenerator::global()->bounded(FS_NEGATIVE_RESERVOIR)] = snapshot;
+    {
+      const int i = QRandomGenerator::global()->bounded(FS_NEGATIVE_RESERVOIR);
+      m_negatives[i] = snapshot;
+      m_negativeWin[i] = m_lastWinRef;
+    }
   }
   else
+  {
     m_wins[label].append(snapshot);
+    m_lastWinRef = label * 1000 + m_wins[label].size() - 1;
+  }
 }
 
 void FsLearner::add(const FsSnapshot &snapshot, Label label)
@@ -112,7 +149,7 @@ void FsLearner::add(const FsSnapshot &snapshot, Label label)
   {
     for (int r = 0; r < 2; r++)
       if (m_init[r])
-        filterRule(r, snapshot, false);
+        filterNegative(r, snapshot, m_haveLastWin ? &m_lastWin : nullptr);
   }
   else
   {
@@ -129,11 +166,18 @@ void FsLearner::add(const FsSnapshot &snapshot, Label label)
   }
 
   keepStored(snapshot, label);
+  if (label != Negative)
+  {
+    m_lastWin = snapshot;
+    m_haveLastWin = true;
+  }
 
   /* Once both rules are running, later snapshots filter them directly */
   if (m_init[0] && m_init[1])
   {
     m_negatives.clear();
+    m_negativeWin.clear();
+    m_lastWinRef = -1;
     m_wins[P1Win].clear();
     m_wins[P2Win].clear();
   }

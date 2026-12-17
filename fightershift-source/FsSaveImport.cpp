@@ -3,6 +3,7 @@
 #include "FsCatalog.h"
 #include "FsProfile.h"
 
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
@@ -121,7 +122,8 @@ static QString fs_gc_region(char c)
   return "EUR";
 }
 
-static bool fs_import_gc(const QString &baseDir, const QString &path, QString *gameCode, QString *why)
+static bool fs_import_gc(const QString &baseDir, const QString &path, bool restoreOnly, bool *skipped,
+  QString *gameCode, QString *why)
 {
   const QString ext = QFileInfo(path).suffix().toLower();
   const QByteArray gci = fs_to_gci(fs_read(path), ext, why);
@@ -137,6 +139,10 @@ static bool fs_import_gc(const QString &baseDir, const QString &path, QString *g
       ch = '_';
 
   const QString dir = baseDir + "/save/User/GC/" + fs_gc_region(gci[3]) + "/Card A";
+  const QString dst = QString("%1/%2-%3-%4.gci").arg(dir, maker, code, name);
+  *gameCode = code;
+  if (restoreOnly && QFile::exists(dst))
+    return *skipped = true, true;
   QDir().mkpath(dir);
 
   /* Same save already on the card (same game, maker and save name): replace it */
@@ -149,9 +155,8 @@ static bool fs_import_gc(const QString &baseDir, const QString &path, QString *g
       QFile::rename(f.absoluteFilePath(), f.absoluteFilePath() + ".bak");
   }
 
-  if (!fs_write(QString("%1/%2-%3-%4.gci").arg(dir, maker, code, name), gci))
+  if (!fs_write(dst, gci))
     return *why = "could not write to " + QDir::toNativeSeparators(dir), false;
-  *gameCode = code;
   return true;
 }
 
@@ -184,21 +189,24 @@ static bool fs_copy_dir(const QString &from, const QString &to)
 }
 
 /* A Wii save folder as Dolphin keeps it: <title>/data/banner.bin ... */
-static bool fs_import_wii(const QString &baseDir, const QString &folder, QString *gameCode, QString *why)
+static bool fs_import_wii(const QString &baseDir, const QString &folder, bool restoreOnly, bool *skipped,
+  QString *gameCode, QString *why)
 {
+  /* The folder name is the game code in hex: 52534245 = "RSBE" */
   const QString title = QFileInfo(folder).fileName().toLower();
   const QString dst = baseDir + "/save/User/Wii/title/00010000/" + title;
   const bool hasData = QFileInfo(folder + "/data").isDir();
 
   if (!hasData && !QFile::exists(folder + "/banner.bin"))
     return *why = "no banner.bin or data folder inside", false;
+  *gameCode = QString::fromLatin1(QByteArray::fromHex(title.toLatin1()));
+  if (restoreOnly && QFileInfo(dst).exists())
+    return *skipped = true, true;
   if (QFileInfo(dst).exists())
     QDir(dst).rename(dst, dst + ".bak-" + QDateTime::currentDateTime().toString("yyyyMMdd-hhmmss"));
   if (!fs_copy_dir(folder, hasData ? dst : dst + "/data"))
     return *why = "could not copy it to " + QDir::toNativeSeparators(dst), false;
 
-  /* The folder name is the game code in hex: 52534245 = "RSBE" */
-  *gameCode = QString::fromLatin1(QByteArray::fromHex(title.toLatin1()));
   return true;
 }
 
@@ -421,10 +429,13 @@ static QByteArray fs_swap32(const QByteArray &b)
   return r;
 }
 
-static bool fs_import_n64(const QString &baseDir, const QString &path, const FsRom &rom, QString *why)
+static bool fs_import_n64(const QString &baseDir, const QString &path, const FsRom &rom, bool restoreOnly,
+  bool *skipped, QString *why)
 {
   const QString ext = QFileInfo(path).suffix().toLower();
   const QString out = baseDir + "/save/" + QFileInfo(rom.path).completeBaseName() + ".sav";
+  if (restoreOnly && QFile::exists(out))
+    return *skipped = true, true;
   QByteArray data = fs_read(path);
   QByteArray mem = fs_read(out);
 
@@ -479,8 +490,10 @@ static bool fs_import_n64(const QString &baseDir, const QString &path, const FsR
 static const char *const fs_saves_readme =
   "Drop game saves here\n"
   "====================\n\n"
-  "Put save files (or folders) in this folder and start Mix-Up. They are added\n"
-  "to the right place by themselves, and moved to the \"imported\" folder.\n"
+  "Put save files (or folders) in this folder and start Mix-Up. Each one is added\n"
+  "to the right place by itself. Leave them here: if a save goes missing (for\n"
+  "example in a new Mix-Up folder) it is put back, without undoing progress\n"
+  "saved since. applied.txt lists the saves already added.\n"
   "The Log page says what was added, or why a file was skipped.\n\n"
   "GameCube   .gci  .gcs  .sav\n"
   "Wii        an unpacked save folder named with 8 letters/digits, e.g. 52534245\n"
@@ -515,33 +528,68 @@ static void fs_reset_menus(const FsRom &rom, QStringList *log)
   }
 }
 
-static void fs_move_done(const QString &savesDir, const QString &path)
+/* Content hash of a save file, or of every file in a save folder */
+static QString fs_save_hash(const QFileInfo &f)
 {
-  const QString doneDir = savesDir + "/imported";
-  QString dst = doneDir + "/" + QFileInfo(path).fileName();
+  QCryptographicHash h(QCryptographicHash::Sha1);
 
-  QDir().mkpath(doneDir);
-  if (QFileInfo::exists(dst))
-    dst = doneDir + "/" + QDateTime::currentDateTime().toString("yyyyMMdd-hhmmss-") +
-          QFileInfo(path).fileName();
-  QDir().rename(path, dst);
+  if (f.isDir())
+  {
+    QStringList files;
+    QDirIterator it(f.absoluteFilePath(), QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext())
+      files << it.next();
+    files.sort();
+    for (const QString &p : files)
+    {
+      h.addData(QDir(f.absoluteFilePath()).relativeFilePath(p).toUtf8());
+      h.addData(fs_read(p));
+    }
+  }
+  else
+    h.addData(fs_read(f.absoluteFilePath()));
+  return QString::fromLatin1(h.result().toHex());
 }
 
 QStringList fs_import_saves(const QString &baseDir, const QVector<FsRom> &roms)
 {
   const QString savesDir = baseDir + "/saves";
+  const QString ledgerPath = savesDir + "/applied.txt";
   QStringList log;
   QSet<int> reset;
-  QStringList done;
 
   QDir().mkpath(savesDir);
-  if (!QFile::exists(savesDir + "/README.txt"))
   {
     QByteArray text(fs_saves_readme);
 #ifdef Q_OS_WIN
     text.replace("\n", "\r\n");
 #endif
-    fs_write(savesDir + "/README.txt", text);
+    if (fs_read(savesDir + "/README.txt") != text)
+      fs_write(savesDir + "/README.txt", text);
+  }
+
+  /* Saves added before are listed in applied.txt, by content */
+  QSet<QString> known;
+  for (const QByteArray &line : fs_read(ledgerPath).split('\n'))
+    if (line.trimmed().size() >= 40)
+      known.insert(QString::fromLatin1(line.trimmed().left(40)));
+  const int knownBefore = known.size();
+
+  /* An older build moved saves into saves/imported: put them back. They were
+   * added already, so they don't reset any game's setup. */
+  const QString oldDir = savesDir + "/imported";
+  if (QFileInfo(oldDir).isDir())
+  {
+    for (const QFileInfo &f : QDir(oldDir).entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot))
+    {
+      known.insert(fs_save_hash(f));
+      const QString dst = savesDir + "/" + f.fileName();
+      if (QFileInfo::exists(dst))
+        continue;
+      QDir().rename(f.absoluteFilePath(), dst);
+    }
+    QDir(oldDir).removeRecursively();
+    log << "saves: moved the saves from saves\\imported back into saves";
   }
 
   /* Game IDs of the GameCube/Wii games, to know whose save is whose */
@@ -553,15 +601,12 @@ QStringList fs_import_saves(const QString &baseDir, const QVector<FsRom> &roms)
       if (!id.isEmpty())
         byCode.insert(id.left(4), i);
     }
-  auto resetCode = [&](const QString &code) {
-    if (byCode.contains(code))
-      reset.insert(byCode.value(code));
-  };
 
   /* Dreamcast saves all go on one card, written once at the end */
   const QString vmuPath = baseDir + "/system/dc/vmu_save_A1.bin";
   QByteArray vmu;
   bool vmuChanged = false;
+  bool vmuNew = false;
   auto card = [&]() -> QByteArray & {
     if (vmu.isEmpty())
     {
@@ -579,7 +624,7 @@ QStringList fs_import_saves(const QString &baseDir, const QVector<FsRom> &roms)
     it.next();
     const QFileInfo f = it.fileInfo();
     const QString rel = QDir(savesDir).relativeFilePath(f.absoluteFilePath());
-    if (rel.startsWith("imported", Qt::CaseInsensitive) || rel.compare("README.txt", Qt::CaseInsensitive) == 0)
+    if (rel.compare("README.txt", Qt::CaseInsensitive) == 0 || rel.compare("applied.txt", Qt::CaseInsensitive) == 0)
       continue;
     /* Files inside a Wii save folder belong to it */
     bool insideWii = false;
@@ -595,28 +640,30 @@ QStringList fs_import_saves(const QString &baseDir, const QVector<FsRom> &roms)
     const QString ext = f.suffix().toLower();
     QString why;
     QString code;
+    QString what;
+    int game = -1;
     bool ok = false;
+    bool skipped = false;
+    bool isSave = true;
+    const QString hash = fs_save_hash(f);
+    /* A save added before is only put back if it has gone missing (a new
+     * Mix-Up folder, say). It doesn't overwrite progress saved since. */
+    const bool restoreOnly = known.contains(hash);
 
     if (f.isDir())
     {
       if (!fs_is_wii_title(f.fileName()))
         continue;
-      ok = fs_import_wii(baseDir, path, &code, &why);
-      if (ok)
-      {
-        resetCode(code);
-        log << QString("saves: Wii save %1 (%2) added").arg(f.fileName(), code);
-      }
+      ok = fs_import_wii(baseDir, path, restoreOnly, &skipped, &code, &why);
+      what = QString("Wii save %1 (%2)").arg(f.fileName(), code);
+      game = byCode.value(code, -1);
     }
     else if (ext == "gci" || ext == "gcs" ||
              (ext == "sav" && fs_read(path).startsWith("DATELGC_SAVE")))
     {
-      ok = fs_import_gc(baseDir, path, &code, &why);
-      if (ok)
-      {
-        resetCode(code);
-        log << QString("saves: GameCube save %1 (%2) added").arg(f.fileName(), code);
-      }
+      ok = fs_import_gc(baseDir, path, restoreOnly, &skipped, &code, &why);
+      what = QString("GameCube save %1 (%2)").arg(f.fileName(), code);
+      game = byCode.value(code, -1);
     }
     else if (ext == "dci" || ext == "vmi" || ext == "vmu" ||
              (ext == "bin" && f.size() == FS_VMU_SIZE))
@@ -632,60 +679,53 @@ QStringList fs_import_saves(const QString &baseDir, const QVector<FsRom> &roms)
       if (ok)
       {
         QByteArray &vm = card();
+        skipped = true;
         for (const FsVmuSave &s : saves)
         {
           QString err;
           const QString name = QString::fromLatin1(fs_vmu_name(s.entry)).remove(QChar('\0')).trimmed();
+          bool present = false;
+          for (int o : fs_vmu_entries())
+            present |= vm[o] != 0 && fs_vmu_name(vm.mid(o, 32)) == fs_vmu_name(s.entry);
+          if (restoreOnly && present)
+            continue;
           if (fs_vmu_add(vm, s, &err))
           {
             vmuChanged = true;
-            log << QString("saves: Dreamcast save %1 added to the memory card").arg(name);
+            vmuNew |= !restoreOnly;
+            skipped = false;
+            log << QString("saves: Dreamcast save %1 %2 the memory card")
+                     .arg(name, restoreOnly ? "put back on" : "added to");
           }
           else
             log << QString("saves: Dreamcast save %1 from %2 skipped: %3").arg(name, f.fileName(), err);
         }
-        /* The .vms goes along with its .vmi */
-        if (ext == "vmi")
-        {
-          const QString res = QString::fromLatin1(fs_read(path).mid(0x50, 8)).remove(QChar('\0')).trimmed();
-          for (const QFileInfo &v : f.dir().entryInfoList(QDir::Files))
-            if (v.fileName().compare(res + ".vms", Qt::CaseInsensitive) == 0)
-              done << v.absoluteFilePath();
-        }
+        what.clear(); /* logged per save above */
       }
-    }
-    else if (ext == "vms")
-    {
-      continue; /* handled with its .vmi */
     }
     else if (ext == "eep" || ext == "sra" || ext == "fla" || ext == "mpk" || ext == "mpk1" ||
              ext == "srm" || ext == "sav")
     {
       /* Which N64 game: the save is named like the game or its file */
       const QString key = fs_match_key(f.completeBaseName());
-      int match = -1;
       for (int i = 0; i < roms.size(); i++)
         if (roms[i].core == "mupen64plus" &&
             (fs_match_key(QFileInfo(roms[i].path).completeBaseName()) == key ||
              fs_match_key(roms[i].name) == key))
-          match = i;
-      if (match < 0)
+          game = i;
+      if (game < 0)
       {
         log << QString("saves: %1 skipped: no N64 game in roms has that name. Rename the save "
                        "like the game's file, e.g. \"Super Smash Bros. (USA).%2\"").arg(f.fileName(), ext);
         continue;
       }
-      ok = fs_import_n64(baseDir, path, roms[match], &why);
-      if (ok)
-      {
-        reset.insert(match);
-        log << QString("saves: N64 save %1 added for %2").arg(f.fileName(), roms[match].name);
-      }
+      ok = fs_import_n64(baseDir, path, roms[game], restoreOnly, &skipped, &why);
+      what = QString("N64 save %1 for %2").arg(f.fileName(), roms[game].name);
     }
     else if (f.fileName().compare("data.bin", Qt::CaseInsensitive) == 0)
     {
       log << QString("saves: %1 skipped: a Wii data.bin must be imported with the Dolphin "
-                     "emulator first (see saves\\README.txt)").arg(path);
+                     "emulator first (see saves\\README.txt)").arg(QDir::toNativeSeparators(path));
       continue;
     }
     else if (ext == "zip" || ext == "rar" || ext == "7z")
@@ -694,12 +734,23 @@ QStringList fs_import_saves(const QString &baseDir, const QVector<FsRom> &roms)
       continue;
     }
     else
-      continue;
+      isSave = false;
 
-    if (ok)
-      done << path;
-    else
+    if (!isSave)
+      continue;
+    if (!ok)
+    {
       log << QString("saves: %1 skipped: %2").arg(f.fileName(), why);
+      continue;
+    }
+    known.insert(hash);
+    if (skipped)
+      continue;
+    if (!what.isEmpty())
+      log << QString("saves: %1 %2").arg(what, restoreOnly ? "was missing and has been put back" : "added");
+    /* Only a save that is new to Mix-Up changes how the game's menus look */
+    if (!restoreOnly && game >= 0)
+      reset.insert(game);
   }
 
   if (vmuChanged)
@@ -712,16 +763,22 @@ QStringList fs_import_saves(const QString &baseDir, const QVector<FsRom> &roms)
     if (fs_write(vmuPath, vmu))
     {
       /* Every Dreamcast game reads this card */
-      for (int i = 0; i < roms.size(); i++)
-        if (roms[i].core == "flycast")
-          reset.insert(i);
+      if (vmuNew)
+        for (int i = 0; i < roms.size(); i++)
+          if (roms[i].core == "flycast")
+            reset.insert(i);
     }
     else
       log << "saves: could not write " + QDir::toNativeSeparators(vmuPath);
   }
 
-  for (const QString &p : done)
-    fs_move_done(savesDir, p);
+  if (known.size() != knownBefore || !QFile::exists(ledgerPath))
+  {
+    QStringList lines = QStringList(known.begin(), known.end());
+    lines.sort();
+    fs_write(ledgerPath, (lines.join("\n") + "\n").toLatin1());
+  }
+
   for (int i : reset)
     fs_reset_menus(roms[i], &log);
   return log;

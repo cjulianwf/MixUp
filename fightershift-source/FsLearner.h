@@ -28,7 +28,9 @@ struct FsCandidate
  * round ended. For each player it keeps every (address, value) pair that is
  *   - equal in all of that player's win snapshots,
  *   - different in all of the other player's win snapshots, and
- *   - different in every negative snapshot.
+ *   - different in every negative snapshot, unless it already had that value
+ *     at the previous round's end (games often keep "who won" until the next
+ *     result, so it is still set during the following fight).
  * Real result flags (a KO'd fighter's health reaching 0, a "winner" byte, a
  * round-over state) survive that filtering; almost everything else does not.
  */
@@ -62,6 +64,8 @@ public:
 private:
   void initRule(int r, const FsSnapshot &first);
   void filterRule(int r, const FsSnapshot &snapshot, bool mustEqual);
+  void filterNegative(int r, const FsSnapshot &negative, const FsSnapshot *lastWin);
+  const FsSnapshot *storedWin(int ref) const;
   void keepStored(const FsSnapshot &snapshot, Label label);
 
   bool m_init[2] = { false, false };
@@ -70,7 +74,13 @@ private:
 
   /* Kept only until both rules have been started */
   QVector<FsSnapshot> m_negatives;
+  QVector<int> m_negativeWin; /* the win before each stored negative (label * 1000 + index), or -1 */
   QVector<FsSnapshot> m_wins[3];
+
+  /* The most recent round end of either player, for negatives */
+  FsSnapshot m_lastWin;
+  bool m_haveLastWin = false;
+  int m_lastWinRef = -1;
 };
 
 #endif

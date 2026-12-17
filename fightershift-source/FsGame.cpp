@@ -1,6 +1,9 @@
 #include "FsGame.h"
 
+#include "FsCatalog.h"
+
 #include <QFile>
+#include <QSettings>
 #include <QRandomGenerator>
 #include <QSet>
 
@@ -14,6 +17,7 @@
 #define FS_NEGATIVE_EVERY 180        // frames between "normal gameplay" samples (3 s)
 #define FS_NEGATIVE_HOLD 720         // a sample is held 12 s in case a round ends
 #define FS_AFTER_LABEL_QUIET 900     // 15 s with no samples after a round-end label
+#define FS_TEACH_MISSES 2           // F5 / F6 presses in a row with the rule unlit before relearning
 #define FS_FIGHT_GUARD 1800          // ignore results for 30 s after character select
 #define FS_STREAK_FRAMES 10          // a result must hold this many frames in a row
 #define FS_ARM_FRAMES 60             // the result must read "off" this long before it may fire
@@ -29,6 +33,21 @@
 #define FS_DOLPHIN_BOOT_FRAMES 120   // derailleur: Dolphin runs this many frames before a state is loaded
 #define FS_WARMUP_MIN 30             // idle frames after a state load (so the RNG differs)
 #define FS_WARMUP_RANGE 150
+
+/* GameCube games that need Dolphin's safe texture cache (derailleur:
+ * quirks.dolphin.needs_safe_texture_cache). Matched by fs_match_key of the name. */
+static bool fs_needs_safe_texture_cache(const QString &name)
+{
+  static const char *const games[] = {
+    "narutoclashofninja2", /* menu and story text is written a letter at a time */
+  };
+  const QString key = fs_match_key(name);
+
+  for (const char *game : games)
+    if (key == QLatin1String(game))
+      return true;
+  return false;
+}
 
 FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   : QObject(parent)
@@ -141,7 +160,13 @@ bool FsGame::boot(QString *error)
     /* One CPU thread keeps emulation frame-exact, so recorded button
      * presses replay identically every boot. */
     m_core->options()->setOptionValue("dolphin_main_cpu_thread", "disabled");
-    m_core->options()->setOptionValue("dolphin_fastmem", "disabled");
+    /* derailleur turns fastmem off because it runs several Dolphins in one
+     * program at once ("multiple instances need fastmem off"). Mix-Up runs one
+     * game at a time, so it keeps Dolphin's own default (on), which is much
+     * faster for heavy games. mixup.ini [dolphin] fastmem=false turns it off. */
+    const bool fastmem = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
+                           .value("dolphin/fastmem", true).toBool();
+    m_core->options()->setOptionValue("dolphin_fastmem", fastmem ? "enabled" : "disabled");
     m_core->options()->setOptionValue("dolphin_osd_enabled", "disabled");
     /* Native resolution keeps the fast-forwarded menu replay quick. Change "1" to "2"
      * for a sharper picture (the replay gets slower). */
@@ -151,7 +176,13 @@ bool FsGame::boot(QString *error)
      * big speed settings, and options persist in the core's config.ini, so set
      * them every boot instead of relying on whatever was saved last. */
     m_core->options()->setOptionValue("dolphin_efb_to_texture", "enabled");
-    m_core->options()->setOptionValue("dolphin_texture_cache_accuracy", "128");
+    /* derailleur's needs_safe_texture_cache quirk: games that write text into a
+     * texture one letter at a time only show the first letter with the normal
+     * texture cache, because it only checks part of each texture for changes. */
+    const bool safeTextures = fs_needs_safe_texture_cache(m_rom.name);
+    m_core->options()->setOptionValue("dolphin_texture_cache_accuracy", safeTextures ? "0" : "128");
+    emit logMessage(QString("dolphin: fastmem %1, texture cache %2")
+      .arg(fastmem ? "on" : "off").arg(safeTextures ? "safe" : "normal"));
   }
 
   /* derailleur (SonicShuffleHost): Flycast crashes if its content loads before
@@ -575,6 +606,7 @@ void FsGame::teach(int player)
   const QVector<FsCandidate> loseTrue = trueNow(lose);
   int before[2];
   int after[2];
+  bool relearn = false;
 
   {
     std::lock_guard<std::mutex> lock(m_profileLock);
@@ -586,6 +618,21 @@ void FsGame::teach(int player)
      * long after the result screen would otherwise wipe out a good rule. */
     if (winTrue.size() >= 2 && winTrue.size() < m_profile.rules[win].size())
       m_profile.rules[win] = winTrue;
+
+    /* The winner's rule isn't lit at all while the result is showing: the
+     * learned values belong to something else. Twice in a row means the rule
+     * is wrong, so the game learns who wins again the next time it comes up
+     * (the recorded menu steps are kept). */
+    if (winTrue.size() >= 2 || winTrue.size() == m_profile.rules[win].size())
+      m_profile.misses = 0;
+    else if (++m_profile.misses >= FS_TEACH_MISSES)
+    {
+      m_profile.misses = 0;
+      m_profile.hasRules = false;
+      m_profile.rules[0].clear();
+      m_profile.rules[1].clear();
+      relearn = true;
+    }
 
     if (!loseTrue.isEmpty() && loseTrue.size() < m_profile.rules[lose].size())
     {
@@ -604,6 +651,12 @@ void FsGame::teach(int player)
     after[1] = m_profile.rules[1].size();
   }
   emit profileChanged();
+  if (relearn)
+  {
+    emit logMessage(QString("correction: player %1's rule was not lit at %2 presses in a row: "
+                            "this game will learn who wins again next time").arg(player).arg(FS_TEACH_MISSES));
+    return;
+  }
   emit logMessage(QString("correction context: P1 %1 of %2 flipped, P2 %3 of %4 flipped")
     .arg(m_lastHits[0]).arg(m_eligible[0]).arg(m_lastHits[1]).arg(m_eligible[1]));
   emit logMessage(QString("correction: player %1 won. P1 rule %2 -> %3 values (%4 true), "
@@ -880,8 +933,17 @@ void FsGame::onFrame()
      * value that reads "true" there was a coincidence, so drop it. */
     if (frame - m_playStart < FS_FIGHT_GUARD)
     {
-      if (frame % 30 == 0)
-        pruneTrueNow();
+      /* Only note which values read "off": a value that is on here can't fire
+       * until it has gone off and on again. Nothing is forgotten, because many
+       * games keep the last result set until the next one (Digimon Rumble
+       * Arena 2 does), and forgetting it would lose the real result value. */
+      for (int r = 0; r < 2; r++)
+        for (const FsCandidate &c : m_profile.rules[r])
+        {
+          quint8 v = 0;
+          if (!(m_core->memory().readValue<quint8>(&v, c.addr) && v == c.value))
+            m_seenFalse.insert((static_cast<quint64>(c.addr) << 8) | c.value);
+        }
       return;
     }
 
@@ -958,7 +1020,11 @@ void FsGame::onFrame()
       TrueSample sample;
 
       sample.frame = frame;
-      sample.trues = trueNow(0) + trueNow(1);
+      /* Only values that have changed this fight: one that has stayed on since
+       * the fight began may be the last result, still set */
+      for (const FsCandidate &c : trueNow(0) + trueNow(1))
+        if (m_seenFalse.contains((static_cast<quint64>(c.addr) << 8) | c.value))
+          sample.trues.append(c);
       m_playSamples.append(sample);
       while (m_playSamples.size() > 40)
         m_playSamples.removeFirst();

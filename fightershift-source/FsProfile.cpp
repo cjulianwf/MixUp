@@ -48,6 +48,7 @@ bool FsProfile::load(const QString &path)
   /* Rules saved by older versions used a weaker detector; learn them again
    * (the recorded menu steps are kept). */
   manualScoring = root.value("manual").toBool(false);
+  misses = root.value("misses").toInt(0);
   const int version = root.value("rules_version").toInt(1);
   /* "Manual scoring" decided by version 2 (strict) learning is tried again */
   hasRules = root.value("has_rules").toBool(false) && version >= 2 &&
@@ -84,6 +85,7 @@ bool FsProfile::save(const QString &path) const
   }
   root["has_rules"] = hasRules;
   root["manual"] = manualScoring;
+  root["misses"] = misses;
   root["rules_version"] = manualScoring ? 3 : 2;
 
   QFile f(path);

@@ -14,7 +14,8 @@
  *  Dreamcast  .dci .vmi+.vms, or a whole card .vmu/.bin
  *                             -> added to the shared card system/dc/vmu_save_A1.bin
  *  N64        .eep .sra .fla .mpk .srm -> save/<ROM name>.sav
- * Each file brought in is moved to saves/imported. A game that gets a new save
+ * Saves stay in the saves folder; applied.txt lists those added. One that goes
+ * missing later (a new Mix-Up folder) is put back. A game that gets a new save
  * has its menu recording and checkpoint reset (its round-result setup is
  * kept), since its menus may look different with the save.
  *

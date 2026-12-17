@@ -26,6 +26,7 @@ struct FsProfile
   bool hasRules = false;
   bool manualScoring = false; // result can't be detected for this game: score by hand
   QVector<FsCandidate> rules[2]; // [0] = P1 won, [1] = P2 won
+  int misses = 0;             // F5 / F6 presses in a row where the winner's rule wasn't lit
 
   bool complete() const { return hasMacro && hasRules; }
   bool load(const QString &path);
