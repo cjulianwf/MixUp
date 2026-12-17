@@ -1,6 +1,7 @@
 #ifndef FS_GAME_H
 #define FS_GAME_H
 
+#include <QHash>
 #include <QSet>
 #include "FsLearner.h"
 #include "FsLibrary.h"
@@ -181,6 +182,15 @@ private:
   int m_eligible[2] = { 0, 0 };
   int m_lastHits[2] = { 0, 0 };
   QVector<TrueSample> m_playSamples; // what read as "true" while a fight was certainly going on
+
+  /* Round-win counters while playing: last value read, and the ones that went
+   * up by one since the fight began */
+  QHash<quint32, int> m_ctrPrev;
+  QSet<quint32> m_ctrHit;
+  bool counterMode() const { return !m_profile.counters[0].isEmpty() && !m_profile.counters[1].isEmpty(); }
+  /* Health / stock bytes while playing: the ones seen above 0 this fight */
+  QSet<quint32> m_zeroSeen;
+  bool zeroMode() const { return !counterMode() && !m_profile.zeros[0].isEmpty() && !m_profile.zeros[1].isEmpty(); }
 };
 
 #endif

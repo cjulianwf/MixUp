@@ -20,6 +20,7 @@
 #define FS_AFTER_LABEL_QUIET 900     // 15 s with no samples after a round-end label
 #define FS_TEACH_MISSES 2           // F5 / F6 presses in a row with the rule unlit before relearning
 #define FS_FIGHT_GUARD 900           // ignore results for 15 s after character select
+#define FS_COUNTER_MAX 8            // most round-win counters a usable rule may have
 #define FS_STREAK_FRAMES 10          // a result must hold this many frames in a row
 #define FS_ARM_FRAMES 60             // the result must read "off" this long before it may fire
 #define FS_PLAY_SAMPLE_EVERY 120     // frames between "still fighting" samples
@@ -62,17 +63,22 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
    * away values a game keeps until the next result, finished too early, or
    * kept values that also turn on mid-fight, like a lost stock): learn them
    * again, once. The recorded menu steps are kept. */
-  /* Digimon again at learner 5: its rule from learner 4 fired at a lost stock */
+  /* Learner 6 also finds round-win counters and health / stocks reaching 0,
+   * which is what these two games need */
   const QString relearnKey = fs_match_key(m_rom.name);
-  if (m_profile.hasRules && !m_profile.manualScoring &&
-      ((m_profile.learner < 5 && relearnKey == QLatin1String("digimonrumblearena2")) ||
-       (m_profile.learner < 4 && relearnKey == QLatin1String("narutoclashofninja2"))))
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 6 &&
+      (relearnKey == QLatin1String("digimonrumblearena2") ||
+       relearnKey == QLatin1String("narutoclashofninja2")))
   {
     m_profile.hasRules = false;
     m_profile.rules[0].clear();
     m_profile.rules[1].clear();
+    m_profile.counters[0].clear();
+    m_profile.counters[1].clear();
+    m_profile.zeros[0].clear();
+    m_profile.zeros[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 5;
+    m_profile.learner = 6;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -575,8 +581,11 @@ void FsGame::learnStatus()
     next = QString("Play another round (either player can win). Still narrowing it down "
                    "(%1 / %2 possibilities left).").arg(c1).arg(c2);
 
-  emit logMessage(QString("learn: P1 wins=%1 (%2 candidates), P2 wins=%3 (%4 candidates)")
-    .arg(w1).arg(c1).arg(w2).arg(c2));
+  emit logMessage(QString("learn: P1 wins=%1 (%2 candidates, %5 counters, %7 health), "
+                          "P2 wins=%3 (%4 candidates, %6 counters, %8 health)")
+    .arg(w1).arg(c1).arg(w2).arg(c2)
+    .arg(m_learner.counterCount(1)).arg(m_learner.counterCount(2))
+    .arg(m_learner.zeroCount(1)).arg(m_learner.zeroCount(2)));
 
   setStage(FsStageLearn,
     QString("SETUP 2 of 2 - Learning who wins.  Recorded so far: Player 1 wins %1, Player 2 wins %2 "
@@ -603,6 +612,9 @@ void FsGame::enterPhase(Phase phase, quint32 frame)
     m_seenFalse.clear();
     m_eligible[0] = m_eligible[1] = 0;
     m_lastHits[0] = m_lastHits[1] = 0;
+    m_ctrPrev.clear();
+    m_ctrHit.clear();
+    m_zeroSeen.clear();
 
     if (m_profile.manualScoring)
       setStage(FsStageManual,
@@ -620,11 +632,28 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.manualScoring = manual;
     m_profile.rules[0] = manual ? QVector<FsCandidate>() : m_learner.rule(1, FS_RULE_STORE);
     m_profile.rules[1] = manual ? QVector<FsCandidate>() : m_learner.rule(2, FS_RULE_STORE);
+    /* Round-win counters, when a small set of them survived */
+    const int cc1 = m_learner.counterCount(1);
+    const int cc2 = m_learner.counterCount(2);
+    const bool useCounters = !manual && cc1 >= 1 && cc2 >= 1 &&
+                             cc1 <= FS_COUNTER_MAX && cc2 <= FS_COUNTER_MAX;
+    m_profile.counters[0] = useCounters ? m_learner.counters(1) : QVector<quint32>();
+    m_profile.counters[1] = useCounters ? m_learner.counters(2) : QVector<quint32>();
+    const int z1 = m_learner.zeroCount(1);
+    const int z2 = m_learner.zeroCount(2);
+    const bool useZeros = !manual && z1 >= 1 && z2 >= 1 && z1 <= FS_COUNTER_MAX && z2 <= FS_COUNTER_MAX;
+    m_profile.zeros[0] = useZeros ? m_learner.zeros(1) : QVector<quint32>();
+    m_profile.zeros[1] = useZeros ? m_learner.zeros(2) : QVector<quint32>();
     m_profile.hasRules = true;
-    m_profile.learner = 5;
+    m_profile.learner = 6;
   }
   emit profileChanged();
-  emit logMessage(manual ? "result not detectable: manual scoring" : "rules learned");
+  emit logMessage(manual ? "result not detectable: manual scoring"
+                  : counterMode() ? QString("rules learned: round-win counters, %1 for P1 and %2 for P2")
+                                      .arg(m_profile.counters[0].size()).arg(m_profile.counters[1].size())
+                  : zeroMode() ? QString("rules learned: health / stock values, %1 for P1's win and %2 for P2's")
+                                   .arg(m_profile.zeros[0].size()).arg(m_profile.zeros[1].size())
+                  : QString("rules learned"));
   enterPhase(Done, frame);
   setStage(FsStagePlay, QString());
   emit setupFinished();
@@ -727,6 +756,27 @@ void FsGame::teach(int player)
     before[0] = m_profile.rules[0].size();
     before[1] = m_profile.rules[1].size();
 
+    /* Health / stocks: the loser's values must read 0 at this result */
+    if (zeroMode())
+    {
+      QVector<quint32> kept;
+      for (quint32 addr : m_profile.zeros[win])
+      {
+        quint8 v = 0;
+        if (m_core->memory().readValue<quint8>(&v, addr) && v == 0)
+          kept.append(addr);
+      }
+      if (kept.isEmpty())
+      {
+        m_profile.zeros[0].clear();
+        m_profile.zeros[1].clear();
+        emit logMessage("correction: the health / stock values didn't match this result; "
+                        "using the learned values instead");
+      }
+      else
+        m_profile.zeros[win] = kept;
+    }
+
     /* Only trust the press if some of the winner's rule reads true: a press
      * long after the result screen would otherwise wipe out a good rule. */
     if (winTrue.size() >= 2 && winTrue.size() < m_profile.rules[win].size())
@@ -744,6 +794,10 @@ void FsGame::teach(int player)
       m_profile.hasRules = false;
       m_profile.rules[0].clear();
       m_profile.rules[1].clear();
+    m_profile.counters[0].clear();
+    m_profile.counters[1].clear();
+    m_profile.zeros[0].clear();
+    m_profile.zeros[1].clear();
       relearn = true;
     }
 
@@ -1016,7 +1070,17 @@ void FsGame::onFrame()
       const bool bigEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_BIG && c2 <= FS_RULE_BIG &&
                              w1 >= FS_WINS_BIG && w2 >= FS_WINS_BIG;
 
-      if (m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough))
+      /* A small set of round-win counters is the surest sign of all */
+      const int cc1 = m_learner.counterCount(1);
+      const int cc2 = m_learner.counterCount(2);
+      const bool countersFound = cc1 >= 1 && cc2 >= 1 && cc1 <= FS_COUNTER_MAX && cc2 <= FS_COUNTER_MAX &&
+                                 w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
+      const int z1 = m_learner.zeroCount(1);
+      const int z2 = m_learner.zeroCount(2);
+      const bool zerosFound = z1 >= 1 && z2 >= 1 && z1 <= FS_COUNTER_MAX && z2 <= FS_COUNTER_MAX &&
+                              w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
+
+      if (countersFound || zerosFound || (m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough)))
       {
         finishLearning(false, frame);
         return;
@@ -1041,6 +1105,61 @@ void FsGame::onFrame()
     {
       /* "That switched too early": forget the values that were true just now */
       std::lock_guard<std::mutex> lock(m_profileLock);
+
+      if (zeroMode())
+      {
+        /* Values at 0 at a false alarm aren't health or stocks running out */
+        for (int r = 0; r < 2; r++)
+        {
+          QVector<quint32> kept;
+          for (quint32 addr : m_profile.zeros[r])
+          {
+            quint8 v = 0;
+            if (!(m_core->memory().readValue<quint8>(&v, addr) && v == 0))
+              kept.append(addr);
+          }
+          m_profile.zeros[r] = kept;
+        }
+        if (!zeroMode())
+        {
+          m_profile.zeros[0].clear();
+          m_profile.zeros[1].clear();
+          emit logMessage("F10: the health / stock values were wrong; using the learned values instead");
+        }
+        else
+          emit logMessage(QString("F10: health / stock values now %1 for P1's win, %2 for P2's")
+            .arg(m_profile.zeros[0].size()).arg(m_profile.zeros[1].size()));
+        m_streak[0] = m_streak[1] = 0;
+        m_playStart = frame;
+        emit profileChanged();
+        return;
+      }
+      if (counterMode())
+      {
+        /* Counters that went up at a false alarm aren't round-win counters */
+        for (int r = 0; r < 2; r++)
+        {
+          QVector<quint32> kept;
+          for (quint32 addr : m_profile.counters[r])
+            if (!m_ctrHit.contains(addr))
+              kept.append(addr);
+          m_profile.counters[r] = kept;
+        }
+        if (!counterMode())
+        {
+          m_profile.counters[0].clear();
+          m_profile.counters[1].clear();
+          emit logMessage("F10: the round-win counters were wrong; using the learned values instead");
+        }
+        else
+          emit logMessage(QString("F10: round-win counters now %1 for P1, %2 for P2")
+            .arg(m_profile.counters[0].size()).arg(m_profile.counters[1].size()));
+        m_ctrHit.clear();
+        m_streak[0] = m_streak[1] = 0;
+        m_playStart = frame;
+        emit profileChanged();
+        return;
+      }
 
       bool wholeRule = false;
 
@@ -1067,6 +1186,10 @@ void FsGame::onFrame()
         m_profile.hasRules = false;
         m_profile.rules[0].clear();
         m_profile.rules[1].clear();
+    m_profile.counters[0].clear();
+    m_profile.counters[1].clear();
+    m_profile.zeros[0].clear();
+    m_profile.zeros[1].clear();
         m_profile.misses = 0;
         emit logMessage("F10: the whole learned rule was lit at that false alarm, so this game "
                         "will learn who wins again next time");
@@ -1091,6 +1214,99 @@ void FsGame::onFrame()
      * it can still be caught. Nothing is forgotten here, because many games keep
      * the last result set until the next one (Digimon Rumble Arena 2 does). */
     const bool guard = frame - m_playStart < FS_FIGHT_GUARD;
+
+    /* Health / stocks: a player won when most of the other player's health
+     * values have dropped to 0 this fight, and not most of their own */
+    if (zeroMode())
+    {
+      int zeroHits[2] = { 0, 0 };
+
+      for (int r = 0; r < 2; r++)
+        for (quint32 addr : m_profile.zeros[r])
+        {
+          quint8 v = 0;
+          if (!m_core->memory().readValue<quint8>(&v, addr))
+            continue;
+          if (v != 0)
+            m_zeroSeen.insert(addr);
+          else if (m_zeroSeen.contains(addr))
+            zeroHits[r]++;
+        }
+
+      bool active[2];
+      for (int r = 0; r < 2; r++)
+        active[r] = !guard &&
+                    zeroHits[r] >= qMax(1, (m_profile.zeros[r].size() + 1) / 2) &&
+                    zeroHits[1 - r] < qMax(1, (m_profile.zeros[1 - r].size() + 1) / 2);
+      m_lastHits[0] = zeroHits[0];
+      m_lastHits[1] = zeroHits[1];
+      m_eligible[0] = m_profile.zeros[0].size();
+      m_eligible[1] = m_profile.zeros[1].size();
+
+      for (int r = 0; r < 2; r++)
+        m_streak[r] = active[r] ? m_streak[r] + 1 : 0;
+      if (m_streak[0] >= FS_STREAK_FRAMES || m_streak[1] >= FS_STREAK_FRAMES)
+      {
+        const int winner = m_streak[0] >= FS_STREAK_FRAMES ? 1 : 2;
+
+        emit logMessage(QString("detected: player %1 won (the other player's health / stocks reached 0: "
+                                "%2 of %3 for P1's win, %4 of %5 for P2's)")
+          .arg(winner).arg(zeroHits[0]).arg(m_profile.zeros[0].size())
+          .arg(zeroHits[1]).arg(m_profile.zeros[1].size()));
+        enterPhase(Done, frame);
+        emit winnerDetected(winner);
+      }
+      return;
+    }
+
+    /* Round-win counters: a player won when most of their counters went up by
+     * one and none of the other player's did */
+    if (counterMode())
+    {
+      int ctrHits[2] = { 0, 0 };
+
+      for (int r = 0; r < 2; r++)
+        for (quint32 addr : m_profile.counters[r])
+        {
+          quint8 v = 0;
+          if (!m_core->memory().readValue<quint8>(&v, addr))
+            continue;
+          const auto prev = m_ctrPrev.constFind(addr);
+          if (prev != m_ctrPrev.constEnd() && *prev != v)
+          {
+            /* Up by one is a round won; anything else (a new match) starts over */
+            if (!guard && v == *prev + 1)
+              m_ctrHit.insert(addr);
+            else
+              m_ctrHit.remove(addr);
+          }
+          m_ctrPrev[addr] = v;
+          if (m_ctrHit.contains(addr))
+            ctrHits[r]++;
+        }
+
+      bool active[2];
+      for (int r = 0; r < 2; r++)
+        active[r] = ctrHits[r] >= qMax(1, (m_profile.counters[r].size() + 1) / 2) && ctrHits[1 - r] == 0;
+      m_lastHits[0] = ctrHits[0];
+      m_lastHits[1] = ctrHits[1];
+      m_eligible[0] = m_profile.counters[0].size();
+      m_eligible[1] = m_profile.counters[1].size();
+
+      for (int r = 0; r < 2; r++)
+        m_streak[r] = active[r] ? m_streak[r] + 1 : 0;
+      if (m_streak[0] >= FS_STREAK_FRAMES || m_streak[1] >= FS_STREAK_FRAMES)
+      {
+        const int winner = m_streak[0] >= FS_STREAK_FRAMES ? 1 : 2;
+
+        emit logMessage(QString("detected: player %1 won (round-win counters went up: P1 %2 of %3, P2 %4 of %5)")
+          .arg(winner).arg(ctrHits[0]).arg(m_profile.counters[0].size())
+          .arg(ctrHits[1]).arg(m_profile.counters[1].size()));
+        enterPhase(Done, frame);
+        emit winnerDetected(winner);
+      }
+      return;
+    }
 
     /* Count, per player, the learned values that are true now AND have read false
      * at some point in this fight. A real round end flips values from false to

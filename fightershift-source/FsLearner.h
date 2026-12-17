@@ -70,6 +70,19 @@ public:
   /// that would leave it empty. Returns how many were dropped.
   int removeCandidates(int player, const QSet<quint64> &keys);
 
+  /// Round-win counters: bytes that went up by exactly one at every one of this
+  /// player's wins (compared with the last moment of that fight it saw), stayed
+  /// the same at the other player's wins, and never changed during a fight
+  /// except back to 0. -1 if not started.
+  int counterCount(int player) const { return m_ctrInit[player - 1] ? m_ctr[player - 1].size() : -1; }
+  const QVector<quint32> &counters(int player) const { return m_ctr[player - 1]; }
+
+  /// Health or stock bytes: 0 at every one of this player's wins (the other
+  /// player's health), not 0 at the other player's wins, and only ever going
+  /// down during a fight. -1 if not started.
+  int zeroCount(int player) const { return m_zeroInit[player - 1] ? m_zero[player - 1].size() : -1; }
+  const QVector<quint32> &zeros(int player) const { return m_zero[player - 1]; }
+
   /// Round results that contradicted every remaining candidate and were left out
   int ignored() const { return m_ignored; }
 
@@ -79,6 +92,16 @@ private:
   void filterNegative(int r, const FsSnapshot &negative, const FsSnapshot *lastWin);
   const FsSnapshot *storedWin(int ref) const;
   void keepStored(const FsSnapshot &snapshot, Label label);
+  void counterNegative(const FsSnapshot &negative);
+  void counterWin(const FsSnapshot &win, Label label);
+
+  /* Round-win counters, and the last "still fighting" snapshot of this fight */
+  bool m_ctrInit[2] = { false, false };
+  QVector<quint32> m_ctr[2];
+  bool m_zeroInit[2] = { false, false };
+  QVector<quint32> m_zero[2];
+  FsSnapshot m_prevNeg;
+  bool m_havePrevNeg = false;
 
   bool m_init[2] = { false, false };
   QVector<FsCandidate> m_rule[2];
