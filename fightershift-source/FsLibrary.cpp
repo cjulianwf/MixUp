@@ -1,6 +1,9 @@
 #include "FsLibrary.h"
 
+#include <algorithm>
+
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QMap>
@@ -53,10 +56,28 @@ QString fs_core_file(const QString &coresDir, const QString &core)
   return found.isEmpty() ? exact : QDir(coresDir).absoluteFilePath(found.first());
 }
 
+QFileInfoList fs_rom_files(const QString &romsDir)
+{
+  /* Games can sit right in roms, or each in its own folder inside it */
+  QFileInfoList files;
+  QDirIterator it(romsDir, QDir::Files, QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
+
+  while (it.hasNext())
+  {
+    it.next();
+    if (!fs_core_for_extension(it.fileInfo().suffix()).isEmpty())
+      files << it.fileInfo();
+  }
+  std::sort(files.begin(), files.end(), [](const QFileInfo &a, const QFileInfo &b) {
+    return a.completeBaseName().compare(b.completeBaseName(), Qt::CaseInsensitive) < 0;
+  });
+  return files;
+}
+
 QVector<FsRom> fs_scan_roms(const QString &romsDir, const QString &profilesDir)
 {
   QVector<FsRom> roms;
-  const QFileInfoList files = QDir(romsDir).entryInfoList(QDir::Files, QDir::Name);
+  const QFileInfoList files = fs_rom_files(romsDir);
 
   for (const QFileInfo &info : files)
   {

@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFontMetrics>
 #include <QFrame>
 #include <QGridLayout>
 #include <QIcon>
@@ -143,10 +144,9 @@ FsHostPicker::FsHostPicker(const QString &baseDir, const QList<FsGame *> &games,
   for (FsGame *g : games)
     byKey.insert(fs_match_key(QFileInfo(g->rom().path).completeBaseName()), g);
   QHash<QString, QString> filesByKey;
-  const QFileInfoList files = QDir(baseDir + "/roms").entryInfoList(QDir::Files, QDir::Name);
+  const QFileInfoList files = fs_rom_files(baseDir + "/roms");
   for (const QFileInfo &f : files)
-    if (!fs_core_for_extension(f.suffix()).isEmpty())
-      filesByKey.insert(fs_match_key(f.completeBaseName()), f.absoluteFilePath());
+    filesByKey.insert(fs_match_key(f.completeBaseName()), f.absoluteFilePath());
 
   QList<Section> sections;
   for (const char *s : fs_systems)
@@ -191,6 +191,7 @@ FsHostPicker::FsHostPicker(const QString &baseDir, const QList<FsGame *> &games,
 
   setWidget(m_page);
   setWidgetResizable(true);
+  setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   setFrameShape(QFrame::NoFrame);
 }
 
@@ -291,7 +292,9 @@ void FsHostPicker::addButton(QGridLayout *grid, int index, const QString &system
     return missing;
   };
 
-  btn->setText(entry.name);
+  /* Long names are shortened to the card's width; the full name shows on hover */
+  btn->setText(btn->fontMetrics().elidedText(entry.name, Qt::ElideRight, FS_PICKER_ICON_W + 24));
+  btn->setToolTip(entry.name);
   btn->setIconSize(QSize(FS_PICKER_ICON_W, FS_PICKER_ICON_H));
   btn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
   btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);

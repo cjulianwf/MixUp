@@ -1,6 +1,7 @@
 #ifndef FS_LIBRARY_H
 #define FS_LIBRARY_H
 
+#include <QFileInfo>
 #include <QString>
 #include <QVector>
 
@@ -11,6 +12,9 @@ struct FsRom
   QString core;        // "dolphin", "mupen64plus", "mgba"
   QString profilePath; // where what has been learned is saved
 };
+
+/// Every game file in `romsDir` or its subfolders, whose extension a core runs
+QFileInfoList fs_rom_files(const QString &romsDir);
 
 /// Every game file in `romsDir` that one of the bundled cores can run
 QVector<FsRom> fs_scan_roms(const QString &romsDir, const QString &profilesDir);
