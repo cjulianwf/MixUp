@@ -39,6 +39,23 @@ GameCube
 [ ] X-Men - Next Dimension (USA).rvz
 [ ] Ultimate Muscle - Legends vs. New Generation (USA).rvz
 [ ] Marvel Nemesis - Rise of the Imperfects (USA).rvz
+[ ] Digimon Rumble Arena 2 (USA).rvz
+[ ] Teenage Mutant Ninja Turtles - Mutant Melee (USA).rvz
+[ ] Shrek SuperSlam (USA).rvz
+[ ] One Piece - Grand Battle! (USA).rvz
+[ ] Zatch Bell! - Mamodo Battles (USA).rvz
+[ ] Zatch Bell! - Mamodo Fury (USA).rvz
+
+  Wrestling and boxing:
+[ ] WWE WrestleMania X8 (USA).rvz
+[ ] WWE WrestleMania XIX (USA).rvz
+[ ] WWE Day of Reckoning (USA).rvz
+[ ] WWE Day of Reckoning 2 (USA).rvz
+[ ] Legends of Wrestling (USA).rvz
+[ ] Legends of Wrestling II (USA).rvz
+[ ] UFC - Throwdown (USA).rvz
+[ ] Rocky (USA).rvz
+[ ] Fight Night Round 2 (USA).rvz
 
 -------------------------------------------------------------------------------
 Nintendo 64
@@ -52,6 +69,27 @@ Nintendo 64
 [ ] Fighters Destiny (USA).z64
 [ ] Flying Dragon (USA).z64
 [ ] Bio F.R.E.A.K.S. (USA).z64
+[ ] ClayFighter - Sculptor's Cut (USA).z64
+[ ] Fighter Destiny 2 (USA).z64
+[ ] Dual Heroes (USA).z64
+[ ] War Gods (USA).z64
+[ ] Dark Rift (USA).z64
+[ ] Deadly Arts (USA).z64
+[ ] Tom and Jerry in Fists of Furry (USA).z64
+
+  Wrestling and boxing:
+[ ] WWF No Mercy (USA).z64
+[ ] WWF WrestleMania 2000 (USA).z64
+[ ] WWF War Zone (USA).z64
+[ ] WWF Attitude (USA).z64
+[ ] WCW-nWo Revenge (USA).z64
+[ ] WCW vs. nWo - World Tour (USA).z64
+[ ] WCW Mayhem (USA).z64
+[ ] WCW Nitro (USA).z64
+[ ] ECW Hardcore Revolution (USA).z64
+[ ] Ready 2 Rumble Boxing (USA).z64
+[ ] Ready 2 Rumble Boxing - Round 2 (USA).z64
+[ ] Knockout Kings 2000 (USA).z64
 
 -------------------------------------------------------------------------------
 Wii  (not tried yet: Wii games may need their controller set up with F2)
@@ -61,6 +99,28 @@ Wii  (not tried yet: Wii games may need their controller set up with F2)
 [ ] Naruto - Clash of Ninja Revolution (USA).rvz
 [ ] Dragon Ball Z - Budokai Tenkaichi 3 (USA).rvz
 [ ] Mortal Kombat - Armageddon (USA).rvz
+[ ] Naruto - Clash of Ninja Revolution 2 (USA).rvz
+[ ] Naruto Shippuden - Clash of Ninja Revolution 3 (USA).rvz
+[ ] Dragon Ball Z - Budokai Tenkaichi 2 (USA).rvz
+[ ] Bleach - Shattered Blade (USA).rvz
+[ ] Castlevania Judgment (USA).rvz
+[ ] Guilty Gear XX Accent Core (USA).rvz
+[ ] Guilty Gear XX Accent Core Plus (USA).rvz
+[ ] The King of Fighters Collection - The Orochi Saga (USA).rvz
+[ ] Samurai Shodown Anthology (USA).rvz
+[ ] Teenage Mutant Ninja Turtles - Smash-Up (USA).rvz
+[ ] Marvel Super Hero Squad (USA).rvz
+
+  Wrestling and boxing:
+[ ] WWE SmackDown vs. Raw 2008 (USA).rvz
+[ ] WWE SmackDown vs. Raw 2009 (USA).rvz
+[ ] WWE SmackDown vs. Raw 2010 (USA).rvz
+[ ] WWE SmackDown vs. Raw 2011 (USA).rvz
+[ ] WWE '12 (USA).rvz
+[ ] WWE '13 (USA).rvz
+[ ] Punch-Out!! (USA).rvz
+[ ] Ready 2 Rumble Revolution (USA).rvz
+[ ] Don King Boxing (USA).rvz
 
 -------------------------------------------------------------------------------
 Dreamcast  (new: not tried yet. Uses Flycast, the core derailleur uses for
@@ -77,6 +137,27 @@ Sonic Shuffle. .chd is the easiest format: one file per game)
 [ ] Power Stone 2 (USA).chd
 [ ] Project Justice (USA).chd
 [ ] Mortal Kombat Gold (USA).chd
+[ ] Street Fighter III - Double Impact (USA).chd
+[ ] Plasma Sword - Nightmare of Bilstein (USA).chd
+[ ] Tech Romancer (USA).chd
+[ ] JoJo's Bizarre Adventure (USA).chd
+[ ] Virtua Fighter 3tb (USA).chd
+[ ] The Last Blade 2 - Heart of the Samurai (USA).chd
+[ ] Garou - Mark of the Wolves (USA).chd
+[ ] The King of Fighters - Dream Match 1999 (USA).chd
+[ ] The King of Fighters '99 - Evolution (USA).chd
+[ ] Psychic Force 2012 (USA).chd
+[ ] Spawn - In the Demon's Hand (USA).chd
+[ ] Heavy Metal - Geomatrix (USA).chd
+
+  Wrestling and boxing:
+[ ] WWF Royal Rumble (USA).chd
+[ ] WWF Attitude (USA).chd
+[ ] ECW Hardcore Revolution (USA).chd
+[ ] ECW Anarchy Rulz (USA).chd
+[ ] Ultimate Fighting Championship (USA).chd
+[ ] Ready 2 Rumble Boxing (USA).chd
+[ ] Ready 2 Rumble Boxing - Round 2 (USA).chd
 
 Notes
  - Use one file per game. GameCube/Wii games in several parts: convert them
