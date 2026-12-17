@@ -9,7 +9,9 @@
 #include "QRetroInput.h"
 #include "QRetroInputBackend.h"
 #include <QSet>
+#include <QHash>
 #include <QMainWindow>
+#include <functional>
 
 class QLabel;
 class FsLoading;
@@ -39,6 +41,7 @@ signals:
   void sessionEnded();
 
 protected:
+  bool eventFilter(QObject *watched, QEvent *event) override;
   void resizeEvent(QResizeEvent *event) override;
   void closeEvent(QCloseEvent *event) override;
 
@@ -88,6 +91,9 @@ private:
   QPushButton *m_p1Button = nullptr;
   QPushButton *m_p2Button = nullptr;
   QPushButton *m_undoButton = nullptr;
+
+  /* F5, F6, F7, F9, F10, F11: caught app-wide, whichever window has focus */
+  QHash<int, std::function<void()>> m_hotkeys;
 };
 
 #endif

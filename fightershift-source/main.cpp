@@ -13,6 +13,18 @@
 #include <QDir>
 #include <QFile>
 #include <QMessageBox>
+#include <QScreen>
+
+/* Puts a top-level window in the middle of a screen */
+static void fs_center_on(QWidget *w, QScreen *screen)
+{
+  if (!screen)
+    return;
+  const QRect area = screen->availableGeometry();
+  const QSize size = w->size().boundedTo(area.size());
+
+  w->move(area.center() - QPoint(size.width() / 2, size.height() / 2));
+}
 
 int main(int argc, char *argv[])
 {
@@ -118,6 +130,9 @@ int main(int argc, char *argv[])
   QObject::connect(picker, &FsHostPicker::hostChosen, &window, [&](FsGame *host) {
     window.setDisabledGames(filter->disabled());
     picker->setEnabled(false);
+    /* The game opens on the same screen as the Start Game window */
+    if (!window.isVisible())
+      fs_center_on(&window, tools.screen());
     window.showMaximized();
     window.raise();
     window.activateWindow();
@@ -127,6 +142,8 @@ int main(int argc, char *argv[])
 
   filter->restoreLastList();
   window.setDisabledGames(filter->disabled());
+  /* Start on the main screen; Windows otherwise may pick another one */
+  fs_center_on(&tools, QGuiApplication::primaryScreen());
   tools.show();
   return app.exec();
 }

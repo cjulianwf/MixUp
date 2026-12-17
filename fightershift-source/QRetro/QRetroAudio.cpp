@@ -21,8 +21,9 @@
  */
 #define QRETRO_AUDIO_CHANNELS 2
 
-/* Device buffer, in video frames (5 = about 83 ms at 60 fps) */
-#define MIXUP_AUDIO_BUFFER_FRAMES 5
+/* Device buffer, in video frames (8 = about 133 ms at 60 fps): small enough
+ * that sound is not late, big enough to ride out a few slow frames */
+#define MIXUP_AUDIO_BUFFER_FRAMES 8
 
 /* How long the queue may fail to drain before the device is presumed stuck. */
 #define QRETRO_AUDIO_NO_DRAIN_MS 250

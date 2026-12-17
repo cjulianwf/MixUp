@@ -22,8 +22,7 @@
 #define FS_STREAK_FRAMES 10          // a result must hold this many frames in a row
 #define FS_ARM_FRAMES 60             // the result must read "off" this long before it may fire
 #define FS_PLAY_SAMPLE_EVERY 120     // frames between "still fighting" samples
-#define FS_RULE_MAX 48               // a rule this small needs only 20% of it lit
-#define FS_RULE_FINISH 200           // learning is done when each rule is this small (after FS_WINS_MIN)
+#define FS_RULE_MAX 48               // learning is done when each rule is this small; such a rule needs 20% lit
 #define FS_RULE_BIG 6000             // ...or, after FS_WINS_BIG wins each, this small
 #define FS_RULE_STORE 1500           // at most this many values are kept per rule
 #define FS_WINS_MIN 3                // at least this many wins of each player
@@ -35,12 +34,15 @@
 #define FS_WARMUP_MIN 30             // idle frames after a state load (so the RNG differs)
 #define FS_WARMUP_RANGE 150
 
-/* GameCube games that need EFB copies written to RAM (derailleur:
- * quirks.dolphin.needs_efb_to_texture). Matched by fs_match_key of the name. */
-static bool fs_needs_efb_copy_to_ram(const QString &name)
+/* GameCube games that need "EFB Access from CPU". The libretro Dolphin core
+ * turns it off by default, while standalone Dolphin has it on, and these
+ * games show only the first letter of each line of text without it. Matched
+ * by fs_match_key of the name. */
+static bool fs_needs_efb_access(const QString &name)
 {
   static const char *const games[] = {
-    "narutoclashofninja2", /* only the first letter of each line of text shows */
+    "narutoclashofninja",
+    "narutoclashofninja2",
   };
   const QString key = fs_match_key(name);
 
@@ -73,17 +75,17 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
 
   m_profile.load(m_rom.profilePath);
 
-  /* Who-wins rules that the older learner got wrong (it threw away values a
-   * game keeps set until the next result): learn them again, once. The
-   * recorded menu steps are kept. */
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 2 &&
+  /* Digimon's who-wins rules from older learners were wrong (first one threw
+   * away values the game keeps until the next result, then one finished too
+   * early): learn them again, once. The recorded menu steps are kept. */
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 3 &&
       fs_match_key(m_rom.name) == QLatin1String("digimonrumblearena2"))
   {
     m_profile.hasRules = false;
     m_profile.rules[0].clear();
     m_profile.rules[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 2;
+    m_profile.learner = 3;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -92,7 +94,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   connect(m_core, &QRetro::frameBegin, this, [this]() { onFrame(); }, Qt::DirectConnection);
   /* Sound device messages (buffer size, restarts) go in mixup.log too */
   connect(m_core, &QRetro::onCoreLog, this, [this](int, const QString &msg) {
-    if (msg.startsWith("Audio:"))
+    /* Sound device messages, and QRetro's frame timing ones: whether frames
+     * miss the display's refresh, and what the refresh is */
+    if (msg.startsWith("Audio") || msg.startsWith("Display refresh") || msg.startsWith("Slow frame") ||
+        msg.startsWith("Last 10 s") || msg.startsWith("The core is overrunning"))
       emit logMessage(msg.trimmed());
   }, Qt::QueuedConnection);
   connect(this, &FsGame::profileChanged, this, &FsGame::saveProfile, Qt::QueuedConnection);
@@ -190,15 +195,12 @@ bool FsGame::boot(QString *error)
      * "Skip EFB copy to RAM" on and normal texture cache accuracy. Both are
      * big speed settings, and options persist in the core's config.ini, so set
      * them every boot instead of relying on whatever was saved last. */
-    /* derailleur's needs_efb_to_texture quirk ("Skip EFB copy to RAM" off) for
-     * games that build their text out of many small EFB copies side by side:
-     * with copies kept as textures only, just the first letter of each line
-     * shows. */
-    const bool efbToRam = fs_needs_efb_copy_to_ram(m_rom.name);
-    m_core->options()->setOptionValue("dolphin_efb_to_texture", efbToRam ? "disabled" : "enabled");
+    m_core->options()->setOptionValue("dolphin_efb_to_texture", "enabled");
     m_core->options()->setOptionValue("dolphin_texture_cache_accuracy", "128");
-    emit logMessage(QString("dolphin: fastmem %1, EFB copies %2")
-      .arg(fastmem ? "on" : "off").arg(efbToRam ? "to RAM" : "texture only"));
+    const bool efbAccess = fs_needs_efb_access(m_rom.name);
+    m_core->options()->setOptionValue("dolphin_efb_access_enable", efbAccess ? "enabled" : "disabled");
+    emit logMessage(QString("dolphin: fastmem %1, EFB access from CPU %2")
+      .arg(fastmem ? "on" : "off").arg(efbAccess ? "on" : "off"));
   }
 
   /* derailleur (SonicShuffleHost): Flycast crashes if its content loads before
@@ -526,7 +528,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.rules[0] = manual ? QVector<FsCandidate>() : m_learner.rule(1, FS_RULE_STORE);
     m_profile.rules[1] = manual ? QVector<FsCandidate>() : m_learner.rule(2, FS_RULE_STORE);
     m_profile.hasRules = true;
-    m_profile.learner = 2;
+    m_profile.learner = 3;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring" : "rules learned");
@@ -783,6 +785,15 @@ void FsGame::onFrame()
       }
       if (checkpointsEnabled())
         QMetaObject::invokeMethod(this, &FsGame::saveCheckpoint, Qt::QueuedConnection);
+      /* Who wins is already known for this game (only its menu steps had to be
+       * recorded again): the setup is finished, so say so and move on, instead
+       * of leaving the "press F9" bar up as if nothing happened */
+      if (m_profile.hasRules)
+      {
+        emit logMessage("setup finished: who-wins rules were already learned");
+        setStage(FsStagePlay, QString());
+        emit setupFinished();
+      }
       return;
     }
     break;
@@ -898,9 +909,10 @@ void FsGame::onFrame()
         emit logMessage("learn: that result disagreed with every earlier round, so it was left out "
                         "(pressed late, or for the wrong player?)");
 
-      /* Small enough after the minimum rounds: the detector only needs part of
-       * a rule to light up, and corrections during play narrow it further */
-      const bool narrowEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_FINISH && c2 <= FS_RULE_FINISH;
+      /* Small enough after the minimum rounds. (Finishing at up to 200 values
+       * left Digimon with rules that were mostly wrong; one odd round no longer
+       * wipes the learning out, so it can take the extra rounds.) */
+      const bool narrowEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_MAX && c2 <= FS_RULE_MAX;
       /* Some games keep many values that all say "this player won" (a rule that is
        * big but still consistent). With enough rounds seen, a big rule is fine: the
        * detector needs a large share of it to be true at once. */
@@ -957,21 +969,13 @@ void FsGame::onFrame()
 
     /* Character select and loading are certainly not a round ending: any learned
      * value that reads "true" there was a coincidence, so drop it. */
-    if (frame - m_playStart < FS_FIGHT_GUARD)
-    {
-      /* Only note which values read "off": a value that is on here can't fire
-       * until it has gone off and on again. Nothing is forgotten, because many
-       * games keep the last result set until the next one (Digimon Rumble
-       * Arena 2 does), and forgetting it would lose the real result value. */
-      for (int r = 0; r < 2; r++)
-        for (const FsCandidate &c : m_profile.rules[r])
-        {
-          quint8 v = 0;
-          if (!(m_core->memory().readValue<quint8>(&v, c.addr) && v == c.value))
-            m_seenFalse.insert((static_cast<quint64>(c.addr) << 8) | c.value);
-        }
-      return;
-    }
+    /* The first 30 s (character select, loading, the start of the fight) can't
+     * be a round end: nothing fires then. The readings still count, so a value
+     * that is on now can only fire after it has gone off and on again, and the
+     * detector arms itself during this time. A fast round that ends just after
+     * it can still be caught. Nothing is forgotten here, because many games keep
+     * the last result set until the next one (Digimon Rumble Arena 2 does). */
+    const bool guard = frame - m_playStart < FS_FIGHT_GUARD;
 
     /* Count, per player, the learned values that are true now AND have read false
      * at some point in this fight. A real round end flips values from false to
@@ -1021,7 +1025,7 @@ void FsGame::onFrame()
     }
 
     /* Diagnostics for mixup.log: twice a second, whenever either rule is partly lit */
-    if (frame % 30 == 0 && (share[0] >= 0.05 || share[1] >= 0.05))
+    if (!guard && frame % 30 == 0 && (share[0] >= 0.05 || share[1] >= 0.05))
       emit logMessage(QString("watch: P1 %1 of %2 flipped (%3%), P2 %4 of %5 flipped (%6%), rules %7 / %8 values")
         .arg(hits[0]).arg(m_eligible[0]).arg(int(share[0] * 100))
         .arg(hits[1]).arg(m_eligible[1]).arg(int(share[1] * 100))
@@ -1058,6 +1062,14 @@ void FsGame::onFrame()
 
     /* Only start watching once the result has read "off" for a while, so a value left
      * over from loading cannot fire straight away. */
+    if (guard)
+    {
+      /* Armed when the guard ends only if the result read "off" for the last
+       * second of it: something lit at the start of the fight can't fire */
+      m_lowFrames = (!active[0] && !active[1]) ? m_lowFrames + 1 : 0;
+      m_armed = m_lowFrames >= FS_ARM_FRAMES;
+      return;
+    }
     if (!m_armed)
     {
       m_lowFrames = (!active[0] && !active[1]) ? m_lowFrames + 1 : 0;

@@ -14,6 +14,8 @@
 #endif
 
 #include <QAction>
+#include <QApplication>
+#include <QKeyEvent>
 #include <QCloseEvent>
 #include <QDir>
 #include <QFile>
@@ -21,6 +23,7 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScreen>
 #include <QRandomGenerator>
 #include <QStackedWidget>
 #include <QTimer>
@@ -167,18 +170,22 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
     connect(action, &QAction::triggered, this, slot);
     addAction(action);
   };
-  addKey(Qt::Key_F9, [this]() {
+  /* derailleur (DrNetplay) catches keyboard events app-wide "regardless of
+   * which core window has focus": a shortcut alone can miss a key pressed
+   * while the game's own window has it */
+  m_hotkeys[Qt::Key_F9] = [this]() {
     if (m_current && m_current->stage() == FsStageRecord)
       m_current->requestMacroDone();
-  });
-  addKey(Qt::Key_F5, [this]() { manualWinner(1); });
-  addKey(Qt::Key_F6, [this]() { manualWinner(2); });
-  addKey(Qt::Key_F7, [this]() {
+  };
+  m_hotkeys[Qt::Key_F5] = [this]() { manualWinner(1); };
+  m_hotkeys[Qt::Key_F6] = [this]() { manualWinner(2); };
+  m_hotkeys[Qt::Key_F7] = [this]() {
     if (m_current && m_current->stage() == FsStageLearn)
       m_current->requestUndo();
-  });
-  addKey(Qt::Key_F10, &FsWindow::tooEarly);
-  addKey(Qt::Key_F11, &FsWindow::toggleFullscreen);
+  };
+  m_hotkeys[Qt::Key_F10] = [this]() { tooEarly(); };
+  m_hotkeys[Qt::Key_F11] = [this]() { toggleFullscreen(); };
+  qApp->installEventFilter(this);
   addKey(Qt::Key_Return, [this]() {
     if (m_startButton->isVisible() && m_startButton->isEnabled())
       startMatch();
@@ -320,6 +327,24 @@ void FsWindow::advance()
   m_stack->setCurrentWidget(m_status);
 
   applyPadOrder(next);
+
+  /* QRetro paces frames by the display's vsync by default (as in derailleur).
+   * That only works on a 60 Hz screen: on a 100 or 240 Hz one each frame waits
+   * for a refresh that doesn't line up with 60 fps, so a frame that needs a bit
+   * more than one refresh costs two, and heavy games drop to about 50 fps with
+   * crackling sound. Anywhere else, frames are paced by the clock. */
+  {
+    const double hz = screen() ? screen()->refreshRate() : 60.0;
+    const bool vsync = qAbs(hz - 60.0) < 1.5;
+
+    next->core()->setTimingMode(vsync ? QRetro::VSync : QRetro::Waitloop);
+    const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") +
+      QString("display %1 Hz: frames paced by %2").arg(hz, 0, 'f', 0).arg(vsync ? "vsync" : "the clock");
+    QFile log("mixup.log");
+    if (log.open(QIODevice::Append | QIODevice::Text))
+      log.write((line + "\n").toUtf8());
+    emit logLine(line);
+  }
   if (!next->boot(&error))
   {
     QMessageBox::warning(this, "Could not start game", error);
@@ -500,4 +525,24 @@ void FsWindow::applyPadOrder(FsGame *game)
   if (log.open(QIODevice::Append | QIODevice::Text))
     log.write((line + "\n").toUtf8());
   emit logLine(line);
+}
+
+bool FsWindow::eventFilter(QObject *watched, QEvent *event)
+{
+  if (event->type() == QEvent::KeyPress || event->type() == QEvent::ShortcutOverride)
+  {
+    const auto *ke = static_cast<QKeyEvent *>(event);
+    const auto hotkey = m_hotkeys.constFind(ke->key());
+
+    if (hotkey != m_hotkeys.constEnd() && ke->modifiers() == Qt::NoModifier)
+    {
+      /* Act once per press: on the key press itself, not on repeats or on
+       * the shortcut check Qt sends before it */
+      if (event->type() == QEvent::KeyPress && !ke->isAutoRepeat())
+        (*hotkey)();
+      event->accept();
+      return true;
+    }
+  }
+  return QMainWindow::eventFilter(watched, event);
 }
