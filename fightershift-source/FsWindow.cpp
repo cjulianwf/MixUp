@@ -4,9 +4,14 @@
 
 #include "FsLibrary.h"
 #include "FsLoading.h"
-#include "FsSharedInput.h"
 
 #include <QRetro.h>
+
+#include <algorithm>
+
+#if QRETRO_HAVE_SDL3
+#include <SDL3/SDL.h>
+#endif
 
 #include <QAction>
 #include <QCloseEvent>
@@ -21,6 +26,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+#define FS_PAD_PORTS 4
 #define FS_WINNER_DELAY_MS 4000 /* let the win animation play */
 #define FS_SETUP_DONE_DELAY_MS 2500
 
@@ -67,23 +73,24 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
     m_games << game;
   }
 
-  /* Like derailleur: one hardware controller backend, read by every game, so
-   * the controller order is the same in all of them */
+  /* The controller order, decided once at start: by the slot Windows gave
+   * each controller when it was plugged in, so the first one plugged in is P1 */
   if (!m_games.isEmpty())
-    m_padSource = m_games.first()->core()->input()->backend();
-  if (m_padSource)
   {
-    const unsigned ports = QRETRO_INPUT_DEFAULT_MAX_JOYPADS;
-
-    m_padSource->init(m_pads, ports);
-    for (FsGame *g : m_games)
-    {
-      QRetroInput *input = g->core()->input();
-      auto *shared = new FsSharedInput(m_padSource, m_pads, ports, &m_padLock, g->core());
-
-      shared->init(input->joypads(), input->maxUsers());
-      input->setBackend(shared);
-    }
+    QVector<QRetroGamepadInfo> pads = m_games.first()->core()->input()->connectedGamepads();
+#if QRETRO_HAVE_SDL3
+    std::stable_sort(pads.begin(), pads.end(), [](const QRetroGamepadInfo &a, const QRetroGamepadInfo &b) {
+      int pa = SDL_GetGamepadPlayerIndexForID(static_cast<SDL_JoystickID>(a.deviceId));
+      int pb = SDL_GetGamepadPlayerIndexForID(static_cast<SDL_JoystickID>(b.deviceId));
+      if (pa < 0)
+        pa = 1000;
+      if (pb < 0)
+        pb = 1000;
+      return pa < pb;
+    });
+#endif
+    for (const QRetroGamepadInfo &pad : pads)
+      m_padOrder.append(pad.deviceId);
   }
 
   auto *central = new QWidget(this);
@@ -247,22 +254,6 @@ void FsWindow::startWithHost(FsGame *host)
 {
   m_host = host;
 
-  /* Which controller is which player, for the log */
-  if (m_padSource)
-  {
-    QStringList pads;
-    for (unsigned p = 0; p < 2; p++)
-    {
-      const QString name = m_padSource->deviceName(p);
-      pads << QString("P%1 = %2").arg(p + 1).arg(name.isEmpty() ? QString("(none)") : name);
-    }
-    const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") +
-      "controllers: " + pads.join(", ");
-    QFile log("mixup.log");
-    if (log.open(QIODevice::Append | QIODevice::Text))
-      log.write((line + "\n").toUtf8());
-    emit logLine(line);
-  }
   startMatch();
 }
 
@@ -293,6 +284,18 @@ void FsWindow::advance()
   m_token++;
   m_banner->hide();
   m_setupBar->hide();
+  /* Keep the controller order the last game ended with (controllers may have
+   * been unplugged and plugged back in during it) */
+  if (previous)
+  {
+    QRetroInput *input = previous->core()->input();
+    for (int p = 0; p < FS_PAD_PORTS; p++)
+    {
+      if (p >= m_padOrder.size())
+        m_padOrder.append(QRETRO_NO_DEVICE);
+      m_padOrder[p] = input->assignedDeviceId(static_cast<unsigned>(p));
+    }
+  }
   if (previous)
     previous->shutdown();
 
@@ -316,6 +319,7 @@ void FsWindow::advance()
       .arg(m_round).arg(next->rom().name).arg(m_score[0]).arg(m_score[1]));
   m_stack->setCurrentWidget(m_status);
 
+  applyPadOrder(next);
   if (!next->boot(&error))
   {
     QMessageBox::warning(this, "Could not start game", error);
@@ -465,4 +469,35 @@ void FsWindow::closeEvent(QCloseEvent *event)
   m_stack->setCurrentWidget(m_status);
   QMainWindow::closeEvent(event);
   emit sessionEnded();
+}
+
+/* Every game gets the same controller on the same port, like derailleur where
+ * all games read the one set of controllers */
+void FsWindow::applyPadOrder(FsGame *game)
+{
+  QRetroInput *input = game->core()->input();
+  QStringList names;
+
+  for (int p = 0; p < FS_PAD_PORTS; p++)
+    input->assignGamepad(static_cast<unsigned>(p), QRETRO_NO_DEVICE);
+  for (int p = 0; p < FS_PAD_PORTS && p < m_padOrder.size(); p++)
+    if (m_padOrder[p] != QRETRO_NO_DEVICE)
+      input->assignGamepad(static_cast<unsigned>(p), m_padOrder[p]);
+
+  for (int p = 0; p < 2; p++)
+  {
+    const unsigned id = input->assignedDeviceId(static_cast<unsigned>(p));
+    QString name = id == QRETRO_NO_DEVICE ? QString("(none)") : input->backend()->deviceName(static_cast<unsigned>(p));
+#if QRETRO_HAVE_SDL3
+    if (id != QRETRO_NO_DEVICE)
+      name += QString(" #%1, slot %2").arg(id).arg(SDL_GetGamepadPlayerIndexForID(static_cast<SDL_JoystickID>(id)) + 1);
+#endif
+    names << QString("P%1 = %2").arg(p + 1).arg(name);
+  }
+  const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") +
+    "controllers: " + names.join(", ");
+  QFile log("mixup.log");
+  if (log.open(QIODevice::Append | QIODevice::Text))
+    log.write((line + "\n").toUtf8());
+  emit logLine(line);
 }

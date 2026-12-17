@@ -4,7 +4,7 @@
 #include "FsGame.h"
 
 #include <QList>
-#include <QMutex>
+#include <QVector>
 
 #include "QRetroInput.h"
 #include "QRetroInputBackend.h"
@@ -58,6 +58,7 @@ private:
   void fitCore();
   void updateLabels();
   void setStatus(const QString &text);
+  void applyPadOrder(FsGame *game);
 
   QString m_baseDir;
   QList<FsGame *> m_games;
@@ -72,10 +73,8 @@ private:
   QSet<QString> m_disabled;
   bool m_inSetup = false;
 
-  /* derailleur-style shared controllers: one hardware backend for every game */
-  QRetroInputJoypad m_pads[QRETRO_INPUT_DEFAULT_MAX_JOYPADS];
-  QRetroInputBackend *m_padSource = nullptr;
-  QMutex m_padLock;
+  /* Which controller is on each port, kept the same in every game */
+  QVector<unsigned> m_padOrder;
 
   QStackedWidget *m_stack = nullptr;
   QLabel *m_roundLabel = nullptr;
