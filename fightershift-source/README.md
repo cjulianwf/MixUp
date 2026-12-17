@@ -66,11 +66,11 @@ game's file there to redo its setup.
 - **Menu replay lands on the wrong screen:** redo the menu part of setup (delete
   the profile). Don't touch the controller while a game is booting.
 - **Game window black / won't start:** check that `cores` has the emulator files
-  (`flycast_libretro.dll` for Dreamcast) and `system` has the `dolphin-emu` folder.
-- **GameCube menu text shows only the first letter of each line:** check that
-  `system\dolphin-emu\Sys\GC` has `font_western.bin` and `font_japanese.bin`
-  (copy the whole `dolphin-emu` folder from derailleur's `system` folder).
-  `mixup.log` says at each GameCube boot whether they were found.
+  (`flycast_libretro.dll` for Dreamcast).
+- **GameCube menu text shows only the first letter of each line:** the console
+  font files were missing from `system/dolphin-emu/Sys/GC`. Mix-Up now puts
+  Dolphin's free copies there by itself at each GameCube boot, and `mixup.log`
+  says when it does.
 
 
 ## Fixing a game's round detection while you play

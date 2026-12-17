@@ -19,7 +19,7 @@
 #define FS_NEGATIVE_HOLD 720         // a sample is held 12 s in case a round ends
 #define FS_AFTER_LABEL_QUIET 900     // 15 s with no samples after a round-end label
 #define FS_TEACH_MISSES 2           // F5 / F6 presses in a row with the rule unlit before relearning
-#define FS_FIGHT_GUARD 1800          // ignore results for 30 s after character select
+#define FS_FIGHT_GUARD 900           // ignore results for 15 s after character select
 #define FS_STREAK_FRAMES 10          // a result must hold this many frames in a row
 #define FS_ARM_FRAMES 60             // the result must read "off" this long before it may fire
 #define FS_PLAY_SAMPLE_EVERY 120     // frames between "still fighting" samples
@@ -62,15 +62,17 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
    * away values a game keeps until the next result, finished too early, or
    * kept values that also turn on mid-fight, like a lost stock): learn them
    * again, once. The recorded menu steps are kept. */
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 4 &&
-      (fs_match_key(m_rom.name) == QLatin1String("digimonrumblearena2") ||
-       fs_match_key(m_rom.name) == QLatin1String("narutoclashofninja2")))
+  /* Digimon again at learner 5: its rule from learner 4 fired at a lost stock */
+  const QString relearnKey = fs_match_key(m_rom.name);
+  if (m_profile.hasRules && !m_profile.manualScoring &&
+      ((m_profile.learner < 5 && relearnKey == QLatin1String("digimonrumblearena2")) ||
+       (m_profile.learner < 4 && relearnKey == QLatin1String("narutoclashofninja2"))))
   {
     m_profile.hasRules = false;
     m_profile.rules[0].clear();
     m_profile.rules[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 4;
+    m_profile.learner = 5;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -186,23 +188,55 @@ bool FsGame::boot(QString *error)
      * them every boot instead of relying on whatever was saved last. */
     m_core->options()->setOptionValue("dolphin_efb_to_texture", "enabled");
     m_core->options()->setOptionValue("dolphin_texture_cache_accuracy", "128");
+    const QString key = fs_match_key(m_rom.name);
+
     /* The core's own default (derailleur leaves it alone). Set every boot because
      * an earlier test build turned it on for Clash of Ninja and options persist. */
     m_core->options()->setOptionValue("dolphin_efb_access_enable", "disabled");
     emit logMessage(QString("dolphin: fastmem %1").arg(fastmem ? "on" : "off"));
+    /* For testing: mixup.ini [dolphin-<game key>] dolphin_* = value sets any core
+     * option for that game, e.g. [dolphin-narutoclashofninja2] dolphin_bbox_enabled=enabled */
+    {
+      QSettings ini(QDir::current().filePath("mixup.ini"), QSettings::IniFormat);
+      ini.beginGroup("dolphin-" + key);
+      for (const QString &option : ini.childKeys())
+        if (option.startsWith("dolphin_"))
+        {
+          const QByteArray value = ini.value(option).toString().toUtf8();
+          m_core->options()->setOptionValue(option.toUtf8().constData(), value.constData());
+          emit logMessage(QString("dolphin: mixup.ini sets %1 = %2").arg(option, QString::fromUtf8(value)));
+        }
+    }
 
     /* Games that use the GameCube's built-in font read it from these files
      * (Dolphin's EXI_DeviceIPL.cpp). Without them their text comes out broken. */
     const QDir gc(QString::fromUtf8(m_core->directories()->get(QRetroDirectories::System)) +
                   "/dolphin-emu/Sys/GC");
-    QStringList missing;
+    /* Dolphin's own free copies ship inside Mix-Up, so put back any that are missing */
+    QStringList installed, failed;
     for (const char *file : { "font_western.bin", "font_japanese.bin" })
-      if (!gc.exists(QLatin1String(file)))
-        missing << QLatin1String(file);
-    emit logMessage(missing.isEmpty()
-      ? QString("dolphin: GameCube fonts found in %1").arg(QDir::toNativeSeparators(gc.path()))
-      : QString("dolphin: MISSING %1 in %2 (games that use the console font show broken text)")
-          .arg(missing.join(", "), QDir::toNativeSeparators(gc.path())));
+    {
+      const QString name = QLatin1String(file);
+      if (gc.exists(name))
+        continue;
+      gc.mkpath(".");
+      if (QFile::copy(":/mixup/" + name, gc.filePath(name)))
+      {
+        QFile::setPermissions(gc.filePath(name), QFile::ReadOwner | QFile::WriteOwner |
+                                                 QFile::ReadUser | QFile::WriteUser);
+        installed << name;
+      }
+      else
+        failed << name;
+    }
+    if (installed.isEmpty() && failed.isEmpty())
+      emit logMessage(QString("dolphin: GameCube fonts found in %1").arg(gc.path()));
+    if (!installed.isEmpty())
+      emit logMessage(QString("dolphin: GameCube fonts were missing, installed %1 in %2")
+        .arg(installed.join(", "), gc.path()));
+    if (!failed.isEmpty())
+      emit logMessage(QString("dolphin: MISSING %1 in %2 and could not install them (games that use the console font show broken text)")
+        .arg(failed.join(", "), gc.path()));
   }
 
   /* derailleur (SonicShuffleHost): Flycast crashes if its content loads before
@@ -550,7 +584,9 @@ void FsGame::learnStatus()
             "the whole match in stock games like Digimon or Smash), "
             "press the matching button (F5 = Player 1 won, F6 = Player 2 won).  "
             "Pressed the wrong one? Press F7 to undo it.\n"
-            "TIP: pick DIFFERENT characters, sides and stages each time - it learns much faster.")
+            "TIP: pick DIFFERENT characters, sides and stages each time - it learns much faster.  "
+            "In stock games, BOTH players should lose a stock before the match ends, so it "
+            "learns that a lost stock is not the end.")
       .arg(w1).arg(w2).arg(FS_WINS_MIN).arg(next));
 }
 
@@ -585,7 +621,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.rules[0] = manual ? QVector<FsCandidate>() : m_learner.rule(1, FS_RULE_STORE);
     m_profile.rules[1] = manual ? QVector<FsCandidate>() : m_learner.rule(2, FS_RULE_STORE);
     m_profile.hasRules = true;
-    m_profile.learner = 4;
+    m_profile.learner = 5;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring" : "rules learned");
@@ -1006,6 +1042,8 @@ void FsGame::onFrame()
       /* "That switched too early": forget the values that were true just now */
       std::lock_guard<std::mutex> lock(m_profileLock);
 
+      bool wholeRule = false;
+
       for (int r = 0; r < 2; r++)
       {
         QVector<FsCandidate> kept;
@@ -1018,6 +1056,22 @@ void FsGame::onFrame()
         }
         if (!kept.isEmpty())
           m_profile.rules[r] = kept;
+        else if (!m_profile.rules[r].isEmpty())
+          wholeRule = true;
+      }
+      /* Every learned value of a rule was lit at the false alarm (Digimon Rumble
+       * Arena 2 at a lost stock): nothing in it tells a win apart, so the game
+       * learns who wins again the next time it comes up. */
+      if (wholeRule)
+      {
+        m_profile.hasRules = false;
+        m_profile.rules[0].clear();
+        m_profile.rules[1].clear();
+        m_profile.misses = 0;
+        emit logMessage("F10: the whole learned rule was lit at that false alarm, so this game "
+                        "will learn who wins again next time");
+        emit profileChanged();
+        return; /* nothing can fire now: score this match with F5 / F6 */
       }
       m_streak[0] = m_streak[1] = 0;
       m_armed = false;
@@ -1030,7 +1084,7 @@ void FsGame::onFrame()
 
     /* Character select and loading are certainly not a round ending: any learned
      * value that reads "true" there was a coincidence, so drop it. */
-    /* The first 30 s (character select, loading, the start of the fight) can't
+    /* The first 15 s (character select, loading, the start of the fight) can't
      * be a round end: nothing fires then. The readings still count, so a value
      * that is on now can only fire after it has gone off and on again, and the
      * detector arms itself during this time. A fast round that ends just after
@@ -1086,11 +1140,12 @@ void FsGame::onFrame()
     }
 
     /* Diagnostics for mixup.log: twice a second, whenever either rule is partly lit */
-    if (!guard && frame % 30 == 0 && (share[0] >= 0.05 || share[1] >= 0.05))
-      emit logMessage(QString("watch: P1 %1 of %2 flipped (%3%), P2 %4 of %5 flipped (%6%), rules %7 / %8 values")
+    if (frame % 30 == 0 && (share[0] >= 0.05 || share[1] >= 0.05))
+      emit logMessage(QString("watch%9: P1 %1 of %2 flipped (%3%), P2 %4 of %5 flipped (%6%), rules %7 / %8 values")
         .arg(hits[0]).arg(m_eligible[0]).arg(int(share[0] * 100))
         .arg(hits[1]).arg(m_eligible[1]).arg(int(share[1] * 100))
-        .arg(m_profile.rules[0].size()).arg(m_profile.rules[1].size()));
+        .arg(m_profile.rules[0].size()).arg(m_profile.rules[1].size())
+        .arg(guard ? " (first 15 s, can't fire)" : ""));
 
     /* A real win lights up the winner's rule far more than the other player's.
      * When both read about the same, it is not a clear result: don't fire. */

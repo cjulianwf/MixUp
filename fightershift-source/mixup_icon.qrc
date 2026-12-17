@@ -4,5 +4,7 @@
     <file>mixup_emblem.png</file>
     <file>roms_readme.txt</file>
     <file>blank_vmu.bin</file>
+    <file>font_western.bin</file>
+    <file>font_japanese.bin</file>
   </qresource>
 </RCC>
