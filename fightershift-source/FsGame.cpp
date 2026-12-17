@@ -21,7 +21,7 @@
 #define FS_TEACH_MISSES 2           // F5 / F6 presses in a row with the rule unlit before relearning
 #define FS_FIGHT_GUARD 900           // ignore results for 15 s after character select
 #define FS_FIGHT_MOMENT_AGE 300     // a fight moment for counters is at least 5 s before the result
-#define FS_COUNTER_MAX 8            // most round-win counters a usable rule may have
+#define FS_COUNTER_MAX 16           // most round-win counters / health values a usable rule may have
 #define FS_STREAK_FRAMES 10          // a result must hold this many frames in a row
 #define FS_ARM_FRAMES 60             // the result must read "off" this long before it may fire
 #define FS_PLAY_SAMPLE_EVERY 120     // frames between "still fighting" samples
@@ -64,10 +64,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
    * away values a game keeps until the next result, finished too early, or
    * kept values that also turn on mid-fight, like a lost stock): learn them
    * again, once. The recorded menu steps are kept. */
-  /* Learner 7 (6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
+  /* Learner 8 (7 finished before them; 6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
    * which is what these two games need */
   const QString relearnKey = fs_match_key(m_rom.name);
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 7 &&
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 8 &&
       (relearnKey == QLatin1String("digimonrumblearena2") ||
        relearnKey == QLatin1String("narutoclashofninja2")))
   {
@@ -79,7 +79,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     m_profile.zeros[0].clear();
     m_profile.zeros[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 7;
+    m_profile.learner = 8;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -655,7 +655,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.zeros[0] = useZeros ? m_learner.zeros(1) : QVector<FsCandidate>();
     m_profile.zeros[1] = useZeros ? m_learner.zeros(2) : QVector<FsCandidate>();
     m_profile.hasRules = true;
-    m_profile.learner = 7;
+    m_profile.learner = 8;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring"
@@ -1090,7 +1090,13 @@ void FsGame::onFrame()
       const bool zerosFound = z1 >= 1 && z2 >= 1 && z1 <= FS_COUNTER_MAX && z2 <= FS_COUNTER_MAX &&
                               w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
 
-      if (countersFound || zerosFound || (m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough)))
+      /* Counters or health values that are still narrowing down are worth a few
+       * more rounds: the learned values alone have been unreliable */
+      const bool stillNarrowing = (cc1 > 0 && cc2 > 0) || (z1 > 0 && z2 > 0);
+      const bool waitForThem = stillNarrowing && (w1 < FS_WINS_BIG || w2 < FS_WINS_BIG);
+
+      if (countersFound || zerosFound ||
+          (!waitForThem && m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough)))
       {
         finishLearning(false, frame);
         return;

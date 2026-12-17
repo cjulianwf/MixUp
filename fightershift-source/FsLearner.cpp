@@ -334,8 +334,9 @@ void FsLearner::counterWin(const FsSnapshot &win, Label label)
   const int pos = (label == P1Win) ? 0 : 1;
   const int opp = 1 - pos;
   const Label oppLabel = (label == P1Win) ? P2Win : P1Win;
-  const bool forgive = m_samples[label] > FS_WINS_TRUSTED;
-  const bool forgiveOpp = m_samples[oppLabel] > FS_WINS_TRUSTED;
+  /* From a player's 3rd win on, one disagreeing result per value is forgiven */
+  const bool forgive = m_samples[label] >= FS_WINS_TRUSTED;
+  const bool forgiveOpp = m_samples[oppLabel] >= FS_WINS_TRUSTED;
 
   /* Rounds-won counter: up by exactly one */
   if (!m_ctrInit[pos])
