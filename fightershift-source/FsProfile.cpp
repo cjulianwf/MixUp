@@ -69,7 +69,9 @@ bool FsProfile::load(const QString &path)
   /* "Manual scoring" decided by version 2 (strict) learning is tried again */
   hasRules = root.value("has_rules").toBool(false) && version >= 2 &&
              !(manualScoring && version < 3) &&
-             (manualScoring || (!rules[0].isEmpty() && !rules[1].isEmpty()));
+             (manualScoring || (!rules[0].isEmpty() && !rules[1].isEmpty()) ||
+              (!counters[0].isEmpty() && !counters[1].isEmpty()) ||
+              (!zeros[0].isEmpty() && !zeros[1].isEmpty()));
   if (!hasRules)
   {
     manualScoring = false;

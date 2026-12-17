@@ -64,10 +64,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
    * away values a game keeps until the next result, finished too early, or
    * kept values that also turn on mid-fight, like a lost stock): learn them
    * again, once. The recorded menu steps are kept. */
-  /* Learner 9 (8 checked counters against too few moments of each fight; 7 finished before them; 6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
+  /* Learner 10 (9 let the low byte of a health number pass as health; 8 checked counters against too few moments of each fight; 7 finished before them; 6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
    * which is what these two games need */
   const QString relearnKey = fs_match_key(m_rom.name);
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 9 &&
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 11 &&
       (relearnKey == QLatin1String("digimonrumblearena2") ||
        relearnKey == QLatin1String("narutoclashofninja2")))
   {
@@ -79,7 +79,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     m_profile.zeros[0].clear();
     m_profile.zeros[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 9;
+    m_profile.learner = 11;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -196,6 +196,15 @@ bool FsGame::boot(QString *error)
     m_core->options()->setOptionValue("dolphin_efb_to_texture", "enabled");
     m_core->options()->setOptionValue("dolphin_texture_cache_accuracy", "128");
     const QString key = fs_match_key(m_rom.name);
+    /* Dual core (the CPU on its own thread) for the Clash of Ninja games, which
+     * slow down to about 48 fps in fights single-threaded on the player's PC.
+     * derailleur keeps it off because save states are less dependable with it:
+     * watch for trouble when these games come back from their checkpoint. */
+    if (key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2"))
+    {
+      m_core->options()->setOptionValue("dolphin_main_cpu_thread", "enabled");
+      emit logMessage("dolphin: dual core on for this game");
+    }
 
     /* The core's own default (derailleur leaves it alone). Set every boot because
      * an earlier test build turned it on for Clash of Ninja and options persist. */
@@ -652,7 +661,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.zeros[0] = useZeros ? m_learner.zeros(1) : QVector<FsCandidate>();
     m_profile.zeros[1] = useZeros ? m_learner.zeros(2) : QVector<FsCandidate>();
     m_profile.hasRules = true;
-    m_profile.learner = 9;
+    m_profile.learner = 11;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring"
@@ -1048,7 +1057,11 @@ void FsGame::onFrame()
 
       /* The results contradict each other: almost always a button pressed for the
        * wrong player. Start the winner learning over rather than learn nonsense. */
-      if (c1 == 0 || c2 == 0)
+      /* Only when the counters and the health values have nothing left either:
+       * stock games often leave the old-style values with nothing in common */
+      const bool newAlive = (m_learner.counterCount(1) > 0 && m_learner.counterCount(2) > 0) ||
+                            (m_learner.zeroCount(1) > 0 && m_learner.zeroCount(2) > 0);
+      if ((c1 == 0 || c2 == 0) && !newAlive)
       {
         m_learner.reset();
         m_pending.clear();

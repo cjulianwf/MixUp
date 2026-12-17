@@ -273,14 +273,6 @@ int FsLearner::removeCandidates(int player, const QSet<quint64> &keys)
   return removed;
 }
 
-/* A health or stock byte went down (as a plain byte, or as a signed one for
- * "0 lives left" becoming -1) */
-static bool fs_fell(int before, int now)
-{
-  return before >= 0 && now >= 0 &&
-         (now < before || static_cast<qint8>(now) < static_cast<qint8>(before));
-}
-
 /* Keeps the entries `keep` says yes to; one disagreeing result is forgiven
  * once this many of that kind of result have been seen */
 template <typename T, typename F>
@@ -316,12 +308,18 @@ void FsLearner::counterNegative(const FsSnapshot &negative)
           const int now = byteAt(negative, addr);
           return now == byteAt(m_prevNeg, addr) || now == 0;
         });
-      /* Health and stocks only go down during a fight */
+      /* Health and stocks only go down during a fight. Read as a signed byte
+       * only for the ones that run out at -1: the low byte of a bigger health
+       * number wraps from 0 to 255 as it goes down, which would pass that way. */
       if (m_zeroInit[r])
         fs_filter(m_zero[r], m_zeroMiss[r], false, [&](const FsCandidate &c) {
           const int before = byteAt(m_prevNeg, c.addr);
           const int now = byteAt(negative, c.addr);
-          return now == before || fs_fell(before, now);
+          if (before < 0 || now < 0)
+            return false;
+          if (c.value == 0xFF)
+            return static_cast<qint8>(now) <= static_cast<qint8>(before);
+          return now <= before;
         });
     }
   m_prevNeg = negative;
@@ -377,7 +375,9 @@ void FsLearner::counterWin(const FsSnapshot &win, Label label)
         const quint32 addr = region.start + static_cast<quint32>(i);
         const int now = static_cast<quint8>(region.data[i]);
         /* Health or stocks run out at 0, or at -1 */
-        if ((now == 0 || now == 0xFF) && fs_fell(byteAt(m_prevNeg, addr), now))
+        const int before = byteAt(m_prevNeg, addr);
+        if ((now == 0 && before > 0 && before < 0xFF) ||
+            (now == 0xFF && before >= 0 && static_cast<qint8>(before) >= 0))
         {
           m_zero[pos].append({ addr, static_cast<quint8>(now) });
           m_zeroMiss[pos].append(0);
