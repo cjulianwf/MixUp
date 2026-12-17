@@ -38,6 +38,7 @@ GameCube
 [ ] Godzilla - Destroy All Monsters Melee (USA).rvz
 [ ] X-Men - Next Dimension (USA).rvz
 [ ] Ultimate Muscle - Legends vs. New Generation (USA).rvz
+[ ] Marvel Nemesis - Rise of the Imperfects (USA).rvz
 
 -------------------------------------------------------------------------------
 Nintendo 64

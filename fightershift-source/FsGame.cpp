@@ -37,8 +37,9 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
 {
   m_core = new QRetro();
 
-  /* Every game starts fresh: no memory cards or battery saves carried over */
-  m_core->setSavingEnabled(false);
+  /* N64 games read their saves (unlocks) from save/<ROM name>.sav, which the
+   * saves folder fills in. The other cores keep their own memory cards. */
+  m_core->setSavingEnabled(m_rom.core == "mupen64plus");
   m_core->options()->setConfigAccess(QRetroOptions::NoRead);
 
   if (m_rom.core == "dolphin")

@@ -3,5 +3,6 @@
     <file>mixup_icon.png</file>
     <file>mixup_emblem.png</file>
     <file>roms_readme.txt</file>
+    <file>blank_vmu.bin</file>
   </qresource>
 </RCC>

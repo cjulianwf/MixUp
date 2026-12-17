@@ -16,6 +16,12 @@ program notices who won, adds it to the score, and switches games by itself.
    Dreamcast: .chd .cdi .gdi). `roms/README.txt` lists games to try.
 3. Run **MixUp.exe** and press Start.
 
+### Saves / unlocks (optional)
+Drop save files in the **saves** folder and start Mix-Up: they're put in the
+right place by themselves (GameCube .gci .gcs .sav, Wii unpacked save folders,
+Dreamcast .dci .vmi+.vms .vmu, N64 .eep .sra .fla .mpk .srm named like the
+game). The Log page lists what was added. `saves/README.txt` has the details.
+
 ### Box art (optional)
 Put a picture of each game's box in the **boxart** folder, named like the game
 (for example `Soulcalibur II.png` or `Soulcalibur II (USA).jpg`; .png .jpg .jpeg

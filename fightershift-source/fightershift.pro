@@ -12,8 +12,8 @@ CONFIG  += QRETRO_CONFIG_NO_SENSORS
 CONFIG  += QRETRO_CONFIG_NO_SYSTEMINFO
 include(QRetro/QRetro.pri)
 
-SOURCES += main.cpp FsLearner.cpp FsProfile.cpp FsLibrary.cpp FsGame.cpp FsWindow.cpp FsLoading.cpp FsToolWindow.cpp FsHostPicker.cpp FsGameFilter.cpp FsCatalog.cpp FsSharedInput.cpp
-HEADERS += FsLearner.h FsProfile.h FsLibrary.h FsGame.h FsWindow.h FsLoading.h FsToolWindow.h FsHostPicker.h FsGameFilter.h FsCatalog.h FsSharedInput.h
+SOURCES += main.cpp FsLearner.cpp FsProfile.cpp FsLibrary.cpp FsGame.cpp FsWindow.cpp FsLoading.cpp FsToolWindow.cpp FsHostPicker.cpp FsGameFilter.cpp FsCatalog.cpp FsSaveImport.cpp
+HEADERS += FsLearner.h FsProfile.h FsLibrary.h FsGame.h FsWindow.h FsLoading.h FsToolWindow.h FsHostPicker.h FsGameFilter.h FsCatalog.h FsSaveImport.h
 
 # The icon shown on the exe (Windows) and in the window
 RC_ICONS   = mixup.ico

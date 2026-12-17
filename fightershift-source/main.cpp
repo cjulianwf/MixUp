@@ -1,5 +1,7 @@
 #include "FsGameFilter.h"
 #include "FsHostPicker.h"
+#include "FsLibrary.h"
+#include "FsSaveImport.h"
 #include "FsToolWindow.h"
 #include "FsWindow.h"
 
@@ -7,6 +9,7 @@
 
 #include <QApplication>
 #include <QIcon>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QMessageBox>
@@ -77,6 +80,16 @@ int main(int argc, char *argv[])
     }
   }
 
+  /* Saves dropped in the saves folder, brought in before any game loads */
+  const QStringList saveLog =
+    fs_import_saves(baseDir, fs_scan_roms(baseDir + "/roms", baseDir + "/profiles"));
+  {
+    QFile logFile(baseDir + "/mixup.log");
+    if (!saveLog.isEmpty() && logFile.open(QIODevice::Append | QIODevice::Text))
+      for (const QString &line : saveLog)
+        logFile.write((QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") + line + "\n").toUtf8());
+  }
+
   /* derailleur's layout: a window of pages (Log, Start Game, Game Filter), and
    * the game in its own window once a host is chosen */
   FsWindow window(baseDir);
@@ -99,6 +112,8 @@ int main(int argc, char *argv[])
   tools.setCloseBlocker(&window);
 
   QObject::connect(&window, &FsWindow::logLine, log, &QPlainTextEdit::appendPlainText);
+  for (const QString &line : saveLog)
+    log->appendPlainText(line);
   QObject::connect(filter, &FsGameFilter::filterChanged, &window, &FsWindow::setDisabledGames);
   QObject::connect(picker, &FsHostPicker::hostChosen, &window, [&](FsGame *host) {
     window.setDisabledGames(filter->disabled());
