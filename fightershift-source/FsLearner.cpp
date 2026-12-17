@@ -184,6 +184,7 @@ void FsLearner::keepStored(const FsSnapshot &snapshot, Label label)
 void FsLearner::add(const FsSnapshot &snapshot, Label label)
 {
   m_samples[label]++;
+  m_reported[label]++;
 
   if (label == Negative)
   {
@@ -221,6 +222,8 @@ void FsLearner::add(const FsSnapshot &snapshot, Label label)
       }
       m_samples[label]--;
       m_ignored++;
+      /* The counters and health values judge this result on their own */
+      counterWin(snapshot, label);
       m_havePrevNeg = false; /* the next fight starts after this result */
       return;
     }

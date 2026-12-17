@@ -29,7 +29,7 @@ struct FsProfile
   QVector<quint32> counters[2];  // bytes that go up by one when [0] P1 / [1] P2 wins a round
   QVector<FsCandidate> zeros[2]; // the loser's health or stocks, fallen to this value when [0] P1 / [1] P2 wins
   int misses = 0;             // F5 / F6 presses in a row where the winner's rule wasn't lit
-  int learner = 1;            // 8: rules learned by the current learner
+  int learner = 1;            // 9: rules learned by the current learner
 
   bool complete() const { return hasMacro && hasRules; }
   bool load(const QString &path);

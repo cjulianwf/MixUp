@@ -49,6 +49,13 @@ public:
   void add(const FsSnapshot &snapshot, Label label);
 
   int samples(Label label) const { return m_samples[label]; }
+  /// Every result reported for this label, including ones left out
+  int reported(Label label) const { return m_reported[label]; }
+
+  /// A moment of the current fight that isn't kept as a "not a round end"
+  /// sample (taken shortly before a result): only the counters and the health
+  /// values are checked against it
+  void fightSample(const FsSnapshot &snapshot) { counterNegative(snapshot); }
 
   /// Remaining candidates for the player's rule (1 or 2); -1 if not started
   int candidateCount(int player) const;
@@ -116,6 +123,7 @@ private:
   QVector<quint8> m_miss[2];
   int m_ignored = 0;
   int m_samples[3] = { 0, 0, 0 };
+  int m_reported[3] = { 0, 0, 0 };
 
   /* Kept only until both rules have been started */
   QVector<FsSnapshot> m_negatives;

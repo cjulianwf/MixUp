@@ -21,7 +21,7 @@
 #define FS_TEACH_MISSES 2           // F5 / F6 presses in a row with the rule unlit before relearning
 #define FS_FIGHT_GUARD 900           // ignore results for 15 s after character select
 #define FS_FIGHT_MOMENT_AGE 300     // a fight moment for counters is at least 5 s before the result
-#define FS_COUNTER_MAX 16           // most round-win counters / health values a usable rule may have
+#define FS_COUNTER_MAX 24           // most round-win counters / health values a usable rule may have
 #define FS_STREAK_FRAMES 10          // a result must hold this many frames in a row
 #define FS_ARM_FRAMES 60             // the result must read "off" this long before it may fire
 #define FS_PLAY_SAMPLE_EVERY 120     // frames between "still fighting" samples
@@ -64,10 +64,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
    * away values a game keeps until the next result, finished too early, or
    * kept values that also turn on mid-fight, like a lost stock): learn them
    * again, once. The recorded menu steps are kept. */
-  /* Learner 8 (7 finished before them; 6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
+  /* Learner 9 (8 checked counters against too few moments of each fight; 7 finished before them; 6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
    * which is what these two games need */
   const QString relearnKey = fs_match_key(m_rom.name);
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 8 &&
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 9 &&
       (relearnKey == QLatin1String("digimonrumblearena2") ||
        relearnKey == QLatin1String("narutoclashofninja2")))
   {
@@ -79,7 +79,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     m_profile.zeros[0].clear();
     m_profile.zeros[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 8;
+    m_profile.learner = 9;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -507,12 +507,9 @@ void FsGame::takeLabeled(int player, quint32 frame)
   /* The counters and health values compare the result with a moment of the
    * same fight: the latest sample from at least 5 s before it (rounds played
    * quickly during setup often end before any sample has been kept) */
-  for (int i = m_pending.size() - 1; i >= 0; i--)
-    if (frame - m_pending[i].frame >= FS_FIGHT_MOMENT_AGE)
-    {
-      m_learner.setFightMoment(m_pending[i].snapshot);
-      break;
-    }
+  for (const PendingNegative &p : m_pending)
+    if (frame - p.frame >= FS_FIGHT_MOMENT_AGE)
+      m_learner.fightSample(p.snapshot);
   /* Anything sampled in the last few seconds may already be the round ending */
   m_pending.clear();
   clearFlipWatch();
@@ -655,7 +652,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.zeros[0] = useZeros ? m_learner.zeros(1) : QVector<FsCandidate>();
     m_profile.zeros[1] = useZeros ? m_learner.zeros(2) : QVector<FsCandidate>();
     m_profile.hasRules = true;
-    m_profile.learner = 8;
+    m_profile.learner = 9;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring"
@@ -1093,7 +1090,10 @@ void FsGame::onFrame()
       /* Counters or health values that are still narrowing down are worth a few
        * more rounds: the learned values alone have been unreliable */
       const bool stillNarrowing = (cc1 > 0 && cc2 > 0) || (z1 > 0 && z2 > 0);
-      const bool waitForThem = stillNarrowing && (w1 < FS_WINS_BIG || w2 < FS_WINS_BIG);
+      /* Counted with the results the old values left out, so this can't stall */
+      const int r1 = m_learner.reported(FsLearner::P1Win);
+      const int r2 = m_learner.reported(FsLearner::P2Win);
+      const bool waitForThem = stillNarrowing && (r1 < FS_WINS_BIG || r2 < FS_WINS_BIG);
 
       if (countersFound || zerosFound ||
           (!waitForThem && m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough)))
@@ -1101,7 +1101,7 @@ void FsGame::onFrame()
         finishLearning(false, frame);
         return;
       }
-      if (w1 >= FS_WINS_GIVEUP && w2 >= FS_WINS_GIVEUP)
+      if (r1 >= FS_WINS_GIVEUP && r2 >= FS_WINS_GIVEUP)
       {
         finishLearning(true, frame);
         return;
