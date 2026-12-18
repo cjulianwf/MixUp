@@ -54,7 +54,11 @@
 #define FS_BOT_WEAKEN_MAX 16      // health values per player the bot may write to
 #define FS_BOT_WEAKEN_SHARE 0.03
 #define FS_BOT_WIDE_MAX 512       // the wider list, when the health found doesn't end the fight
-#define FS_BOT_WEAK_FIGHT 1500    // set low and still no knockout after 25 s: it wasn't the health  // what is left of the loser's health: one hit's worth
+#define FS_BOT_WEAK_FIGHT 1500
+#define FS_BOT_GROUP 32           // health candidates set low at once while confirming
+#define FS_BOT_GROUPS_MAX 16
+#define FS_BOT_CONFIRM_HIT 1200   // set low: a knockout should come within 20 s
+#define FS_BOT_CONFIRM_BACK 900   // ...and the health back within 15 s after it    // set low and still no knockout after 25 s: it wasn't the health  // what is left of the loser's health: one hit's worth
 
 /* The same number for both players: each player's data is laid out the same
  * way, one player's a fixed distance after the other's. The distance most of
@@ -131,6 +135,16 @@ void FsGame::botBegin()
   m_botWeakenedAt = 0;
   m_botStall = 0;
   m_botLastCount = 0;
+  m_botFresh.clear();
+  m_botConfirmVictim = 0;
+  for (int r = 0; r < 2; r++)
+  {
+    m_botGroups[r].clear();
+    m_botEmptiedOnly[r].clear();
+  }
+  m_botGroup.clear();
+  m_botBadReadsBefore = m_badReads.load();
+  m_botReadsNoisy = false;
   m_botPos[0].clear();
   m_botPos[1].clear();
   m_botMoveTest = 0;
@@ -176,6 +190,11 @@ void FsGame::botStatus()
     text = QString("AUTO SETUP - Finding each player's health (%1 of %2).  Hands off the "
                    "controllers, Mix-Up is playing.").arg(qMin(m_botHitStep + 1, FS_BOT_HIT_STEPS))
              .arg(FS_BOT_HIT_STEPS);
+    break;
+  case BotConfirm:
+    text = QString("AUTO SETUP - Making sure which value is Player %1's health (%2 values set low).  "
+                   "Hands off the controllers, Mix-Up is playing.")
+             .arg(m_botConfirmVictim).arg(m_botGroup.size());
     break;
   case BotVerify:
     text = QString("AUTO SETUP - Checking the result detection (fight %1 of %2).  "
@@ -332,7 +351,9 @@ QVector<FsHealth> FsGame::botWriteList(int player)
   const int p = player - 1;
   const QVector<FsHealth> *src = nullptr;
 
-  if (m_botTier[p] == 0 && !m_botHp[p].isEmpty() && m_botHp[p].size() <= FS_BOT_WEAKEN_MAX)
+  if (m_botWriteOverride)
+    src = m_botWriteOverride;
+  else if (m_botTier[p] == 0 && !m_botHp[p].isEmpty() && m_botHp[p].size() <= FS_BOT_WEAKEN_MAX)
     src = &m_botHp[p];
   else if (!m_botWide[p].isEmpty() && m_botWide[p].size() <= FS_BOT_WIDE_MAX)
     src = &m_botWide[p];
@@ -736,8 +757,28 @@ void FsGame::botStart(int next, quint32 frame)
     m_botD0 = 0;
     m_botBestD = 1e30;
     m_learnerBefore = m_learner;
-    m_learner.guideBase(captureSnapshot());
+    {
+      const FsSnapshot snap = captureSnapshot();
+      if (m_botFresh.isEmpty())
+        m_botFresh = snap; /* the fight as saved: health full */
+      m_learner.guideBase(snap);
+    }
     break;
+  case BotConfirm:
+  {
+    m_botGroupStart.clear();
+    m_botZeroAt.clear();
+    m_botConfirmed.clear();
+    m_botRefillAt = 0;
+    for (const FsHealth &h : m_botGroup)
+      m_botGroupStart[FsLearner::healthKey(h)] = readHealth(h);
+    m_botBadReadsBefore = m_badReads.load();
+    m_botWriteOverride = &m_botGroup;
+    botWeaken(m_botConfirmVictim);
+    m_botWriteOverride = nullptr;
+    m_botWroteAt = frame;
+    break;
+  }
   case BotPrime:
     m_botPrimeHp = botHealth(m_botRun % 2 + 1);
     m_botPrimed = false;
@@ -1112,16 +1153,26 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
         lists[0] = unique(a);
         lists[1] = unique(b);
       };
-      m_botHp[0] = m_learner.health(1);
-      m_botHp[1] = m_learner.health(2);
-      narrow(m_botHp);
+      /* Only numbers that look like full health when the fight starts */
+      m_botReadsNoisy = m_badReads.load() > m_botBadReadsBefore;
+      for (int r = 0; r < 2; r++)
+      {
+        m_botHp[r].clear();
+        for (const FsHealth &h : m_learner.health(r + 1))
+          if (botPlausible(h, FsLearner::valueAt(m_botFresh, h.addr, h.type)))
+            m_botHp[r].append(h);
+      }
+      emit logMessage(QString("auto setup: %1 of P1's and %2 of P2's values look like full health "
+                              "at the start of the fight")
+        .arg(m_botHp[0].size()).arg(m_botHp[1].size()));
       for (int r = 0; r < 2; r++)
       {
         m_botWide[r].clear();
-        for (const FsHealth &h : m_learner.health(r + 1))
+        for (const FsHealth &h : m_botHp[r])
           if (!posBytes.contains(h.addr))
             m_botWide[r].append(h);
       }
+      narrow(m_botHp);
 
       /* Smash-style games: damage that goes up, instead of health */
       if (m_botStyle == FsStyleDamage || m_botHp[0].isEmpty() || m_botHp[1].isEmpty())
@@ -1155,9 +1206,21 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
     emit logMessage(QString("auto setup: %1 found, %2 values for P1 and %3 for P2 (%4 and %5 before pairing)")
       .arg(m_botDamage ? "damage" : "health").arg(m_botHp[0].size()).arg(m_botHp[1].size())
       .arg(m_botWide[0].size()).arg(m_botWide[1].size()));
-    botLoad(BotPrime, frame);
+    if (m_botDamage)
+    {
+      botLoad(BotPrime, frame);
+      return true;
+    }
+    /* Make sure: set them low and see which run out at the knockout and
+     * come back after it (the next round, or the next life) */
+    botConfirmQueue();
+    m_botConfirmVictim = 2;
+    botConfirmNext(frame);
     return true;
   }
+
+  case BotConfirm:
+    return botConfirmFrame(pads, frame);
 
   case BotPrime:
   {
@@ -1376,6 +1439,216 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
   default:
     return false;
   }
+}
+
+/* A number that can be full health: not a little-endian one on a big-endian
+ * console, not 0xFFFF / 0xFF (an "unset" marker), not tiny, not huge */
+bool FsGame::botPlausible(const FsHealth &h, double start) const
+{
+  if (!(start == start))
+    return false;
+  if (m_rom.core == "dolphin" && (h.type == FsHealth::U16LE || h.type == FsHealth::F32LE))
+    return false;
+  switch (h.type)
+  {
+  case FsHealth::U8:
+    return start >= 20 && start < 255;
+  case FsHealth::U16BE:
+  case FsHealth::U16LE:
+    return start >= 20 && start <= 30000;
+  case FsHealth::F32BE:
+  case FsHealth::F32LE:
+    return start >= 1 && start <= 100000;
+  default:
+    return false;
+  }
+}
+
+/* What to try, per player: the health found first, then the rest of the
+ * wider list, a group at a time */
+void FsGame::botConfirmQueue()
+{
+  for (int r = 0; r < 2; r++)
+  {
+    m_botGroups[r].clear();
+    m_botEmptiedOnly[r].clear();
+    m_botCopies[r].clear();
+    QSet<quint64> done;
+    QVector<FsHealth> group;
+    auto add = [&](const QVector<FsHealth> &list) {
+      for (const FsHealth &h : list)
+      {
+        if (done.contains(FsLearner::healthKey(h)))
+          continue;
+        done.insert(FsLearner::healthKey(h));
+        group.append(h);
+        if (group.size() >= FS_BOT_GROUP)
+        {
+          m_botGroups[r].append(group);
+          group.clear();
+        }
+      }
+      if (!group.isEmpty())
+      {
+        m_botGroups[r].append(group);
+        group.clear();
+      }
+    };
+    add(m_botHp[r]);
+    add(m_botWide[r]);
+    while (m_botGroups[r].size() > FS_BOT_GROUPS_MAX)
+      m_botGroups[r].removeLast();
+  }
+}
+
+void FsGame::botConfirmNext(quint32 frame)
+{
+  const int p = m_botConfirmVictim - 1;
+
+  if (m_botGroups[p].isEmpty())
+  {
+    if (!m_botCopies[p].isEmpty())
+    {
+      /* Copies are fine for seeing a knockout; only setting health low is out */
+      m_botHp[p] = m_botCopies[p];
+      emit logMessage(QString("auto setup: only copies of Player %1's health were found (%2 values): "
+                              "knockouts can be seen, but their health can't be set low, so fights take longer")
+        .arg(p + 1).arg(m_botHp[p].size()));
+    }
+    else if (!m_botEmptiedOnly[p].isEmpty())
+    {
+      /* Ran out at a knockout but never came back: maybe that knockout ended
+       * the match. The best there is. */
+      m_botHp[p] = m_botEmptiedOnly[p];
+      emit logMessage(QString("auto setup: Player %1's health: %2 values that ran out at a knockout "
+                              "(they didn't come back, so not fully sure)")
+        .arg(p + 1).arg(m_botHp[p].size()));
+    }
+    else
+    {
+      botFail(QString("couldn't make sure which value is Player %1's health").arg(p + 1), frame);
+      return;
+    }
+    m_botConfirmVictim = m_botConfirmVictim == 2 ? 1 : 0;
+    if (m_botConfirmVictim)
+      botConfirmNext(frame);
+    else
+    {
+      m_botWide[0] = m_botHp[0];
+      m_botWide[1] = m_botHp[1];
+      botLoad(BotPrime, frame);
+    }
+    return;
+  }
+  m_botGroup = m_botGroups[p].takeFirst();
+  botLoad(BotConfirm, frame);
+}
+
+bool FsGame::botConfirmFrame(QRetroInputJoypad *pads, quint32 frame)
+{
+  const int victim = m_botConfirmVictim;
+  const int attacker = 3 - victim;
+  const int p = victim - 1;
+
+  /* The game broke (Dolphin: reads from memory that isn't there): one of
+   * those values wasn't health. Smaller groups. */
+  if (!m_botReadsNoisy && m_badReads.load() > m_botBadReadsBefore)
+  {
+    emit logMessage(QString("auto setup: setting those %1 values low broke the game (bad memory reads), "
+                            "trying them in smaller groups").arg(m_botGroup.size()));
+    if (m_botGroup.size() > 1)
+    {
+      const int half = m_botGroup.size() / 2;
+      m_botGroups[p].prepend(m_botGroup.mid(half));
+      m_botGroups[p].prepend(m_botGroup.mid(0, half));
+    }
+    m_botGroup.clear();
+    botConfirmNext(frame);
+    return true;
+  }
+
+  for (const FsHealth &h : m_botGroup)
+  {
+    const quint64 key = FsLearner::healthKey(h);
+    const double v = readHealth(h);
+    if (!(v == v))
+      continue;
+    if (!m_botZeroAt.contains(key))
+    {
+      if (FsHealth::empty(v, h.type))
+        m_botZeroAt[key] = frame;
+    }
+    else if (frame - m_botZeroAt[key] >= 30 && v >= 0.5 * m_botGroupStart.value(key) &&
+             !m_botConfirmed.contains(h))
+    {
+      m_botConfirmed.append(h);
+      if (!m_botRefillAt)
+        m_botRefillAt = frame;
+    }
+  }
+  botPads(pads, attacker, frame);
+  botSteer(victim, frame);
+
+  if (m_botRefillAt && frame - m_botRefillAt >= 30)
+  {
+    bool held = false;
+    for (const FsHealth &h : m_botConfirmed)
+      held |= !m_botReverted[p].contains(FsLearner::healthKey(h));
+    for (const FsHealth &h : m_botConfirmed)
+      if (!m_botCopies[p].contains(h))
+        m_botCopies[p].append(h);
+    if (!held)
+    {
+      /* The game put all of them back when they were set low: copies (what
+       * the screen shows, say). The knockout came from fighting. Keep looking. */
+      emit logMessage(QString("auto setup: found %1 copies of Player %2's health, still looking for the "
+                              "one the game uses").arg(m_botConfirmed.size()).arg(victim));
+      botConfirmNext(frame);
+      return true;
+    }
+    m_botConfirmed = m_botCopies[p];
+    m_botHp[p] = m_botConfirmed;
+    QStringList where;
+    for (const FsHealth &h : m_botConfirmed.mid(0, 4))
+      where << QString("0x%1").arg(h.addr, 8, 16, QLatin1Char('0'));
+    emit logMessage(QString("auto setup: Player %1's health confirmed, %2 values (%3): they ran out "
+                            "at the knockout and came back after it")
+      .arg(victim).arg(m_botConfirmed.size()).arg(where.join(", ")));
+    m_botGroups[p].clear();
+    m_botConfirmVictim = victim == 2 ? 1 : 0;
+    if (m_botConfirmVictim)
+      botConfirmNext(frame);
+    else
+    {
+      m_botWide[0] = m_botHp[0];
+      m_botWide[1] = m_botHp[1];
+      botLoad(BotPrime, frame);
+    }
+    return true;
+  }
+
+  quint32 firstZero = 0;
+  for (auto it = m_botZeroAt.constBegin(); it != m_botZeroAt.constEnd(); ++it)
+    if (!firstZero || it.value() < firstZero)
+      firstZero = it.value();
+  if (!firstZero && frame - m_botWroteAt >= FS_BOT_CONFIRM_HIT)
+  {
+    emit logMessage(QString("auto setup: those %1 values didn't run out within 20 s: not Player %2's health")
+      .arg(m_botGroup.size()).arg(victim));
+    botConfirmNext(frame);
+    return true;
+  }
+  if (firstZero && !m_botRefillAt && frame - firstZero >= FS_BOT_CONFIRM_BACK)
+  {
+    for (const FsHealth &h : m_botGroup)
+      if (m_botZeroAt.contains(FsLearner::healthKey(h)) && !m_botEmptiedOnly[p].contains(h))
+        m_botEmptiedOnly[p].append(h);
+    emit logMessage(QString("auto setup: %1 of those values ran out but didn't come back within 15 s")
+      .arg(m_botZeroAt.size()));
+    botConfirmNext(frame);
+    return true;
+  }
+  return true;
 }
 
 void FsGame::botStartVerify(quint32 frame)

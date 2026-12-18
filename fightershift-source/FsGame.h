@@ -228,6 +228,7 @@ private:
     BotMove,      // one player walks right then left: where each player stands
     BotHit,       // one player attacks, the other stands still
     BotPrime,     // the loser lands a hit first (rounds or stocks?)
+    BotConfirm,   // one player's health candidates set low: the ones that run out and come back are the health
     BotFight,     // the winner attacks until the loser's health runs out
     BotAfterKO,   // the result is read; rounds or stocks is decided
     BotVerify,    // a check fight at normal speed, watched like a real match
@@ -246,6 +247,10 @@ private:
   QVector<FsHealth> botWriteList(int player);
   bool botWriteOut(int player);
   void botCheckWrites(quint32 frame);
+  bool botPlausible(const FsHealth &h, double start) const;
+  void botConfirmQueue();
+  void botConfirmNext(quint32 frame);
+  bool botConfirmFrame(QRetroInputJoypad *pads, quint32 frame);
   void botStockScan(int loser, const FsSnapshot &before, const FsSnapshot &after);
   int botStocksLeft(int player);
   void botLastStock(int player);
@@ -305,6 +310,23 @@ private:
   quint32 m_botNow = 0;
   int m_botStall = 0;                 // hit steps in a row that narrowed nothing
   int m_botLastCount = 0;
+  FsSnapshot m_botFresh;              // the fight as saved: everyone's health full
+  int m_botConfirmVictim = 0;
+  QVector<QVector<FsHealth>> m_botGroups[2];   // still to try, per player
+  QVector<FsHealth> m_botGroup;                // being tried
+  QHash<quint64, double> m_botGroupStart;
+  QHash<quint64, quint32> m_botZeroAt;
+  QVector<FsHealth> m_botConfirmed;
+  QVector<FsHealth> m_botEmptiedOnly[2];
+  QVector<FsHealth> m_botCopies[2];            // confirmed, but the game puts them back when written       // ran out but never came back (last round?)
+  quint32 m_botWroteAt = 0;
+  quint32 m_botRefillAt = 0;
+  std::atomic<int> m_badReads{0};              // Dolphin's "invalid read" warnings so far
+  int m_botBadReadsBefore = 0;
+  bool m_botReadsNoisy = false;
+  const QVector<FsHealth> *m_botWriteOverride = nullptr;                // the game makes them by itself
+  int m_popupCount = 0;
+  QElapsedTimer m_popupTimer;
   bool m_botDamage = false;
   int m_botStyle = 0;  // FsGameStyle from the catalog          // Smash-style: damage goes up, stocks are lost off the stage
   QVector<FsCandidate> m_botStock[2]; // each player's stock count, as far as known

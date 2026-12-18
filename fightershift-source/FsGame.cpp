@@ -122,9 +122,25 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     if (msg.startsWith("Audio") || msg.startsWith("Display refresh") || msg.startsWith("Slow frame") ||
         msg.startsWith("Last 10 s") || msg.startsWith("The core is overrunning") ||
         /* Dolphin's own warnings about its system files and fonts */
-        msg.contains("System Directory") || msg.contains("Suppressed popup") ||
+        msg.contains("System Directory") ||
         msg.contains("font", Qt::CaseInsensitive) || msg.contains("IPL"))
       emit logMessage(msg.trimmed());
+    else if (msg.contains("Suppressed popup"))
+    {
+      /* A game reading memory that isn't there (Dolphin's "invalid read"):
+       * counted, so the setup bot can tell a write of its own broke the game.
+       * Only the first few go in the log: a broken game makes thousands. */
+      if (msg.contains("Invalid read") || msg.contains("Invalid write"))
+        m_badReads++;
+      if (++m_popupCount <= 5)
+        emit logMessage(msg.trimmed());
+      else if (!m_popupTimer.isValid() || m_popupTimer.elapsed() > 10000)
+      {
+        emit logMessage(QString("dolphin: %1 warnings so far (only the first 5 are shown), latest: %2")
+          .arg(m_popupCount).arg(msg.trimmed().left(160)));
+        m_popupTimer.start();
+      }
+    }
   }, Qt::QueuedConnection);
   connect(this, &FsGame::profileChanged, this, &FsGame::saveProfile, Qt::QueuedConnection);
 }

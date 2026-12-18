@@ -42,6 +42,7 @@ struct FsHealth
   static int size(quint8 type) { return type == U8 ? 1 : (type == U16BE || type == U16LE) ? 2 : 4; }
   /// "Out of health": 0, or below it for a float
   static bool empty(double v, quint8 type) { return (type == F32BE || type == F32LE) ? v <= 0.0 : v == 0.0; }
+  bool operator==(const FsHealth &o) const { return addr == o.addr && type == o.type; }
 };
 
 /**
