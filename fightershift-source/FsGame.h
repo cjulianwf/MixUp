@@ -198,8 +198,8 @@ private:
   bool counterMode() const { return !zeroMode() && !healthMode() && !m_profile.counters[0].isEmpty() && !m_profile.counters[1].isEmpty(); }
   /* Health / stock bytes while playing: the ones seen above 0 this fight */
   QSet<quint32> m_zeroSeen;
-  bool zeroMode() const { return !m_profile.zeros[0].isEmpty() && !m_profile.zeros[1].isEmpty(); }
-  bool healthMode() const { return !zeroMode() && !m_profile.health[0].isEmpty() && !m_profile.health[1].isEmpty(); }
+  bool healthMode() const { return !m_profile.health[0].isEmpty() && !m_profile.health[1].isEmpty(); }
+  bool zeroMode() const { return !healthMode() && !m_profile.zeros[0].isEmpty() && !m_profile.zeros[1].isEmpty(); }
   QSet<quint32> m_hpSeen;
   double readHealth(const FsHealth &h);
 };

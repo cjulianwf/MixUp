@@ -68,7 +68,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   /* Learner 10 (9 let the low byte of a health number pass as health; 8 checked counters against too few moments of each fight; 7 finished before them; 6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
    * which is what these two games need */
   const QString relearnKey = fs_match_key(m_rom.name);
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 12 &&
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 13 &&
       (relearnKey == QLatin1String("digimonrumblearena2") ||
        relearnKey == QLatin1String("narutoclashofninja2")))
   {
@@ -82,7 +82,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     m_profile.health[0].clear();
     m_profile.health[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 12;
+    m_profile.learner = 13;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -698,11 +698,12 @@ void FsGame::learnStatus()
     next = QString("Play another round (either player can win). Still narrowing it down "
                    "(%1 / %2 possibilities left).").arg(c1).arg(c2);
 
-  emit logMessage(QString("learn: P1 wins=%1 (%2 candidates, %5 counters, %7 health), "
-                          "P2 wins=%3 (%4 candidates, %6 counters, %8 health)")
+  emit logMessage(QString("learn: P1 wins=%1 (%2 candidates, %5 counters, %7 stock, %9 health), "
+                          "P2 wins=%3 (%4 candidates, %6 counters, %8 stock, %10 health)")
     .arg(w1).arg(c1).arg(w2).arg(c2)
     .arg(m_learner.counterCount(1)).arg(m_learner.counterCount(2))
-    .arg(m_learner.zeroCount(1)).arg(m_learner.zeroCount(2)));
+    .arg(m_learner.zeroCount(1)).arg(m_learner.zeroCount(2))
+    .arg(m_learner.healthCount(1)).arg(m_learner.healthCount(2)));
 
   setStage(FsStageLearn,
     QString("SETUP 2 of 2 - Learning who wins.  Recorded so far: Player 1 wins %1, Player 2 wins %2 "
@@ -771,7 +772,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.health[0] = useHealth ? m_learner.health(1) : QVector<FsHealth>();
     m_profile.health[1] = useHealth ? m_learner.health(2) : QVector<FsHealth>();
     m_profile.hasRules = true;
-    m_profile.learner = 12;
+    m_profile.learner = 13;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring"
@@ -1262,10 +1263,14 @@ void FsGame::onFrame()
       const int r2 = m_learner.reported(FsLearner::P2Win);
       const bool waitForThem = stillNarrowing && (r1 < FS_WINS_BIG || r2 < FS_WINS_BIG);
 
-      /* Stocks count first: in a stock game health runs out at every lost stock */
-      const bool stocksWait = (z1 > FS_COUNTER_MAX || z2 > FS_COUNTER_MAX) && z1 > 0 && z2 > 0 &&
-                              (r1 < FS_WINS_BIG || r2 < FS_WINS_BIG);
-      if (zerosFound || (healthFound && !stocksWait) || (countersFound && !stocksWait) ||
+      /* Health from the guided steps counts first. In a stock game it comes back
+       * after every lost stock, which rules it out, and the stock values take over.
+       * The others wait while health is still narrowing down. */
+      const bool healthAlive = h1 > 0 && h2 > 0;
+      const bool zerosAlive = z1 > 0 && z2 > 0;
+      const bool seenEnough = r1 >= FS_WINS_BIG && r2 >= FS_WINS_BIG;
+      if (healthFound || (zerosFound && (!healthAlive || seenEnough)) ||
+          (countersFound && ((!healthAlive && !zerosAlive) || seenEnough)) ||
           (!waitForThem && m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough)))
       {
         finishLearning(false, frame);
