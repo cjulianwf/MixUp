@@ -52,7 +52,9 @@
 #define FS_BOT_MOVE_FRAMES 40     // a movement test: hold right this long, then left
 #define FS_BOT_MOVE_TESTS 4       // two each
 #define FS_BOT_WEAKEN_MAX 16      // health values per player the bot may write to
-#define FS_BOT_WEAKEN_SHARE 0.03  // what is left of the loser's health: one hit's worth
+#define FS_BOT_WEAKEN_SHARE 0.03
+#define FS_BOT_WIDE_MAX 512       // the wider list, when the health found doesn't end the fight
+#define FS_BOT_WEAK_FIGHT 1500    // set low and still no knockout after 25 s: it wasn't the health  // what is left of the loser's health: one hit's worth
 
 /* The same number for both players: each player's data is laid out the same
  * way, one player's a fixed distance after the other's. The distance most of
@@ -118,6 +120,17 @@ void FsGame::botBegin()
   m_fightState.clear();
   m_botHp[0].clear();
   m_botHp[1].clear();
+  for (int r = 0; r < 2; r++)
+  {
+    m_botWide[r].clear();
+    m_botTier[r] = 0;
+    m_botWritten[r].clear();
+    m_botReverted[r].clear();
+  }
+  m_botWrites.clear();
+  m_botWeakenedAt = 0;
+  m_botStall = 0;
+  m_botLastCount = 0;
   m_botPos[0].clear();
   m_botPos[1].clear();
   m_botMoveTest = 0;
@@ -311,14 +324,73 @@ double FsGame::botDistance()
   return -1;
 }
 
+/* What gets set low for this player: the health found, or (when that didn't
+ * end the fight, or is too long a list) the wider list it was narrowed from.
+ * Never values the game put straight back: those are copies. */
+QVector<FsHealth> FsGame::botWriteList(int player)
+{
+  const int p = player - 1;
+  const QVector<FsHealth> *src = nullptr;
+
+  if (m_botTier[p] == 0 && !m_botHp[p].isEmpty() && m_botHp[p].size() <= FS_BOT_WEAKEN_MAX)
+    src = &m_botHp[p];
+  else if (!m_botWide[p].isEmpty() && m_botWide[p].size() <= FS_BOT_WIDE_MAX)
+    src = &m_botWide[p];
+  else if (!m_botHp[p].isEmpty() && m_botHp[p].size() <= FS_BOT_WIDE_MAX)
+    src = &m_botHp[p];
+  QVector<FsHealth> out;
+  if (src)
+    for (const FsHealth &h : *src)
+      if (!m_botReverted[p].contains(FsLearner::healthKey(h)))
+        out.append(h);
+  return out;
+}
+
+/* Set low from the wider list: any of those values running out is a knockout */
+bool FsGame::botWriteOut(int player)
+{
+  const int p = player - 1;
+
+  if (m_botTier[p] == 0 || m_botDamage)
+    return false;
+  for (const FsHealth &h : m_botWritten[p])
+  {
+    if (m_botReverted[p].contains(FsLearner::healthKey(h)))
+      continue;
+    const double v = readHealth(h);
+    if (v == v && FsHealth::empty(v, h.type))
+      return true;
+  }
+  return false;
+}
+
+static QString fs_type_name(quint8 type)
+{
+  switch (type)
+  {
+  case FsHealth::U8: return "8-bit";
+  case FsHealth::U16BE: return "16-bit";
+  case FsHealth::U16LE: return "16-bit LE";
+  case FsHealth::F32BE: return "decimal";
+  case FsHealth::F32LE: return "decimal LE";
+  default: return "?";
+  }
+}
+
 /* The player's idea (Juju's): leave the loser one hit's worth of health, so
  * the next hit is a real knockout that the game handles itself */
 void FsGame::botWeaken(int player)
 {
-  const QVector<FsHealth> &list = m_botHp[player - 1];
+  const QVector<FsHealth> list = botWriteList(player);
 
-  if (list.isEmpty() || list.size() > FS_BOT_WEAKEN_MAX)
+  m_botWeakenedAt = 0;
+  if (list.isEmpty())
+  {
+    emit logMessage(QString("auto setup: Player %1's health isn't narrowed down enough to set it low "
+                            "(%2 values), so they fight it out")
+      .arg(player).arg(qMax(m_botHp[player - 1].size(), m_botWide[player - 1].size())));
     return;
+  }
   /* Floats first, then 16-bit, then single bytes, and never two writes to
    * the same bytes: a 16-bit number can be half of a float */
   QVector<FsHealth> order;
@@ -336,72 +408,55 @@ void FsGame::botWeaken(int player)
       written.insert(h.addr + static_cast<quint32>(j));
     return false;
   };
-
-  if (m_botDamage)
-  {
-    /* Smash-style: damage so high that the next hit sends them flying */
-    for (const FsHealth &h : order)
-    {
-      if (overlaps(h))
-        continue;
-      const double v = readHealth(h);
-      uchar bytes[4] = { 0, 0, 0, 0 };
-      if (!(v == v))
-        continue;
-      if (h.type == FsHealth::U8 && v < 250)
-        bytes[0] = 250;
-      else if ((h.type == FsHealth::U16BE || h.type == FsHealth::U16LE) && v < 300)
-      {
-        if (h.type == FsHealth::U16BE)
-          qToBigEndian(static_cast<quint16>(300), bytes);
-        else
-          qToLittleEndian(static_cast<quint16>(300), bytes);
-      }
-      else if ((h.type == FsHealth::F32BE || h.type == FsHealth::F32LE) && v < 300)
-      {
-        const float f = 300.0f;
-        quint32 bits = 0;
-        std::memcpy(&bits, &f, 4);
-        if (h.type == FsHealth::F32BE)
-          qToBigEndian(bits, bytes);
-        else
-          qToLittleEndian(bits, bytes);
-      }
-      else
-        continue;
-      m_core->memory().writeBuffer(bytes, h.addr, static_cast<size_t>(FsHealth::size(h.type)));
-    }
-    return;
-  }
   /* Read them all first: some overlap (a 16-bit number and its low byte) */
   QVector<double> now;
   for (const FsHealth &h : order)
     now.append(readHealth(h));
+
+  m_botWrites.clear();
+  m_botWritten[player - 1].clear();
   for (int i = 0; i < order.size(); i++)
   {
     const FsHealth &h = order[i];
     const double v = now[i];
-    if (overlaps(h))
+    if (!(v == v) || overlaps(h))
       continue;
-    if (!(v == v) || v <= 0)
-      continue;
+
+    double target;
+    if (m_botDamage)
+    {
+      /* Smash-style: damage so high that the next hit sends them flying */
+      target = h.type == FsHealth::U8 ? 250 : 300;
+      if (v >= target)
+        continue;
+    }
+    else
+    {
+      if (v <= 0)
+        continue;
+      target = v * FS_BOT_WEAKEN_SHARE;
+      if (h.type != FsHealth::F32BE && h.type != FsHealth::F32LE)
+        target = qMax(1.0, std::ceil(target));
+      if (target >= v)
+        continue;
+    }
 
     uchar bytes[4] = { 0, 0, 0, 0 };
     switch (h.type)
     {
     case FsHealth::U8:
-      bytes[0] = static_cast<uchar>(qMax(1.0, std::ceil(v * FS_BOT_WEAKEN_SHARE)));
+      bytes[0] = static_cast<uchar>(target);
       break;
     case FsHealth::U16BE:
-      qToBigEndian(static_cast<quint16>(qMax(1.0, std::ceil(v * FS_BOT_WEAKEN_SHARE))), bytes);
+      qToBigEndian(static_cast<quint16>(target), bytes);
       break;
     case FsHealth::U16LE:
-      qToLittleEndian(static_cast<quint16>(qMax(1.0, std::ceil(v * FS_BOT_WEAKEN_SHARE))), bytes);
+      qToLittleEndian(static_cast<quint16>(target), bytes);
       break;
     case FsHealth::F32BE:
     case FsHealth::F32LE:
     {
-      const float f = static_cast<float>(v * FS_BOT_WEAKEN_SHARE);
+      const float f = static_cast<float>(target);
       quint32 bits = 0;
       std::memcpy(&bits, &f, 4);
       if (h.type == FsHealth::F32BE)
@@ -413,7 +468,78 @@ void FsGame::botWeaken(int player)
     default:
       continue;
     }
-    m_core->memory().writeBuffer(bytes, h.addr, static_cast<size_t>(FsHealth::size(h.type)));
+    const size_t n = m_core->memory().writeBuffer(bytes, h.addr, static_cast<size_t>(FsHealth::size(h.type)));
+    const double back = readHealth(h);
+    m_botWrites.append({ h, v, target });
+    m_botWritten[player - 1].append(h);
+
+    if (m_botWrites.size() <= 6)
+      emit logMessage(QString("auto setup: write P%1 %2 %3 at 0x%4: %5 -> %6, %7 bytes written, reads back %8")
+        .arg(player).arg(m_botDamage ? "damage" : "health").arg(fs_type_name(h.type))
+        .arg(h.addr, 8, 16, QLatin1Char('0')).arg(v).arg(target).arg(n).arg(back));
+  }
+  if (m_botWrites.size() > 6)
+    emit logMessage(QString("auto setup: ... %1 values written for P%2 in all")
+      .arg(m_botWrites.size()).arg(player));
+  if (!m_botWrites.isEmpty())
+  {
+    m_botWritePlayer = player;
+    m_botWriteFrame = m_botNow;
+    m_botWriteRead = false;
+    m_botWeakenedAt = qMax<quint32>(1, m_botNow);
+  }
+}
+
+/* A moment after a write: did it stay? A copy of the health (what the screen
+ * shows, say) is put back by the game from the real one right away. */
+void FsGame::botCheckWrites(quint32 frame)
+{
+  const int p = m_botWritePlayer - 1;
+
+  if (m_botWrites.isEmpty() || p < 0)
+    return;
+  if (!m_botWriteRead && frame - m_botWriteFrame >= 2)
+  {
+    int kept = 0;
+    for (const BotWrite &w : m_botWrites)
+    {
+      const double v = readHealth(w.h);
+      if (v == v && qAbs(v - w.wrote) <= qAbs(v - w.before))
+        kept++;
+    }
+    m_botWriteRead = true;
+    emit logMessage(QString("auto setup: 2 frames later, %1 of %2 values for P%3 still hold what was written")
+      .arg(kept).arg(m_botWrites.size()).arg(p + 1));
+  }
+  if (frame - m_botWriteFrame < 45)
+    return;
+
+  int reverted = 0;
+  for (const BotWrite &w : m_botWrites)
+  {
+    const double v = readHealth(w.h);
+    if (v == v && v != w.wrote && qAbs(v - w.before) < qAbs(v - w.wrote))
+    {
+      m_botReverted[p].insert(FsLearner::healthKey(w.h));
+      reverted++;
+    }
+  }
+  const int total = m_botWrites.size();
+  m_botWrites.clear();
+  if (!reverted)
+    return;
+  emit logMessage(QString("auto setup: the game put back %1 of the %2 values written for P%3 "
+                          "(copies of the health, not the health itself)")
+    .arg(reverted).arg(total).arg(p + 1));
+  if (reverted == total && !m_botDamage && (m_bot == BotFight || m_bot == BotAfterKO))
+  {
+    /* None of them was the real health: the wider list, right away */
+    if (m_botTier[p] == 0 && !m_botWide[p].isEmpty())
+    {
+      m_botTier[p] = 1;
+      emit logMessage(QString("auto setup: setting P%1 low again from the wider list").arg(p + 1));
+    }
+    botWeaken(p + 1);
   }
 }
 
@@ -591,6 +717,9 @@ void FsGame::botStart(int next, quint32 frame)
   m_botAlive = false;
   m_botFlip = false;
   m_botWeakenAt = 0;
+  m_botWeakenedAt = 0;
+  m_botWrites.clear();
+  m_botNow = frame;
   m_botSteerFrame = 0;
   m_botSteerHp = 0;
 
@@ -710,6 +839,9 @@ void FsGame::reportWinner(int winner)
 /* Returns true when the rest of the frame (learning, watching) is skipped */
 bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
 {
+  m_botNow = frame;
+  if (!m_botWrites.isEmpty())
+    botCheckWrites(frame);
   /* F5 / F6 / F7 do nothing while the bot plays */
   if (m_bot != BotWaitFight)
   {
@@ -916,7 +1048,23 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
     }
     /* Enough of them each way; or many steps and still unsure (games
      * without health): go on with what was found */
-    if ((m_botHits[0] < FS_BOT_HIT_STEPS / 2 || m_botHits[1] < FS_BOT_HIT_STEPS / 2) &&
+    /* Then more, until each player's list is short enough to set low, as
+     * long as the steps still narrow it down */
+    auto count = [&](int player) {
+      int n = m_botStyle == FsStyleDamage ? -1 : m_learner.healthCount(player);
+      if (n <= 0)
+        n = m_learner.damage(player).size();
+      return n;
+    };
+    if (!missed)
+    {
+      const int sum = count(1) + count(2);
+      m_botStall = sum < m_botLastCount ? 0 : m_botStall + 1;
+      m_botLastCount = sum;
+    }
+    const bool enough = m_botHits[0] >= FS_BOT_HIT_STEPS / 2 && m_botHits[1] >= FS_BOT_HIT_STEPS / 2;
+    const bool shortLists = count(1) <= FS_BOT_WEAKEN_MAX && count(2) <= FS_BOT_WEAKEN_MAX;
+    if ((!enough || (!shortLists && m_botStall < 4)) &&
         ++m_botHitSteps < FS_BOT_HIT_STEPS_MAX)
     {
       botLoad(BotHit, frame);
@@ -941,6 +1089,10 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
           if (!kept.isEmpty())
             lists[r] = kept;
         }
+        /* Short enough to set low as they are: no pairing (a wrong pairing
+         * can throw the real health out) */
+        if (lists[0].size() <= FS_BOT_WEAKEN_MAX && lists[1].size() <= FS_BOT_WEAKEN_MAX)
+          return;
         QVector<FsHealth> a, b;
         fs_pair(lists[0], lists[1], &a, &b);
         if (a.isEmpty())
@@ -963,6 +1115,13 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
       m_botHp[0] = m_learner.health(1);
       m_botHp[1] = m_learner.health(2);
       narrow(m_botHp);
+      for (int r = 0; r < 2; r++)
+      {
+        m_botWide[r].clear();
+        for (const FsHealth &h : m_learner.health(r + 1))
+          if (!posBytes.contains(h.addr))
+            m_botWide[r].append(h);
+      }
 
       /* Smash-style games: damage that goes up, instead of health */
       if (m_botStyle == FsStyleDamage || m_botHp[0].isEmpty() || m_botHp[1].isEmpty())
@@ -971,6 +1130,13 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
         narrow(dmg);
         if (!dmg[0].isEmpty() && !dmg[1].isEmpty())
         {
+          for (int r = 0; r < 2; r++)
+          {
+            m_botWide[r].clear();
+            for (const FsHealth &h : m_learner.damage(r + 1))
+              if (!posBytes.contains(h.addr))
+                m_botWide[r].append(h);
+          }
           m_botHp[0] = dmg[0];
           m_botHp[1] = dmg[1];
           m_botDamage = true;
@@ -986,8 +1152,9 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
       botFail("no health values were found", frame);
       return true;
     }
-    emit logMessage(QString("auto setup: %1 found, %2 values for P1 and %3 for P2")
-      .arg(m_botDamage ? "damage" : "health").arg(m_botHp[0].size()).arg(m_botHp[1].size()));
+    emit logMessage(QString("auto setup: %1 found, %2 values for P1 and %3 for P2 (%4 and %5 before pairing)")
+      .arg(m_botDamage ? "damage" : "health").arg(m_botHp[0].size()).arg(m_botHp[1].size())
+      .arg(m_botWide[0].size()).arg(m_botWide[1].size()));
     botLoad(BotPrime, frame);
     return true;
   }
@@ -1033,7 +1200,8 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
       m_botWeakenAt = 0;
     }
 
-    const bool out = botOut(loser);
+    const bool wide = m_botTier[loser - 1] != 0;
+    const bool out = wide ? botWriteOut(loser) : botOut(loser);
     if (!out)
       m_botAlive = true;
     else if (m_botAlive)
@@ -1041,14 +1209,21 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
       /* The loser's values that ran out are the real health from now on */
       {
         QVector<FsHealth> kept;
-        for (const FsHealth &h : m_botHp[loser - 1])
+        for (const FsHealth &h : wide ? m_botWritten[loser - 1] : m_botHp[loser - 1])
         {
           const double v = readHealth(h);
-          if (v == v && FsHealth::empty(v, h.type))
+          if (v == v && FsHealth::empty(v, h.type) &&
+              !m_botReverted[loser - 1].contains(FsLearner::healthKey(h)))
             kept.append(h);
         }
         if (!kept.isEmpty())
           m_botHp[loser - 1] = kept;
+        if (wide)
+        {
+          m_botTier[loser - 1] = 0;
+          emit logMessage(QString("auto setup: Player %1's real health is %2 of the wider list")
+            .arg(loser).arg(kept.size()));
+        }
       }
       m_botKOFrame = frame;
       m_botWinnerHpAtKO = botHealth(winner);
@@ -1064,7 +1239,19 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
      * Taken only when the knockout hasn't happened yet this frame. */
     if (m_botType != 0 && (frame - m_botStepStart) % 30 == 1)
       m_botPreKO = captureSnapshot();
-    if (frame - m_botStepStart >= FS_BOT_FIGHT_MAX)
+    const bool weakTimeout = m_botWeakenedAt && !m_botDamage && frame - m_botWeakenedAt >= FS_BOT_WEAK_FIGHT;
+    if (weakTimeout && m_botTier[loser - 1] == 0 && m_botWide[loser - 1].size() > m_botHp[loser - 1].size() &&
+        m_botWide[loser - 1].size() <= FS_BOT_WIDE_MAX)
+    {
+      /* Set low and hit, but no knockout: what was found isn't the health */
+      m_botTier[loser - 1] = 1;
+      emit logMessage(QString("auto setup: no knockout 25 s after setting Player %1 low, so that wasn't "
+                              "the health: trying the wider list (%2 values)")
+        .arg(loser).arg(m_botWide[loser - 1].size()));
+      botLoad(m_botType >= 0 ? BotFight : BotPrime, frame);
+      return true;
+    }
+    if (frame - m_botStepStart >= FS_BOT_FIGHT_MAX || weakTimeout)
     {
       if (++m_botTries >= FS_BOT_TRIES)
       {

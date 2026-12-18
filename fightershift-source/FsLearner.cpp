@@ -635,6 +635,12 @@ void FsLearner::guideHit(const FsSnapshot &snapshot, int victim)
             continue;
           const double a = FsHealth::read(pb + k, type);
           const double b = FsHealth::read(pn + k, type);
+          /* A float must be a sensible number: two 16-bit numbers read as
+           * one float come out as tiny nonsense (1e-38) that still "goes down" */
+          const bool isFloat = type == FsHealth::F32BE || type == FsHealth::F32LE;
+          if (isFloat && !(qAbs(a) <= 1e7 && qAbs(b) <= 1e7 && (a == 0 || qAbs(a) >= 0.01) &&
+                           (b == 0 || qAbs(b) >= 0.01)))
+            continue;
           if (a == a && b == b && b < a && a > 0 &&
               !posBytes.contains(now.start + static_cast<quint32>(k)))
           {

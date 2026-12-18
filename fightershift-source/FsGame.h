@@ -243,6 +243,9 @@ private:
   int botSide(int player);
   double botDistance();
   void botWeaken(int player);
+  QVector<FsHealth> botWriteList(int player);
+  bool botWriteOut(int player);
+  void botCheckWrites(quint32 frame);
   void botStockScan(int loser, const FsSnapshot &before, const FsSnapshot &after);
   int botStocksLeft(int player);
   void botLastStock(int player);
@@ -289,6 +292,19 @@ private:
   quint32 m_botSnapFrame = 0;
   QVector<FsHealth> m_botHp[2];
   QVector<FsHealth> m_botPos[2];
+  QVector<FsHealth> m_botWide[2];     // health candidates before they were paired up
+  int m_botTier[2] = { 0, 0 };        // what is set low: 0 the health found, 1 the wider list
+  QVector<FsHealth> m_botWritten[2];  // what was set low last, per player
+  QSet<quint64> m_botReverted[2];     // values the game put straight back (copies)
+  struct BotWrite { FsHealth h; double before; double wrote; };
+  QVector<BotWrite> m_botWrites;      // the last writes, checked a moment later
+  int m_botWritePlayer = 0;
+  quint32 m_botWriteFrame = 0;
+  bool m_botWriteRead = false;
+  quint32 m_botWeakenedAt = 0;        // when the loser was set low in this fight
+  quint32 m_botNow = 0;
+  int m_botStall = 0;                 // hit steps in a row that narrowed nothing
+  int m_botLastCount = 0;
   bool m_botDamage = false;
   int m_botStyle = 0;  // FsGameStyle from the catalog          // Smash-style: damage goes up, stocks are lost off the stage
   QVector<FsCandidate> m_botStock[2]; // each player's stock count, as far as known
