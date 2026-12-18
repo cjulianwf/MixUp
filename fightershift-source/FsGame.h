@@ -8,11 +8,15 @@
 #include "FsProfile.h"
 
 #include <QElapsedTimer>
+#include <QRandomGenerator>
 #include <atomic>
 #include <mutex>
 #include <QObject>
 #include <QPointer>
 #include <QRetro.h>
+
+#define FS_NEGATIVE_EVERY 180        // frames between "normal gameplay" samples (3 s)
+#define FS_FIGHT_GUARD 900           // ignore results for 15 s after character select
 
 class QWidget;
 
@@ -22,7 +26,8 @@ enum FsStage
   FsStagePlay = 0,   // normal play: nothing to do, the program handles everything
   FsStageRecord = 1, // one-time setup: get to character select, then say so
   FsStageLearn = 2,  // one-time setup: play rounds and say who won
-  FsStageManual = 3  // playing, but this game's result can't be detected: score by hand
+  FsStageManual = 3, // playing, but this game's result can't be detected: score by hand
+  FsStageAuto = 4    // one-time setup: Mix-Up plays the fights itself
 };
 
 /**
@@ -56,7 +61,9 @@ public:
   void requestMacroDone();
   void requestLabel(int player);
   /// F9 during the guided setup steps: "done with this step"
-  void requestGuideStep() { m_guideStepRequested = true; }
+  void requestGuideStep();
+  /// The setup bot is waiting for the player to start a fight and press F9
+  bool botWaiting() const { return m_bot == BotWaitFight; }
   void requestUndo();
   void requestPrune();
   void requestTeach(int player); // during play: "player X really won this round, right now"
@@ -92,7 +99,8 @@ private:
   void releaseInput(QRetroInputJoypad *pads);
   FsSnapshot captureSnapshot();
   void takeNegative(quint32 frame);
-  void takeLabeled(int player, quint32 frame);
+  void takeLabeled(int player, quint32 frame, const FsSnapshot *snapshot = nullptr);
+  void applyLabel(int label, quint32 frame, const FsSnapshot *snapshot);
   void watchFlips(quint32 frame);
   void clearFlipWatch();
   void learnStatus();
@@ -117,6 +125,7 @@ private:
   QPointer<QRetro> m_core;
   QWidget *m_container = nullptr;
   bool m_booted = false;
+  bool m_builtin = false; // rules came from Mix-Up's built-in game files
 
   std::mutex m_profileLock;
   FsProfile m_profile;
@@ -206,6 +215,82 @@ private:
   QSet<quint64> m_hpTwice[2];   /* ...ran out more than once (a stock game) */
   void watchHealth(quint32 frame);
   double readHealth(const FsHealth &h);
+
+  /* Automatic setup (FsBot.cpp): Mix-Up plays the fights itself */
+  enum BotStep
+  {
+    BotOff = 0,
+    BotWaitFight, // the player starts a fight and presses F9
+    BotSaving,    // saving that moment
+    BotLoading,   // going back to it
+    BotSettle,    // a few idle frames after going back
+    BotIdle,      // hands off: what changes by itself isn't health
+    BotHit,       // one player attacks, the other stands still
+    BotPrime,     // the loser lands a hit first (rounds or stocks?)
+    BotFight,     // the winner attacks until the loser's health runs out
+    BotAfterKO,   // the result is read; rounds or stocks is decided
+    BotVerify,    // a check fight at normal speed, watched like a real match
+    BotFailed     // gave up: the setup by hand
+  };
+  bool botEnabled() const;
+  void botBegin();
+  void botStatus();
+  void botPads(QRetroInputJoypad *pads, int attacker, quint32 frame);
+  void botRelease(QRetroInputJoypad *pads);
+  bool botOut(int player);
+  void botSteer(int target, quint32 frame);
+  double botHealth(int player);
+  void botSaveState();  // GUI thread
+  void botLoadState();  // GUI thread
+  void botLoad(int next, quint32 frame);
+  void botStart(int next, quint32 frame);
+  void botFail(const QString &reason, quint32 frame);
+  void botFinish(quint32 frame);
+  void botStartVerify(quint32 frame);
+  bool botFrame(QRetroInputJoypad *pads, quint32 frame);
+  bool botVerifyFrame(QRetroInputJoypad *pads, quint32 frame);
+  void reportWinner(int winner);
+  bool botActive() const { return m_bot != BotOff && m_bot != BotFailed; }
+
+  int m_bot = BotOff;
+  int m_botNext = BotOff;
+  std::atomic<int> m_botStateResult{ 0 };
+  std::atomic<bool> m_botStepRequested{ false };
+  QByteArray m_fightState;
+  QRandomGenerator m_botRng;
+  quint32 m_botStepStart = 0;
+  quint32 m_botSegment = 0;
+  int m_botDir = 0;
+  bool m_botAttack = false;
+  unsigned m_botButton = 0;
+  bool m_botFlip = false;
+  quint32 m_botSteerFrame = 0;
+  double m_botSteerHp = 0;
+  int m_botRun = 0;
+  int m_botHitStep = 0;
+  int m_botHits[2] = { 0, 0 }; // health steps that landed on [0] P1, [1] P2
+  int m_botTries = 0;
+  int m_botType = -1; // -1 not known yet, 0 rounds, 1 stocks
+  bool m_botAlive = false;
+  bool m_botPrimed = false;
+  double m_botPrimeHp = 0;
+  double m_botWinnerHpAtKO = 0;
+  quint32 m_botKOFrame = 0;
+  bool m_botSnapTaken = false;
+  FsSnapshot m_botSnap;
+  quint32 m_botSnapFrame = 0;
+  QVector<FsHealth> m_botHp[2];
+  int m_botVerifyRun = 0;
+  int m_botVerifyOk = 0;
+  int m_botVerifyBad = 0;
+  int m_botVerifyTries = 0;
+  int m_botVerifyFails = 0;
+  int m_botDetected = 0;
+  quint32 m_botDetectedFrame = 0;
+  bool m_botRefilled = false;
+  quint64 m_botFpsFrames = 0;
+  QElapsedTimer m_botFpsTimer;
+  double m_botFps = 0;
 };
 
 #endif

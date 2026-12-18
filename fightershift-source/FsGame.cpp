@@ -15,12 +15,10 @@
 #include <QWidget>
 #include <QtGlobal>
 
-#define FS_NEGATIVE_EVERY 180        // frames between "normal gameplay" samples (3 s)
 #define FS_FLIP_WATCH_MAX 20000      // values per rule checked every other frame while learning
 #define FS_NEGATIVE_HOLD 720         // a sample is held 12 s in case a round ends
 #define FS_AFTER_LABEL_QUIET 900     // 15 s with no samples after a round-end label
 #define FS_TEACH_MISSES 2           // F5 / F6 presses in a row with the rule unlit before relearning
-#define FS_FIGHT_GUARD 900           // ignore results for 15 s after character select
 #define FS_FIGHT_MOMENT_AGE 300     // a fight moment for counters is at least 5 s before the result
 #define FS_COUNTER_MAX 24           // most round-win counters / health values a usable rule may have
 #define FS_STREAK_FRAMES 10          // a result must hold this many frames in a row
@@ -68,7 +66,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   /* Learner 10 (9 let the low byte of a health number pass as health; 8 checked counters against too few moments of each fight; 7 finished before them; 6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
    * which is what these two games need */
   const QString relearnKey = fs_match_key(m_rom.name);
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 14 &&
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 15 &&
       (relearnKey == QLatin1String("digimonrumblearena2") ||
        relearnKey == QLatin1String("narutoclashofninja2")))
   {
@@ -82,9 +80,37 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     m_profile.health[0].clear();
     m_profile.health[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 14;
+    m_profile.learner = 15;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
+  }
+
+  /* Built-in game files, the way derailleur ships per-game code: who-wins
+   * rules that the setup bot found, shipped with Mix-Up, so this game needs no
+   * setup beyond its menu steps */
+  if (!m_profile.hasRules)
+  {
+    FsProfile builtin;
+    const QString path = ":/mixup/games/" + relearnKey + ".json";
+
+    if (QFile::exists(path) && builtin.load(path) && builtin.hasRules)
+    {
+      m_profile.hasRules = true;
+      m_profile.manualScoring = builtin.manualScoring;
+      for (int r = 0; r < 2; r++)
+      {
+        m_profile.rules[r] = builtin.rules[r];
+        m_profile.counters[r] = builtin.counters[r];
+        m_profile.zeros[r] = builtin.zeros[r];
+        m_profile.health[r] = builtin.health[r];
+      }
+      m_profile.misses = 0;
+      m_profile.learner = builtin.learner;
+      m_profile.dualCore = builtin.dualCore;
+      m_builtin = true;
+      QFileInfo(m_rom.profilePath).dir().mkpath(".");
+      m_profile.save(m_rom.profilePath);
+    }
   }
 
   /* Runs on the core's timing thread */
@@ -173,6 +199,10 @@ bool FsGame::boot(QString *error)
   m_speedFrame = 0;
   m_hasBefore = false;
   m_stage = FsStagePlay;
+  m_bot = BotOff;
+  m_fightState.clear();
+  if (m_core->input())
+    botRelease(m_core->input()->joypads());
 
   if (!m_core->loadCore(m_corePath.toUtf8().constData()))
     return fail("Could not load the emulator core: " + m_corePath);
@@ -203,10 +233,18 @@ bool FsGame::boot(QString *error)
      * slow down to about 48 fps in fights single-threaded on the player's PC.
      * derailleur keeps it off because save states are less dependable with it:
      * watch for trouble when these games come back from their checkpoint. */
-    if (key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2"))
+    /* Not during the setup: the setup bot goes back to the start of a fight
+     * dozens of times, and single core is what keeps save states dependable */
+    if ((key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
+         m_profile.dualCore))
     {
-      m_core->options()->setOptionValue("dolphin_main_cpu_thread", "enabled");
-      emit logMessage("dolphin: dual core on for this game");
+      if (m_profile.hasRules || !botEnabled())
+      {
+        m_core->options()->setOptionValue("dolphin_main_cpu_thread", "enabled");
+        emit logMessage("dolphin: dual core on for this game");
+      }
+      else
+        emit logMessage("dolphin: dual core stays off until this game's setup is done");
     }
 
     /* The core's own default (derailleur leaves it alone). Set every boot because
@@ -277,6 +315,11 @@ bool FsGame::boot(QString *error)
   m_restoreAt = FS_DOLPHIN_BOOT_FRAMES;
   m_bootTimer.start();
   emit logMessage(QString("boot %1: %2").arg(m_rom.name, m_restoreState ? "from checkpoint" : "full boot"));
+  if (m_builtin)
+  {
+    emit logMessage("who-wins rules: built into Mix-Up for this game, no setup needed");
+    m_builtin = false;
+  }
 
   m_booted = true;
   m_phase = m_profile.hasMacro ? ReplayMacro : Recording;
@@ -514,7 +557,7 @@ void FsGame::takeNegative(quint32 frame)
   m_pending.append({ frame, captureSnapshot() });
 }
 
-void FsGame::takeLabeled(int player, quint32 frame)
+void FsGame::takeLabeled(int player, quint32 frame, const FsSnapshot *snapshot)
 {
   /* The counters and health values compare the result with a moment of the
    * same fight: the latest sample from at least 5 s before it (rounds played
@@ -534,7 +577,7 @@ void FsGame::takeLabeled(int player, quint32 frame)
   m_hpEmptied[1].clear();
   m_hpFull[0].clear();
   m_hpFull[1].clear();
-  m_learner.add(captureSnapshot(), player == 1 ? FsLearner::P1Win : FsLearner::P2Win);
+  m_learner.add(snapshot ? *snapshot : captureSnapshot(), player == 1 ? FsLearner::P1Win : FsLearner::P2Win);
   m_noSampleUntil = frame + FS_AFTER_LABEL_QUIET;
   learnStatus();
 }
@@ -713,6 +756,8 @@ void FsGame::guideStatus()
   default:
     return;
   }
+  if (m_bot == BotFailed)
+    step.prepend("AUTO SETUP couldn't finish this game, so this part is done by hand.\n");
   setStage(FsStageLearn,
     QString("SETUP 2 of 2 - Finding each player's health (step %1 of 5).\n%2\n"
             "No health bars (stock games like Digimon)? Do these steps anyway: hits "
@@ -722,6 +767,11 @@ void FsGame::guideStatus()
 
 void FsGame::learnStatus()
 {
+  if (botActive())
+  {
+    botStatus();
+    return;
+  }
   if (m_guideStep >= 0)
   {
     guideStatus();
@@ -765,7 +815,12 @@ void FsGame::enterPhase(Phase phase, quint32 frame)
   m_phase = phase;
   /* The guided steps come first, once per setup */
   if (phase == Learning)
+  {
     m_guideStep = m_learner.guided() ? -1 : 0;
+    /* Mix-Up plays the fights itself, unless it already tried and gave up */
+    if (m_bot == BotOff && botEnabled())
+      botBegin();
+  }
   if (phase == Playing)
   {
     m_playStart = frame;
@@ -815,7 +870,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.health[0] = useHealth ? m_learner.health(1) : QVector<FsHealth>();
     m_profile.health[1] = useHealth ? m_learner.health(2) : QVector<FsHealth>();
     m_profile.hasRules = true;
-    m_profile.learner = 14;
+    m_profile.learner = 15;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring"
@@ -827,6 +882,8 @@ void FsGame::finishLearning(bool manual, quint32 frame)
                                      .arg(m_profile.health[0].size()).arg(m_profile.health[1].size())
                   : QString("rules learned"));
   enterPhase(Done, frame);
+  if (botActive())
+    return; /* the setup bot checks the result first */
   setStage(FsStagePlay, QString());
   emit setupFinished();
 }
@@ -1040,6 +1097,101 @@ void FsGame::teach(int player)
 /* ---------------------------------------------------------------- frame */
 
 /* Timing thread, start of every emulated frame */
+/* A result for the learner (F5 / F6, or the setup bot): learn from it, then
+ * decide whether learning is done */
+void FsGame::applyLabel(int label, quint32 frame, const FsSnapshot *snapshot)
+{
+  const int ignoredBefore = m_learner.ignored();
+
+  m_learnerBefore = m_learner;
+  m_hasBefore = true;
+  takeLabeled(label, frame, snapshot);
+
+  const int w1 = m_learner.samples(FsLearner::P1Win);
+  const int w2 = m_learner.samples(FsLearner::P2Win);
+  const int c1 = m_learner.candidateCount(1);
+  const int c2 = m_learner.candidateCount(2);
+
+  /* The results contradict each other: almost always a button pressed for the
+   * wrong player. Start the winner learning over rather than learn nonsense. */
+  /* Only when the counters and the health values have nothing left either:
+   * stock games often leave the old-style values with nothing in common */
+  const bool newAlive = (m_learner.counterCount(1) > 0 && m_learner.counterCount(2) > 0) ||
+                        (m_learner.zeroCount(1) > 0 && m_learner.zeroCount(2) > 0) ||
+                        (m_learner.healthCount(1) > 0 && m_learner.healthCount(2) > 0);
+  if ((c1 == 0 || c2 == 0) && !newAlive)
+  {
+    m_learner.reset();
+    m_pending.clear();
+  clearFlipWatch();
+    m_noSampleUntil = frame + 120;
+    emit logMessage("learn: results disagreed, starting over");
+    setStage(FsStageLearn,
+      QString("SETUP 2 of 2 - The rounds you reported didn't agree with each other (was a "
+              "button pressed for the wrong player?).  Starting the winner learning over.\n"
+              "Play another round and press F5 if Player 1 won or F6 if Player 2 won, the "
+              "moment the result shows."));
+    return;
+  }
+
+  if (m_learner.ignored() > ignoredBefore)
+    emit logMessage("learn: that result disagreed with every earlier round, so it was left out "
+                    "(pressed late, or for the wrong player?)");
+
+  /* Small enough after the minimum rounds. (Finishing at up to 200 values
+   * left Digimon with rules that were mostly wrong; one odd round no longer
+   * wipes the learning out, so it can take the extra rounds.) */
+  const bool narrowEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_MAX && c2 <= FS_RULE_MAX;
+  /* Some games keep many values that all say "this player won" (a rule that is
+   * big but still consistent). With enough rounds seen, a big rule is fine: the
+   * detector needs a large share of it to be true at once. */
+  const bool bigEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_BIG && c2 <= FS_RULE_BIG &&
+                         w1 >= FS_WINS_BIG && w2 >= FS_WINS_BIG;
+
+  /* A small set of round-win counters is the surest sign of all */
+  const int cc1 = m_learner.counterCount(1);
+  const int cc2 = m_learner.counterCount(2);
+  const bool countersFound = cc1 >= 1 && cc2 >= 1 && cc1 <= FS_COUNTER_MAX && cc2 <= FS_COUNTER_MAX &&
+                             w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
+  const int z1 = m_learner.zeroCount(1);
+  const int z2 = m_learner.zeroCount(2);
+  const bool zerosFound = z1 >= 1 && z2 >= 1 && z1 <= FS_COUNTER_MAX && z2 <= FS_COUNTER_MAX &&
+                          w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
+  const int h1 = m_learner.healthCount(1);
+  const int h2 = m_learner.healthCount(2);
+  const bool healthFound = h1 >= 1 && h2 >= 1 && h1 <= FS_COUNTER_MAX && h2 <= FS_COUNTER_MAX &&
+                           w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
+
+  /* Counters or health values that are still narrowing down are worth a few
+   * more rounds: the learned values alone have been unreliable */
+  const bool stillNarrowing = (cc1 > 0 && cc2 > 0) || (z1 > 0 && z2 > 0) || (h1 > 0 && h2 > 0);
+  /* Counted with the results the old values left out, so this can't stall */
+  const int r1 = m_learner.reported(FsLearner::P1Win);
+  const int r2 = m_learner.reported(FsLearner::P2Win);
+  const bool waitForThem = stillNarrowing && (r1 < FS_WINS_BIG || r2 < FS_WINS_BIG);
+
+  /* Health from the guided steps counts first. In a stock game it comes back
+   * after every lost stock, which rules it out, and the stock values take over.
+   * The others wait while health is still narrowing down. */
+  const bool healthAlive = h1 > 0 && h2 > 0;
+  const bool zerosAlive = z1 > 0 && z2 > 0;
+  const bool seenEnough = r1 >= FS_WINS_BIG && r2 >= FS_WINS_BIG;
+  if (healthFound || (zerosFound && (!healthAlive || seenEnough)) ||
+      (countersFound && ((!healthAlive && !zerosAlive) || seenEnough)) ||
+      (!waitForThem && m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough)))
+  {
+    finishLearning(false, frame);
+    return;
+  }
+  if (r1 >= FS_WINS_GIVEUP && r2 >= FS_WINS_GIVEUP)
+  {
+    finishLearning(true, frame);
+    return;
+  }
+  learnStatus();
+  return;
+}
+
 void FsGame::onFrame()
 {
   int phase = m_phase.load();
@@ -1107,6 +1259,14 @@ void FsGame::onFrame()
   /* The core changes its screen size while booting; ask the window to refit */
   if ((frame == 30 || frame == 150) && (phase == Recording || phase == Learning))
     emit playable();
+
+  /* The setup bot plays */
+  if (botActive() && (phase == Learning || phase == Playing || phase == Done))
+  {
+    if (botFrame(pads, frame))
+      return;
+    phase = m_phase.load();
+  }
 
   switch (phase)
   {
@@ -1244,94 +1404,7 @@ void FsGame::onFrame()
 
     if (label)
     {
-      const int ignoredBefore = m_learner.ignored();
-
-      m_learnerBefore = m_learner;
-      m_hasBefore = true;
-      takeLabeled(label, frame);
-
-      const int w1 = m_learner.samples(FsLearner::P1Win);
-      const int w2 = m_learner.samples(FsLearner::P2Win);
-      const int c1 = m_learner.candidateCount(1);
-      const int c2 = m_learner.candidateCount(2);
-
-      /* The results contradict each other: almost always a button pressed for the
-       * wrong player. Start the winner learning over rather than learn nonsense. */
-      /* Only when the counters and the health values have nothing left either:
-       * stock games often leave the old-style values with nothing in common */
-      const bool newAlive = (m_learner.counterCount(1) > 0 && m_learner.counterCount(2) > 0) ||
-                            (m_learner.zeroCount(1) > 0 && m_learner.zeroCount(2) > 0) ||
-                            (m_learner.healthCount(1) > 0 && m_learner.healthCount(2) > 0);
-      if ((c1 == 0 || c2 == 0) && !newAlive)
-      {
-        m_learner.reset();
-        m_pending.clear();
-  clearFlipWatch();
-        m_noSampleUntil = frame + 120;
-        emit logMessage("learn: results disagreed, starting over");
-        setStage(FsStageLearn,
-          QString("SETUP 2 of 2 - The rounds you reported didn't agree with each other (was a "
-                  "button pressed for the wrong player?).  Starting the winner learning over.\n"
-                  "Play another round and press F5 if Player 1 won or F6 if Player 2 won, the "
-                  "moment the result shows."));
-        return;
-      }
-
-      if (m_learner.ignored() > ignoredBefore)
-        emit logMessage("learn: that result disagreed with every earlier round, so it was left out "
-                        "(pressed late, or for the wrong player?)");
-
-      /* Small enough after the minimum rounds. (Finishing at up to 200 values
-       * left Digimon with rules that were mostly wrong; one odd round no longer
-       * wipes the learning out, so it can take the extra rounds.) */
-      const bool narrowEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_MAX && c2 <= FS_RULE_MAX;
-      /* Some games keep many values that all say "this player won" (a rule that is
-       * big but still consistent). With enough rounds seen, a big rule is fine: the
-       * detector needs a large share of it to be true at once. */
-      const bool bigEnough = c1 >= 0 && c2 >= 0 && c1 <= FS_RULE_BIG && c2 <= FS_RULE_BIG &&
-                             w1 >= FS_WINS_BIG && w2 >= FS_WINS_BIG;
-
-      /* A small set of round-win counters is the surest sign of all */
-      const int cc1 = m_learner.counterCount(1);
-      const int cc2 = m_learner.counterCount(2);
-      const bool countersFound = cc1 >= 1 && cc2 >= 1 && cc1 <= FS_COUNTER_MAX && cc2 <= FS_COUNTER_MAX &&
-                                 w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
-      const int z1 = m_learner.zeroCount(1);
-      const int z2 = m_learner.zeroCount(2);
-      const bool zerosFound = z1 >= 1 && z2 >= 1 && z1 <= FS_COUNTER_MAX && z2 <= FS_COUNTER_MAX &&
-                              w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
-      const int h1 = m_learner.healthCount(1);
-      const int h2 = m_learner.healthCount(2);
-      const bool healthFound = h1 >= 1 && h2 >= 1 && h1 <= FS_COUNTER_MAX && h2 <= FS_COUNTER_MAX &&
-                               w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
-
-      /* Counters or health values that are still narrowing down are worth a few
-       * more rounds: the learned values alone have been unreliable */
-      const bool stillNarrowing = (cc1 > 0 && cc2 > 0) || (z1 > 0 && z2 > 0) || (h1 > 0 && h2 > 0);
-      /* Counted with the results the old values left out, so this can't stall */
-      const int r1 = m_learner.reported(FsLearner::P1Win);
-      const int r2 = m_learner.reported(FsLearner::P2Win);
-      const bool waitForThem = stillNarrowing && (r1 < FS_WINS_BIG || r2 < FS_WINS_BIG);
-
-      /* Health from the guided steps counts first. In a stock game it comes back
-       * after every lost stock, which rules it out, and the stock values take over.
-       * The others wait while health is still narrowing down. */
-      const bool healthAlive = h1 > 0 && h2 > 0;
-      const bool zerosAlive = z1 > 0 && z2 > 0;
-      const bool seenEnough = r1 >= FS_WINS_BIG && r2 >= FS_WINS_BIG;
-      if (healthFound || (zerosFound && (!healthAlive || seenEnough)) ||
-          (countersFound && ((!healthAlive && !zerosAlive) || seenEnough)) ||
-          (!waitForThem && m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough)))
-      {
-        finishLearning(false, frame);
-        return;
-      }
-      if (r1 >= FS_WINS_GIVEUP && r2 >= FS_WINS_GIVEUP)
-      {
-        finishLearning(true, frame);
-        return;
-      }
-      learnStatus();
+      applyLabel(label, frame, nullptr);
       return;
     }
     break;
@@ -1525,7 +1598,7 @@ void FsGame::onFrame()
           .arg(winner).arg(zeroHits[0]).arg(m_profile.zeros[0].size())
           .arg(zeroHits[1]).arg(m_profile.zeros[1].size()));
         enterPhase(Done, frame);
-        emit winnerDetected(winner);
+        reportWinner(winner);
       }
       return;
     }
@@ -1572,7 +1645,7 @@ void FsGame::onFrame()
           .arg(winner).arg(out[0]).arg(m_profile.health[0].size())
           .arg(out[1]).arg(m_profile.health[1].size()));
         enterPhase(Done, frame);
-        emit winnerDetected(winner);
+        reportWinner(winner);
       }
       return;
     }
@@ -1621,7 +1694,7 @@ void FsGame::onFrame()
           .arg(winner).arg(ctrHits[0]).arg(m_profile.counters[0].size())
           .arg(ctrHits[1]).arg(m_profile.counters[1].size()));
         enterPhase(Done, frame);
-        emit winnerDetected(winner);
+        reportWinner(winner);
       }
       return;
     }
@@ -1747,7 +1820,7 @@ void FsGame::onFrame()
         .arg(winner).arg(hits[0]).arg(m_eligible[0]).arg(m_profile.rules[0].size())
         .arg(hits[1]).arg(m_eligible[1]).arg(m_profile.rules[1].size()));
       enterPhase(Done, frame);
-      emit winnerDetected(winner);
+      reportWinner(winner);
     }
     return;
   }

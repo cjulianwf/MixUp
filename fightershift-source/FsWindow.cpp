@@ -154,8 +154,8 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   connect(m_macroButton, &QPushButton::clicked, this, [this]() {
     if (m_current && m_current->stage() == FsStageRecord)
       m_current->requestMacroDone();
-    else if (m_current && m_current->stage() == FsStageLearn)
-      m_current->requestGuideStep(); /* guided setup: done with this step */
+    else if (m_current && (m_current->stage() == FsStageLearn || m_current->stage() == FsStageAuto))
+      m_current->requestGuideStep(); /* guided setup: done with this step; the bot: the fight started */
   });
   connect(m_p1Button, &QPushButton::clicked, this, [this]() { manualWinner(1); });
   connect(m_p2Button, &QPushButton::clicked, this, [this]() { manualWinner(2); });
@@ -178,8 +178,8 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   m_hotkeys[Qt::Key_F9] = [this]() {
     if (m_current && m_current->stage() == FsStageRecord)
       m_current->requestMacroDone();
-    else if (m_current && m_current->stage() == FsStageLearn)
-      m_current->requestGuideStep(); /* guided setup: done with this step */
+    else if (m_current && (m_current->stage() == FsStageLearn || m_current->stage() == FsStageAuto))
+      m_current->requestGuideStep(); /* guided setup: done with this step; the bot: the fight started */
   };
   m_hotkeys[Qt::Key_F5] = [this]() { manualWinner(1); };
   m_hotkeys[Qt::Key_F6] = [this]() { manualWinner(2); };
@@ -379,8 +379,10 @@ void FsWindow::onStageChanged(int stage, const QString &text)
 
   m_banner->setText(text);
   m_banner->setVisible(stage != FsStagePlay && !text.isEmpty());
-  m_setupBar->setVisible(stage == FsStageRecord || stage == FsStageLearn);
-  m_macroButton->setVisible(stage == FsStageRecord);
+  const bool botWaiting = stage == FsStageAuto && game->botWaiting();
+  m_setupBar->setVisible(stage == FsStageRecord || stage == FsStageLearn || botWaiting);
+  m_macroButton->setVisible(stage == FsStageRecord || botWaiting);
+  m_macroButton->setText(botWaiting ? "The fight has started (F9)" : "I'm at character select (F9)");
   m_p1Button->setVisible(stage == FsStageLearn);
   m_p2Button->setVisible(stage == FsStageLearn);
   m_undoButton->setVisible(stage == FsStageLearn);

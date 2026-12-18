@@ -18,6 +18,7 @@ void FsLearner::reset()
   fresh.m_guided = m_guided;
   fresh.m_guidePrev = m_guidePrev;
   fresh.m_changed = m_changed;
+  fresh.m_idleChanged = m_idleChanged;
   for (int r = 0; r < 2; r++)
   {
     fresh.m_hpInit[r] = m_hpInit[r];
@@ -478,20 +479,20 @@ bool FsLearner::changedDuringGuide(quint32 addr) const
   return false;
 }
 
-void FsLearner::markChanges(const FsSnapshot &a, const FsSnapshot &b)
+void FsLearner::markChanges(const FsSnapshot &a, const FsSnapshot &b, QVector<QByteArray> &into)
 {
-  if (m_changed.size() != a.size())
+  if (into.size() != a.size())
   {
-    m_changed.clear();
+    into.clear();
     for (const FsRegion &r : a)
-      m_changed.append(QByteArray(r.data.size(), 0));
+      into.append(QByteArray(r.data.size(), 0));
   }
   for (int i = 0; i < a.size() && i < b.size(); i++)
   {
-    const int n = qMin(a[i].data.size(), qMin(b[i].data.size(), m_changed[i].size()));
+    const int n = qMin(a[i].data.size(), qMin(b[i].data.size(), into[i].size()));
     const char *pa = a[i].data.constData();
     const char *pb = b[i].data.constData();
-    char *flags = m_changed[i].data();
+    char *flags = into[i].data();
 
     for (int k = 0; k < n; k++)
       if (pa[k] != pb[k])
@@ -504,8 +505,12 @@ void FsLearner::guideCalm(const FsSnapshot &snapshot)
   m_guided = true;
   m_guidePrev = snapshot;
   m_changed.clear();
+  m_idleChanged.clear();
   for (const FsRegion &r : snapshot)
+  {
     m_changed.append(QByteArray(r.data.size(), 0));
+    m_idleChanged.append(QByteArray(r.data.size(), 0));
+  }
   for (int r = 0; r < 2; r++)
   {
     m_hpInit[r] = false;
@@ -518,7 +523,8 @@ void FsLearner::guideIdle(const FsSnapshot &snapshot)
 {
   /* Nobody touched anything: whatever changed now is a timer, an animation...
    * never health. Marked, so it is left out of everything. */
-  markChanges(m_guidePrev, snapshot);
+  markChanges(m_guidePrev, snapshot, m_changed);
+  markChanges(m_guidePrev, snapshot, m_idleChanged);
   m_guidePrev = snapshot;
 }
 
@@ -537,7 +543,9 @@ void FsLearner::guideHit(const FsSnapshot &snapshot, int victim)
       const int n = qMin(now.data.size(), before.data.size());
       const uchar *pn = reinterpret_cast<const uchar *>(now.data.constData());
       const uchar *pb = reinterpret_cast<const uchar *>(before.data.constData());
-      const char *idle = i < m_changed.size() ? m_changed[i].constData() : nullptr;
+      /* Only what changed by itself rules a value out: the other player's
+       * health changed in the earlier steps too */
+      const char *idle = i < m_idleChanged.size() ? m_idleChanged[i].constData() : nullptr;
 
       for (quint8 type = 0; type < FsHealth::TypeCount; type++)
       {
@@ -573,7 +581,7 @@ void FsLearner::guideHit(const FsSnapshot &snapshot, int victim)
 
   /* Anything that changed while only hits happened is not a stock count, a
    * round counter or a "who won" value */
-  markChanges(m_guidePrev, snapshot);
+  markChanges(m_guidePrev, snapshot, m_changed);
   m_guidePrev = snapshot;
 }
 

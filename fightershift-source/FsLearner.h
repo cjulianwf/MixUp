@@ -120,6 +120,17 @@ public:
   /// Guided setup. A calm moment of a fight; then, while the controllers are left
   /// alone, a few more moments (anything that changes then is not health or
   /// stocks); then moments right after one player was hit a few times.
+  /// The setup bot reloaded the fight: compare the next hits with this, without
+  /// counting the jump back as something that changed by itself
+  void guideBase(const FsSnapshot &snapshot) { m_guidePrev = snapshot; }
+  /// The setup bot: this player's health list went wrong (a step with no hit
+  /// started it), so the next hit on them starts it again
+  void guideForget(int player)
+  {
+    m_hpInit[player - 1] = false;
+    m_hp[player - 1].clear();
+    m_hpMiss[player - 1].clear();
+  }
   void guideCalm(const FsSnapshot &snapshot);
   void guideIdle(const FsSnapshot &snapshot);
   void guideHit(const FsSnapshot &snapshot, int victim);
@@ -152,10 +163,11 @@ private:
   QVector<quint8> m_ctrMiss[2];
   /* Guided setup */
   bool changedDuringGuide(quint32 addr) const;
-  void markChanges(const FsSnapshot &a, const FsSnapshot &b);
+  void markChanges(const FsSnapshot &a, const FsSnapshot &b, QVector<QByteArray> &into);
   bool m_guided = false;
   FsSnapshot m_guidePrev;
   QVector<QByteArray> m_changed; /* per snapshot region: 1 where a byte changed during the guided steps */
+  QVector<QByteArray> m_idleChanged; /* ...while nobody was touching anything */
   bool m_hpInit[2] = { false, false };
   QVector<FsHealth> m_hp[2];
   QVector<quint8> m_hpMiss[2];

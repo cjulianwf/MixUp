@@ -7,8 +7,9 @@ list below. You can name a file anything; Mix-Up shows the name without the
 "(USA)" style tags.
 
 The first time each game is played, Mix-Up runs a short one-time setup for it:
-you play to character select and press F9, then tell it who won a few rounds
-with F5 / F6. After that, the game is fully automatic.
+you play to character select and press F9, start one fight and press F9 again,
+and Mix-Up plays the fights itself to learn how they end. After that, the game
+is fully automatic.
 
 Formats
  - GameCube : .rvz .iso .gcm .gcz .ciso   (Dolphin core)

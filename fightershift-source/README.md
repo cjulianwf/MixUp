@@ -28,33 +28,39 @@ Put a picture of each game's box in the **boxart** folder, named like the game
 .bmp .webp). The Start Game page shows it on that game's button. Games with no
 picture show a card with their name. `boxart/README.txt` explains the naming.
 
-### First time with each game (one-time setup, a few minutes per game)
-The program can't know where each game keeps its menus or round results, so it
-learns them from you once, then never asks again:
+### First time with each game (one-time setup)
+Games that come with built-in rules only need step 1. For the others:
 
 1. **Menus.** Play the game by hand through its menus to the character select
    screen of a 2-player Versus match, then press **F9**. The program records
    those button presses and replays them automatically from now on, so every
    later round starts at character select.
-2. **Health.** Start a fight and follow the bar at the top: press **F9** while
-   nobody is being hit and let go of both controllers for 3 seconds, then
-   Player 1 hits Player 2 a few times (F9), Player 2 hits Player 1 a few times
-   (F9), and once more each way. No knockouts, and only the named player hits.
-   This shows the program where each player's health and stocks are.
-3. **Who won.** Fight a few rounds. The moment each round ends and the result
-   shows, press **F5** if Player 1 won or **F6** if Player 2 won. After about
-   3 to 6 wins for each player the program has figured out where the result lives.
+2. **Start one fight.** Pick any two characters and a stage, start the fight,
+   and press **F9** the moment it begins. Then put both controllers down.
+3. **Mix-Up plays the fights itself.** It goes back to that moment again and
+   again at fast speed, with one player attacking while the other stands still:
+   first to find each player's health, then a dozen knockouts with the winner
+   chosen by Mix-Up, so every result it learns from is exact. It works out
+   whether the game plays rounds or stocks, checks itself with 4 fresh fights,
+   measures the game's speed, and shows "set up" when it's done (usually a few
+   minutes). Don't touch the controllers while it plays.
+
+If the automatic setup can't finish a game (for example nobody ever gets
+knocked out), it says why and falls back to the setup by hand: the F9 health
+steps, then **F5** / **F6** after each round. `mixup.ini` with
+`[setup]` `bot=false` always uses the setup by hand.
 
 After setup there is nothing to press: pick characters, fight, and when the
 round ends it scores it and switches to the next game.
 
 Setup is saved in the **profiles** folder (one small file per game). Delete a
-game's file there to redo its setup.
+game's file there to redo its setup. Send those files in to have a game's rules
+built into Mix-Up for everyone.
 
 ### Keys
 | Key | When | What |
 |-----|------|------|
-| F9 | setup | I'm at character select / done with this health step |
+| F9 | setup | I'm at character select / the fight has started / done with this health step |
 | F5 / F6 | setup | Player 1 / Player 2 won the round |
 | F7 | setup | Undo my last F5 / F6 (pressed the wrong one) |
 | F10 | playing | It switched too early (teaches it not to) |
@@ -65,7 +71,7 @@ game's file there to redo its setup.
 ## If something is off
 - **Switched in the middle of a fight:** press F10 right away, then keep playing.
   It forgets what fooled it. If it keeps happening, delete that game's file in
-  `profiles` and run setup again with more careful F5/F6 timing.
+  `profiles` and run the setup again.
 - **Never switches:** the learned result didn't work. Use F5/F6 to move on and
   redo the setup for that game (delete its profile file).
 - **Menu replay lands on the wrong screen:** redo the menu part of setup (delete
@@ -93,9 +99,9 @@ GameCube games use derailleur's speed settings (Skip EFB copy to RAM on, normal
 texture cache accuracy). Every 10 seconds `mixup.log` records the real speed:
 about 60 frames per second is full speed.
 
-## Tip for the "who won" setup
+## Tip for the setup by hand
 
-While the program learns who wins a game, pick **different characters, sides and stages** each round. The more varied the rounds, the better it learns, and the more reliably it works for any matchup later.
+If a game is set up by hand (F5 / F6), pick **different characters, sides and stages** each round. The more varied the rounds, the better it learns.
 
 ## Fast loading
 

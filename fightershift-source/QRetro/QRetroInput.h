@@ -147,6 +147,13 @@ public:
   bool forcedButton(unsigned id) const;
   void setForcedButton(unsigned id, bool value);
 
+  /**
+   * Program control of the whole pad (Mix-Up's setup bot): while on, the real
+   * controller is ignored and these buttons and left stick are reported.
+   */
+  void setOverride(bool on, uint16_t mask = 0, int16_t lx = 0, int16_t ly = 0);
+  bool overridden(void) const { return m_Override; }
+
   bool digitalPadToAnalogStick(void);
   void setDigitalPadToAnalogStick(bool on);
 
@@ -218,6 +225,9 @@ private:
   bool m_HasAxisRemap = false; // when false, axes are read directly
   AxisRemap m_AxisRemap[2][2] = {}; // [destIndex][destId] -> source axis + sign
   uint16_t m_ForcedButtons = 0;
+  bool m_Override = false;
+  uint16_t m_OverrideMask = 0;
+  int16_t m_OverrideStick[2] = { 0, 0 };
   uint16_t m_Turbo = 0;
   bool m_TurboPhase = false;
   bool m_DigitalPadToAnalogStick = false;

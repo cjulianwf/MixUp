@@ -23,6 +23,11 @@ void QRetroInputJoypad::poll(void)
         m_Buttons[i] = 0;
   }
 
+  /* The whole pad under program control: the real controller doesn't count */
+  if (m_Override)
+    for (int i = 0; i <= RETRO_DEVICE_ID_JOYPAD_R3; i++)
+      m_Buttons[i] = ((m_OverrideMask >> i) & 1) ? 32767 : 0;
+
   /* Handle programmatically forced buttons */
   if (m_ForcedButtons)
     for (int i = 0; i <= RETRO_DEVICE_ID_JOYPAD_R3; i++)
@@ -205,6 +210,18 @@ bool QRetroInputJoypad::forcedButton(unsigned id) const
   return m_ForcedButtons & (1u << id);
 }
 
+void QRetroInputJoypad::setOverride(bool on, uint16_t mask, int16_t lx, int16_t ly)
+{
+  m_OverrideMask = mask;
+  m_OverrideStick[RETRO_DEVICE_ID_ANALOG_X] = lx;
+  m_OverrideStick[RETRO_DEVICE_ID_ANALOG_Y] = ly;
+  /* Handing back: nothing stays held until the player presses it again */
+  if (m_Override && !on)
+    for (int i = 0; i <= RETRO_DEVICE_ID_JOYPAD_R3; i++)
+      m_Buttons[i] = 0;
+  m_Override = on;
+}
+
 void QRetroInputJoypad::setForcedButton(unsigned id, bool value)
 {
   if (id > RETRO_DEVICE_ID_JOYPAD_R3)
@@ -236,6 +253,9 @@ int16_t QRetroInputJoypad::analogStick(unsigned index, unsigned id)
 {
   if (index > RETRO_DEVICE_INDEX_ANALOG_RIGHT || id > RETRO_DEVICE_ID_ANALOG_Y)
     return 0;
+
+  if (m_Override)
+    return index == RETRO_DEVICE_INDEX_ANALOG_LEFT ? m_OverrideStick[id] : 0;
 
   /* A held button driving this axis overrides the stick */
   if (m_HasButtonAxis)
