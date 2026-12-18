@@ -14,6 +14,27 @@ QString fs_match_key(const QString &name)
   return key;
 }
 
+FsGameStyle fs_game_style(const QString &matchKey)
+{
+  /* Listed in roms_readme.txt too ("How each game is won") */
+  static const struct
+  {
+    const char *key;
+    FsGameStyle style;
+  } styles[] = {
+    { "supersmashbros", FsStyleDamage },
+    { "supersmashbrosmelee", FsStyleDamage },
+    { "supersmashbrosbrawl", FsStyleDamage },
+    { "cartoonnetworkpunchtimeexplosionxl", FsStyleDamage },
+    { "digimonrumblearena2", FsStyleStocks },
+    { "dreamworksshreksuperslam", FsStylePoints },
+  };
+  for (const auto &s : styles)
+    if (matchKey == QLatin1String(s.key))
+      return s.style;
+  return FsStyleUnknown;
+}
+
 QVector<FsCatalogGame> fs_catalog()
 {
   QVector<FsCatalogGame> games;

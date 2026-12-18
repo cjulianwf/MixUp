@@ -225,6 +225,7 @@ private:
     BotLoading,   // going back to it
     BotSettle,    // a few idle frames after going back
     BotIdle,      // hands off: what changes by itself isn't health
+    BotMove,      // one player walks right then left: where each player stands
     BotHit,       // one player attacks, the other stands still
     BotPrime,     // the loser lands a hit first (rounds or stocks?)
     BotFight,     // the winner attacks until the loser's health runs out
@@ -239,6 +240,12 @@ private:
   void botRelease(QRetroInputJoypad *pads);
   bool botOut(int player);
   void botSteer(int target, quint32 frame);
+  int botSide(int player);
+  double botDistance();
+  void botWeaken(int player);
+  void botStockScan(int loser, const FsSnapshot &before, const FsSnapshot &after);
+  int botStocksLeft(int player);
+  void botLastStock(int player);
   double botHealth(int player);
   void botSaveState();  // GUI thread
   void botLoadState();  // GUI thread
@@ -268,7 +275,8 @@ private:
   double m_botSteerHp = 0;
   int m_botRun = 0;
   int m_botHitStep = 0;
-  int m_botHits[2] = { 0, 0 }; // health steps that landed on [0] P1, [1] P2
+  int m_botHits[2] = { 0, 0 };
+  int m_botHitSteps = 0; // health steps that landed on [0] P1, [1] P2
   int m_botTries = 0;
   int m_botType = -1; // -1 not known yet, 0 rounds, 1 stocks
   bool m_botAlive = false;
@@ -280,6 +288,19 @@ private:
   FsSnapshot m_botSnap;
   quint32 m_botSnapFrame = 0;
   QVector<FsHealth> m_botHp[2];
+  QVector<FsHealth> m_botPos[2];
+  bool m_botDamage = false;
+  int m_botStyle = 0;  // FsGameStyle from the catalog          // Smash-style: damage goes up, stocks are lost off the stage
+  QVector<FsCandidate> m_botStock[2]; // each player's stock count, as far as known
+  int m_botStockKOs[2] = { 0, 0 };    // knockouts it was narrowed with
+  bool m_botStockScanned = false;
+  FsSnapshot m_botPreKO;
+  quint32 m_botWeakenAt = 0; // each player's position, paired: [0][i] and [1][i] are the same field
+  int m_botMoveTest = 0;
+  bool m_botClose = false;
+  double m_botD0 = 0, m_botBestD = 0;
+  quint32 m_botBestFrame = 0;
+  FsSnapshot m_botMoveA, m_botMoveB;
   int m_botVerifyRun = 0;
   int m_botVerifyOk = 0;
   int m_botVerifyBad = 0;

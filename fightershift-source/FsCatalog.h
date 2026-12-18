@@ -13,6 +13,17 @@ struct FsCatalogGame
   bool tested = false;
 };
 
+/// How a game's versus match is won, where it is known. The setup bot uses it;
+/// for any game not listed it works this out by itself.
+enum FsGameStyle
+{
+  FsStyleUnknown = 0,
+  FsStyleStocks,  // health bars and a number of stocks (lives)
+  FsStyleDamage,  // damage percent goes up; stocks are lost off the stage (Smash)
+  FsStylePoints   // won on points or by a timer: no knockout ends it
+};
+FsGameStyle fs_game_style(const QString &matchKey);
+
 /// Every game in the bundled roms list, in its order
 QVector<FsCatalogGame> fs_catalog();
 

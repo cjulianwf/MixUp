@@ -38,12 +38,16 @@ Games that come with built-in rules only need step 1. For the others:
 2. **Start one fight.** Pick any two characters and a stage, start the fight,
    and press **F9** the moment it begins. Then put both controllers down.
 3. **Mix-Up plays the fights itself.** It goes back to that moment again and
-   again at fast speed, with one player attacking while the other stands still:
-   first to find each player's health, then a dozen knockouts with the winner
-   chosen by Mix-Up, so every result it learns from is exact. It works out
+   again at fast speed. It finds where each player stands (so it always walks
+   toward the other one), then each player's health (or damage percent, in
+   Smash-style games), then plays a dozen knockouts with the winner chosen by
+   Mix-Up, so every result it learns from is exact. To keep each knockout
+   short it leaves the loser one hit's worth of health (or sets their damage
+   high), and in stock games it finds the stock count and sets it to 1. It works out
    whether the game plays rounds or stocks, checks itself with 4 fresh fights,
    measures the game's speed, and shows "set up" when it's done (usually a few
-   minutes). Don't touch the controllers while it plays.
+   minutes). Don't touch the controllers while it plays. `roms/README.txt`
+   lists which games use stocks, damage percent or points.
 
 If the automatic setup can't finish a game (for example nobody ever gets
 knocked out), it says why and falls back to the setup by hand: the F9 health

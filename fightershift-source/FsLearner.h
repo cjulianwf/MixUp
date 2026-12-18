@@ -130,7 +130,16 @@ public:
     m_hpInit[player - 1] = false;
     m_hp[player - 1].clear();
     m_hpMiss[player - 1].clear();
+    m_dmg[player - 1].clear();
   }
+  /// Damage found by the setup bot's hit steps: numbers that went UP for the
+  /// player being hit (Smash-style percent)
+  const QVector<FsHealth> &damage(int player) const { return m_dmg[player - 1]; }
+  /// The setup bot: `player` held right between a and b, then left between b
+  /// and c. Numbers that went up, then down, are that player's position.
+  void moveTest(int player, const FsSnapshot &a, const FsSnapshot &b, const FsSnapshot &c);
+  int positionCount(int player) const { return m_posInit[player - 1] ? m_pos[player - 1].size() : -1; }
+  const QVector<FsHealth> &positions(int player) const { return m_pos[player - 1]; }
   void guideCalm(const FsSnapshot &snapshot);
   void guideIdle(const FsSnapshot &snapshot);
   void guideHit(const FsSnapshot &snapshot, int victim);
@@ -168,6 +177,9 @@ private:
   FsSnapshot m_guidePrev;
   QVector<QByteArray> m_changed; /* per snapshot region: 1 where a byte changed during the guided steps */
   QVector<QByteArray> m_idleChanged; /* ...while nobody was touching anything */
+  bool m_posInit[2] = { false, false };
+  QVector<FsHealth> m_pos[2];
+  QVector<FsHealth> m_dmg[2];
   bool m_hpInit[2] = { false, false };
   QVector<FsHealth> m_hp[2];
   QVector<quint8> m_hpMiss[2];

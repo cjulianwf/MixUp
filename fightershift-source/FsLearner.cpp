@@ -23,6 +23,9 @@ void FsLearner::reset()
   {
     fresh.m_hpInit[r] = m_hpInit[r];
     fresh.m_hp[r] = m_hp[r];
+    fresh.m_dmg[r] = m_dmg[r];
+    fresh.m_pos[r] = m_pos[r];
+    fresh.m_posInit[r] = m_posInit[r];
     fresh.m_hpMiss[r] = QVector<quint8>(m_hp[r].size(), 0);
   }
   *this = fresh;
@@ -516,6 +519,72 @@ void FsLearner::guideCalm(const FsSnapshot &snapshot)
     m_hpInit[r] = false;
     m_hp[r].clear();
     m_hpMiss[r].clear();
+    m_dmg[r].clear();
+  }
+}
+
+void FsLearner::moveTest(int player, const FsSnapshot &a, const FsSnapshot &b, const FsSnapshot &c)
+{
+  const int p = player - 1;
+  const int other = 1 - p;
+  auto movedRightLeft = [](double va, double vb, double vc) {
+    return va == va && vb == vb && vc == vc && qAbs(vb) < 1e7 &&
+           vb > va + 1e-3 && vc < vb - 1e-3;
+  };
+
+  if (!m_posInit[p])
+  {
+    for (int i = 0; i < a.size() && i < b.size() && i < c.size(); i++)
+    {
+      const int n = qMin(a[i].data.size(), qMin(b[i].data.size(), c[i].data.size()));
+      const uchar *pa = reinterpret_cast<const uchar *>(a[i].data.constData());
+      const uchar *pb = reinterpret_cast<const uchar *>(b[i].data.constData());
+      const uchar *pc = reinterpret_cast<const uchar *>(c[i].data.constData());
+      const char *idle = i < m_idleChanged.size() && m_idleChanged[i].size() >= n
+                           ? m_idleChanged[i].constData() : nullptr;
+
+      /* Positions are floats or 16-bit numbers; single bytes are too short */
+      for (quint8 type = FsHealth::U16BE; type < FsHealth::TypeCount; type++)
+      {
+        const int size = FsHealth::size(type);
+        for (int k = 0; k + size <= n; k += size)
+        {
+          if (idle)
+          {
+            bool moved = false;
+            for (int j = 0; j < size; j++)
+              moved |= idle[k + j] != 0;
+            if (moved)
+              continue;
+          }
+          if (movedRightLeft(FsHealth::read(pa + k, type), FsHealth::read(pb + k, type),
+                             FsHealth::read(pc + k, type)))
+            m_pos[p].append({ a[i].start + static_cast<quint32>(k), type });
+        }
+      }
+    }
+    m_posInit[p] = true;
+  }
+  else
+  {
+    QVector<FsHealth> kept;
+    for (const FsHealth &h : m_pos[p])
+      if (movedRightLeft(valueAt(a, h.addr, h.type), valueAt(b, h.addr, h.type), valueAt(c, h.addr, h.type)))
+        kept.append(h);
+    m_pos[p] = kept;
+  }
+
+  /* The other player stood still: their position didn't change */
+  if (m_posInit[other])
+  {
+    QVector<FsHealth> kept;
+    for (const FsHealth &h : m_pos[other])
+    {
+      const double va = valueAt(a, h.addr, h.type);
+      if (va == va && va == valueAt(b, h.addr, h.type) && va == valueAt(c, h.addr, h.type))
+        kept.append(h);
+    }
+    m_pos[other] = kept;
   }
 }
 
@@ -536,6 +605,12 @@ void FsLearner::guideHit(const FsSnapshot &snapshot, int victim)
   /* The victim's health went down; the other player's stayed put */
   if (!m_hpInit[v])
   {
+    /* Positions (found by the setup bot) change as players walk: not health */
+    QSet<quint32> posBytes;
+    for (int r = 0; r < 2; r++)
+      for (const FsHealth &h : m_pos[r])
+        for (int j = 0; j < FsHealth::size(h.type); j++)
+          posBytes.insert(h.addr + static_cast<quint32>(j));
     for (int i = 0; i < snapshot.size() && i < m_guidePrev.size(); i++)
     {
       const FsRegion &now = snapshot[i];
@@ -560,24 +635,43 @@ void FsLearner::guideHit(const FsSnapshot &snapshot, int victim)
             continue;
           const double a = FsHealth::read(pb + k, type);
           const double b = FsHealth::read(pn + k, type);
-          if (a == a && b == b && b < a && a > 0)
+          if (a == a && b == b && b < a && a > 0 &&
+              !posBytes.contains(now.start + static_cast<quint32>(k)))
           {
             m_hp[v].append({ now.start + static_cast<quint32>(k), type });
             m_hpMiss[v].append(0);
           }
+          /* Damage that goes up when hit (Smash-style percent) */
+          else if (a == a && b == b && b > a && a >= 0 && b < 100000 &&
+                   !posBytes.contains(now.start + static_cast<quint32>(k)))
+            m_dmg[v].append({ now.start + static_cast<quint32>(k), type });
         }
       }
     }
     m_hpInit[v] = true;
   }
   else
+  {
     fs_filter(m_hp[v], m_hpMiss[v], false, [&](const FsHealth &h) {
       return valueAt(snapshot, h.addr, h.type) < valueAt(m_guidePrev, h.addr, h.type);
     });
+    QVector<FsHealth> kept;
+    for (const FsHealth &h : m_dmg[v])
+      if (valueAt(snapshot, h.addr, h.type) > valueAt(m_guidePrev, h.addr, h.type))
+        kept.append(h);
+    m_dmg[v] = kept;
+  }
   if (m_hpInit[other])
+  {
     fs_filter(m_hp[other], m_hpMiss[other], false, [&](const FsHealth &h) {
       return valueAt(snapshot, h.addr, h.type) == valueAt(m_guidePrev, h.addr, h.type);
     });
+    QVector<FsHealth> kept;
+    for (const FsHealth &h : m_dmg[other])
+      if (valueAt(snapshot, h.addr, h.type) == valueAt(m_guidePrev, h.addr, h.type))
+        kept.append(h);
+    m_dmg[other] = kept;
+  }
 
   /* Anything that changed while only hits happened is not a stock count, a
    * round counter or a "who won" value */

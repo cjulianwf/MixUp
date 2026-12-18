@@ -197,3 +197,21 @@ Notes
    mupen64plus_next_libretro.dll and Dreamcast needs flycast_libretro.dll
    in "cores".
  - To redo a game's setup, delete its file in the "profiles" folder.
+
+How each game is won (for the automatic setup)
+ Mix-Up's setup bot works this out by itself for every game. For these it
+ already knows, so it goes straight to the right method:
+ - Stocks with damage percent (knocked off the stage, like Smash): the bot
+   sets the loser's damage high so one hit launches them, and finds the
+   stock count:
+     Super Smash Bros. (N64), Super Smash Bros. Melee, Super Smash Bros.
+     Brawl, Cartoon Network - Punch Time Explosion XL
+ - Stocks with health bars: the bot empties a health bar per stock and
+   finds the stock count:
+     Digimon Rumble Arena 2
+ - Won on points, not knockouts: the bot can't set these up, so they use
+   the setup by hand (F5 / F6 after each match):
+     DreamWorks Shrek - SuperSlam
+ Every other game is checked during setup: if only the loser's health comes
+ back after a knockout, it is a stock game; if both players' health comes
+ back, it plays rounds.

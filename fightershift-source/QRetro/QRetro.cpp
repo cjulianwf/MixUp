@@ -601,7 +601,8 @@ void QRetro::setImagePtr(const void *data, unsigned width, unsigned height, unsi
     /* Fast-forwarding, present only at screen refresh rate or if requested */
     if (m_FastForwarding && !m_GrabRequested.load())
     {
-      const double hz = m_ScreenRefreshRate > 0.0 ? m_ScreenRefreshRate.load() : 60.0;
+      const double hz = m_FastForwardPresentHz.load() > 0.0 ? m_FastForwardPresentHz.load()
+                        : m_ScreenRefreshRate > 0.0 ? m_ScreenRefreshRate.load() : 60.0;
       const qint64 now = m_Stats.clock.nsecsElapsed();
 
       if (now - m_Stats.lastPresentNs < static_cast<qint64>(1e9 / hz))

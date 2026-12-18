@@ -22,16 +22,23 @@
 #include "FsGame.h"
 
 #include <QDir>
+#include <QHash>
+#include <QtEndian>
+#include <cstring>
 #include <QRandomGenerator>
 #include <QSettings>
 #include <QRetroAudio.h>
+#include "FsCatalog.h"
 
 #define FS_BOT_SETTLE 20          // idle frames after the fight is reloaded
 #define FS_BOT_IDLE 180           // hands-off frames at the start (timers, animations)
-#define FS_BOT_HIT_FRAMES 240     // one health step: 4 s of attacking
-#define FS_BOT_APPROACH 120       // frames spent walking toward the other player first
+#define FS_BOT_HIT_FRAMES 360     // one health step: 6 s of walking over and attacking
+#define FS_BOT_APPROACH 180       // frames spent walking toward the other player first
+#define FS_BOT_APPROACH_MAX 900   // walking over takes at most 15 s
+#define FS_BOT_ATTACK_FRAMES 150  // then attack this long
 #define FS_BOT_NO_DAMAGE 180      // no damage for 3 s: try the other direction
 #define FS_BOT_HIT_STEPS 6        // three each way
+#define FS_BOT_HIT_STEPS_MAX 24   // at most this many attempts in all
 #define FS_BOT_PRIME_MAX 420      // the loser gets this long to land a hit first
 #define FS_BOT_FIGHT_MAX 6000     // a knockout should come within 100 s
 #define FS_BOT_LABEL_AFTER 90     // the result is read 1.5 s after the knockout
@@ -42,6 +49,51 @@
 #define FS_BOT_VERIFY_MAX 18000   // a check fight that hasn't finished in 5 minutes doesn't count
 #define FS_BOT_SPEED_FRAMES 1200  // 20 s of the first check fight at normal speed, to measure it
 #define FS_BOT_SLOW_FPS 57.0
+#define FS_BOT_MOVE_FRAMES 40     // a movement test: hold right this long, then left
+#define FS_BOT_MOVE_TESTS 4       // two each
+#define FS_BOT_WEAKEN_MAX 16      // health values per player the bot may write to
+#define FS_BOT_WEAKEN_SHARE 0.03  // what is left of the loser's health: one hit's worth
+
+/* The same number for both players: each player's data is laid out the same
+ * way, one player's a fixed distance after the other's. The distance most of
+ * the candidate pairs share is that layout; the pairs at it are the real ones. */
+static void fs_pair(const QVector<FsHealth> &a, const QVector<FsHealth> &b,
+                    QVector<FsHealth> *outA, QVector<FsHealth> *outB)
+{
+  QHash<qint64, int> votes;
+
+  if (a.size() * static_cast<qint64>(b.size()) > 4000000)
+    return; /* too many to pair up */
+  for (const FsHealth &x : a)
+    for (const FsHealth &y : b)
+      if (x.type == y.type && x.addr != y.addr)
+      {
+        const qint64 d = static_cast<qint64>(y.addr) - x.addr;
+        if (qAbs(d) <= 0x10000)
+          votes[d]++;
+      }
+  if (votes.isEmpty())
+    return;
+
+  qint64 best = 0;
+  int bestVotes = 0;
+  for (auto it = votes.constBegin(); it != votes.constEnd(); ++it)
+    if (it.value() > bestVotes || (it.value() == bestVotes && qAbs(it.key()) < qAbs(best)))
+    {
+      best = it.key();
+      bestVotes = it.value();
+    }
+
+  outA->clear();
+  outB->clear();
+  for (const FsHealth &x : a)
+    for (const FsHealth &y : b)
+      if (x.type == y.type && static_cast<qint64>(y.addr) - x.addr == best)
+      {
+        outA->append(x);
+        outB->append(y);
+      }
+}
 
 bool FsGame::botEnabled() const
 {
@@ -58,6 +110,7 @@ void FsGame::botBegin()
   m_botRun = 0;
   m_botHitStep = 0;
   m_botHits[0] = m_botHits[1] = 0;
+  m_botHitSteps = 0;
   m_botTries = 0;
   m_botType = -1;
   m_botVerifyFails = 0;
@@ -65,6 +118,18 @@ void FsGame::botBegin()
   m_fightState.clear();
   m_botHp[0].clear();
   m_botHp[1].clear();
+  m_botPos[0].clear();
+  m_botPos[1].clear();
+  m_botMoveTest = 0;
+  m_botDamage = false;
+  m_botStock[0].clear();
+  m_botStock[1].clear();
+  m_botStockKOs[0] = m_botStockKOs[1] = 0;
+  m_botWeakenAt = 0;
+  m_botPreKO.clear();
+  m_botStyle = fs_game_style(fs_match_key(m_rom.name));
+  if (m_botStyle == FsStyleStocks || m_botStyle == FsStyleDamage)
+    m_botType = 1; /* known: no need to find out */
   emit logMessage("auto setup: waiting for the player to start a fight and press F9");
   botStatus();
 }
@@ -90,6 +155,10 @@ void FsGame::botStatus()
            "the fights by itself and tells you when it's done (about 5 to 10 minutes).";
     break;
   case BotIdle:
+  case BotMove:
+    text = "AUTO SETUP - Finding where each player stands.  Hands off the controllers, "
+           "Mix-Up is playing.";
+    break;
   case BotHit:
     text = QString("AUTO SETUP - Finding each player's health (%1 of %2).  Hands off the "
                    "controllers, Mix-Up is playing.").arg(qMin(m_botHitStep + 1, FS_BOT_HIT_STEPS))
@@ -146,7 +215,11 @@ void FsGame::botPads(QRetroInputJoypad *pads, int attacker, quint32 frame)
     /* Player 1 starts on the left in almost every fighting game. When no
      * damage has been done for a while, the players have probably swapped
      * sides: m_botFlip turns "toward" around. */
-    const bool towardRight = (port == 0) != m_botFlip;
+    bool towardRight = (port == 0) != m_botFlip;
+    /* Better: where the players are now, when that is known */
+    const int side = botSide(port + 1);
+    if (side != 0)
+      towardRight = side > 0;
 
     switch (m_botDir)
     {
@@ -203,6 +276,147 @@ void FsGame::botSteer(int target, quint32 frame)
   }
 }
 
+/* +1: the other player is to this player's right; -1: to the left; 0: not known */
+int FsGame::botSide(int player)
+{
+  const QVector<FsHealth> &mine = m_botPos[player - 1];
+  const QVector<FsHealth> &theirs = m_botPos[2 - player];
+  int votes = 0;
+
+  for (int i = 0; i < mine.size() && i < theirs.size(); i++)
+  {
+    const double a = readHealth(mine[i]);
+    const double b = readHealth(theirs[i]);
+    if (a == a && b == b && a != b)
+      votes += b > a ? 1 : -1;
+  }
+  return votes > 0 ? 1 : votes < 0 ? -1 : 0;
+}
+
+/* How far apart the players are, in the game's own units; -1 if not known */
+double FsGame::botDistance()
+{
+  for (int pass = 0; pass < 2; pass++)
+    for (int i = 0; i < m_botPos[0].size() && i < m_botPos[1].size(); i++)
+    {
+      const FsHealth &a = m_botPos[0][i];
+      /* Floats first: a 16-bit half of a float isn't a distance */
+      if (pass == 0 && a.type != FsHealth::F32BE && a.type != FsHealth::F32LE)
+        continue;
+      const double x = readHealth(a);
+      const double y = readHealth(m_botPos[1][i]);
+      if (x == x && y == y)
+        return qAbs(x - y);
+    }
+  return -1;
+}
+
+/* The player's idea (Juju's): leave the loser one hit's worth of health, so
+ * the next hit is a real knockout that the game handles itself */
+void FsGame::botWeaken(int player)
+{
+  const QVector<FsHealth> &list = m_botHp[player - 1];
+
+  if (list.isEmpty() || list.size() > FS_BOT_WEAKEN_MAX)
+    return;
+  /* Floats first, then 16-bit, then single bytes, and never two writes to
+   * the same bytes: a 16-bit number can be half of a float */
+  QVector<FsHealth> order;
+  for (quint8 type : { quint8(FsHealth::F32BE), quint8(FsHealth::F32LE), quint8(FsHealth::U16BE),
+                       quint8(FsHealth::U16LE), quint8(FsHealth::U8) })
+    for (const FsHealth &h : list)
+      if (h.type == type)
+        order.append(h);
+  QSet<quint32> written;
+  auto overlaps = [&](const FsHealth &h) {
+    for (int j = 0; j < FsHealth::size(h.type); j++)
+      if (written.contains(h.addr + static_cast<quint32>(j)))
+        return true;
+    for (int j = 0; j < FsHealth::size(h.type); j++)
+      written.insert(h.addr + static_cast<quint32>(j));
+    return false;
+  };
+
+  if (m_botDamage)
+  {
+    /* Smash-style: damage so high that the next hit sends them flying */
+    for (const FsHealth &h : order)
+    {
+      if (overlaps(h))
+        continue;
+      const double v = readHealth(h);
+      uchar bytes[4] = { 0, 0, 0, 0 };
+      if (!(v == v))
+        continue;
+      if (h.type == FsHealth::U8 && v < 250)
+        bytes[0] = 250;
+      else if ((h.type == FsHealth::U16BE || h.type == FsHealth::U16LE) && v < 300)
+      {
+        if (h.type == FsHealth::U16BE)
+          qToBigEndian(static_cast<quint16>(300), bytes);
+        else
+          qToLittleEndian(static_cast<quint16>(300), bytes);
+      }
+      else if ((h.type == FsHealth::F32BE || h.type == FsHealth::F32LE) && v < 300)
+      {
+        const float f = 300.0f;
+        quint32 bits = 0;
+        std::memcpy(&bits, &f, 4);
+        if (h.type == FsHealth::F32BE)
+          qToBigEndian(bits, bytes);
+        else
+          qToLittleEndian(bits, bytes);
+      }
+      else
+        continue;
+      m_core->memory().writeBuffer(bytes, h.addr, static_cast<size_t>(FsHealth::size(h.type)));
+    }
+    return;
+  }
+  /* Read them all first: some overlap (a 16-bit number and its low byte) */
+  QVector<double> now;
+  for (const FsHealth &h : order)
+    now.append(readHealth(h));
+  for (int i = 0; i < order.size(); i++)
+  {
+    const FsHealth &h = order[i];
+    const double v = now[i];
+    if (overlaps(h))
+      continue;
+    if (!(v == v) || v <= 0)
+      continue;
+
+    uchar bytes[4] = { 0, 0, 0, 0 };
+    switch (h.type)
+    {
+    case FsHealth::U8:
+      bytes[0] = static_cast<uchar>(qMax(1.0, std::ceil(v * FS_BOT_WEAKEN_SHARE)));
+      break;
+    case FsHealth::U16BE:
+      qToBigEndian(static_cast<quint16>(qMax(1.0, std::ceil(v * FS_BOT_WEAKEN_SHARE))), bytes);
+      break;
+    case FsHealth::U16LE:
+      qToLittleEndian(static_cast<quint16>(qMax(1.0, std::ceil(v * FS_BOT_WEAKEN_SHARE))), bytes);
+      break;
+    case FsHealth::F32BE:
+    case FsHealth::F32LE:
+    {
+      const float f = static_cast<float>(v * FS_BOT_WEAKEN_SHARE);
+      quint32 bits = 0;
+      std::memcpy(&bits, &f, 4);
+      if (h.type == FsHealth::F32BE)
+        qToBigEndian(bits, bytes);
+      else
+        qToLittleEndian(bits, bytes);
+      break;
+    }
+    default:
+      continue;
+    }
+    m_core->memory().writeBuffer(bytes, h.addr, static_cast<size_t>(FsHealth::size(h.type)));
+  }
+}
+
 void FsGame::botRelease(QRetroInputJoypad *pads)
 {
   for (int port = 0; port < 2; port++)
@@ -238,7 +452,85 @@ double FsGame::botHealth(int player)
     if (v == v)
       sum += v;
   }
-  return sum;
+  /* Damage goes up when hit: as "health", lower is worse either way */
+  return m_botDamage ? -sum : sum;
+}
+
+/* After a knockout in a stock game: the loser's bytes that went down by one
+ * (the stock count), narrowed with every knockout */
+void FsGame::botStockScan(int loser, const FsSnapshot &before, const FsSnapshot &after)
+{
+  QVector<FsCandidate> &list = m_botStock[loser - 1];
+
+  if (before.isEmpty() || after.isEmpty())
+    return;
+  if (m_botStockKOs[loser - 1] == 0)
+  {
+    list.clear();
+    for (int i = 0; i < before.size() && i < after.size(); i++)
+    {
+      const int n = qMin(before[i].data.size(), after[i].data.size());
+      const uchar *pb = reinterpret_cast<const uchar *>(before[i].data.constData());
+      const uchar *pa = reinterpret_cast<const uchar *>(after[i].data.constData());
+      for (int k = 0; k < n; k++)
+        if (pb[k] >= 1 && pb[k] <= 9 && pa[k] + 1 == pb[k])
+          list.append({ before[i].start + static_cast<quint32>(k), pa[k] });
+      if (list.size() > 200000)
+        break;
+    }
+  }
+  else
+  {
+    QVector<FsCandidate> kept;
+    for (const FsCandidate &c : list)
+    {
+      const int b = FsLearner::byteAt(before, c.addr);
+      const int a = FsLearner::byteAt(after, c.addr);
+      if (b >= 1 && a + 1 == b)
+        kept.append({ c.addr, static_cast<quint8>(a) });
+    }
+    list = kept;
+  }
+  m_botStockKOs[loser - 1]++;
+  emit logMessage(QString("auto setup: stock count, %1 possible values for Player %2 after %3 knockouts")
+    .arg(list.size()).arg(loser).arg(m_botStockKOs[loser - 1]));
+}
+
+/* 0: no stocks left, 1: some left, -1: not known */
+int FsGame::botStocksLeft(int player)
+{
+  const QVector<FsCandidate> &list = m_botStock[player - 1];
+  int zero = 0, read = 0;
+
+  if (list.isEmpty() || list.size() > 2000)
+    return -1;
+  for (const FsCandidate &c : list)
+  {
+    quint8 v = 0;
+    if (!m_core->memory().readValue<quint8>(&v, c.addr))
+      continue;
+    read++;
+    zero += v == 0;
+  }
+  if (read == 0)
+    return -1;
+  return zero * 2 > read ? 0 : 1;
+}
+
+/* Found for sure (seen at two knockouts, and few): leave the loser one stock,
+ * so a single knockout ends the match */
+void FsGame::botLastStock(int player)
+{
+  const QVector<FsCandidate> &list = m_botStock[player - 1];
+
+  if (m_botStockKOs[player - 1] < 2 || list.isEmpty() || list.size() > FS_BOT_WEAKEN_MAX)
+    return;
+  for (const FsCandidate &c : list)
+  {
+    quint8 v = 0;
+    if (m_core->memory().readValue<quint8>(&v, c.addr) && v > 1)
+      m_core->memory().writeValue<quint8>(1, c.addr);
+  }
 }
 
 /* ------------------------------------------------ the fight's save state */
@@ -298,6 +590,7 @@ void FsGame::botStart(int next, quint32 frame)
   m_botRng.seed(QRandomGenerator::global()->generate());
   m_botAlive = false;
   m_botFlip = false;
+  m_botWeakenAt = 0;
   m_botSteerFrame = 0;
   m_botSteerHp = 0;
 
@@ -306,7 +599,13 @@ void FsGame::botStart(int next, quint32 frame)
   case BotIdle:
     m_learner.guideCalm(captureSnapshot());
     break;
+  case BotMove:
+    m_botMoveA = captureSnapshot();
+    break;
   case BotHit:
+    m_botClose = false;
+    m_botD0 = 0;
+    m_botBestD = 1e30;
     m_learnerBefore = m_learner;
     m_learner.guideBase(captureSnapshot());
     break;
@@ -316,6 +615,9 @@ void FsGame::botStart(int next, quint32 frame)
     break;
   case BotFight:
     m_noSampleUntil = frame + 120;
+    botLastStock(3 - (m_botRun % 2 + 1));
+    botWeaken(3 - (m_botRun % 2 + 1));
+    m_botPreKO.clear();
     break;
   case BotVerify:
     enterPhase(Playing, frame);
@@ -333,6 +635,7 @@ void FsGame::botFail(const QString &reason, quint32 frame)
 {
   botRelease(m_core->input()->joypads());
   m_core->setFastForwarding(false);
+  m_core->setFastForwardPresentRate(0.0);
   if (QRetroAudio *audio = m_core->audio())
     audio->setMute(false);
   m_bot = BotFailed;
@@ -365,6 +668,7 @@ void FsGame::botFinish(quint32 frame)
 {
   botRelease(m_core->input()->joypads());
   m_core->setFastForwarding(false);
+  m_core->setFastForwardPresentRate(0.0);
   if (QRetroAudio *audio = m_core->audio())
     audio->setMute(false);
   m_bot = BotOff;
@@ -418,6 +722,11 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
   switch (m_bot)
   {
   case BotWaitFight:
+    if (m_botStyle == FsStylePoints)
+    {
+      botFail("this game is won on points, not knockouts", frame);
+      return true;
+    }
     if (m_labelRequested.exchange(0))
       emit logMessage("auto setup: F5 / F6 ignored, start a fight and press F9 first");
     if (!m_botStepRequested.exchange(false))
@@ -446,6 +755,7 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
       emit logMessage(QString("auto setup: fight saved (%1 MB), Mix-Up takes the controllers")
         .arg(m_fightState.size() / 1048576));
       m_core->setFastForwarding(true);
+      m_core->setFastForwardPresentRate(10.0); /* drawing less leaves more for the game */
       botLoad(BotIdle, frame);
     }
     return true;
@@ -479,8 +789,43 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
     if ((frame - m_botStepStart) % 20 == 0)
       m_learner.guideIdle(captureSnapshot());
     if (frame - m_botStepStart >= FS_BOT_IDLE)
-      botStart(BotHit, frame); /* straight on: nobody has been hit yet */
+      botLoad(BotMove, frame);
     return true;
+
+  case BotMove:
+  {
+    /* Hold right, then left, with one player; the other stands still */
+    const int player = m_botMoveTest % 2 + 1;
+    const quint32 t = frame - m_botStepStart;
+
+    for (int port = 0; port < 2; port++)
+    {
+      if (port + 1 != player || t >= 2 * FS_BOT_MOVE_FRAMES)
+        pads[port].setOverride(true);
+      else if (t < FS_BOT_MOVE_FRAMES)
+        pads[port].setOverride(true, 1u << RETRO_DEVICE_ID_JOYPAD_RIGHT, 32767, 0);
+      else
+        pads[port].setOverride(true, 1u << RETRO_DEVICE_ID_JOYPAD_LEFT, -32767, 0);
+    }
+    if (t == FS_BOT_MOVE_FRAMES)
+      m_botMoveB = captureSnapshot();
+    else if (t == 2 * FS_BOT_MOVE_FRAMES)
+    {
+      m_learner.moveTest(player, m_botMoveA, m_botMoveB, captureSnapshot());
+      m_botMoveA.clear();
+      m_botMoveB.clear();
+      if (++m_botMoveTest < FS_BOT_MOVE_TESTS)
+      {
+        botLoad(BotMove, frame);
+        return true;
+      }
+      fs_pair(m_learner.positions(1), m_learner.positions(2), &m_botPos[0], &m_botPos[1]);
+      emit logMessage(QString("auto setup: positions, %1 values for P1 and %2 for P2, %3 pairs")
+        .arg(m_learner.positionCount(1)).arg(m_learner.positionCount(2)).arg(m_botPos[0].size()));
+      botLoad(BotHit, frame);
+    }
+    return true;
+  }
 
   case BotHit:
   {
@@ -488,12 +833,54 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
     const int victim = m_botHits[1] <= m_botHits[0] ? 2 : 1;
     const int attacker = 3 - victim;
 
+    /* Walk over first (no attacks): until the distance stops shrinking or
+     * is a small part of what it was. Then attack for a few seconds. */
+    if (!m_botClose)
+    {
+      const double d = botDistance();
+      const quint32 t = frame - m_botStepStart;
+      if (d < 0)
+        m_botClose = true; /* positions unknown: attack while walking, as before */
+      else
+      {
+        if (t == 1 || m_botD0 <= 0)
+          m_botD0 = d;
+        if (d < m_botBestD - 1e-3 || t == 1)
+        {
+          m_botBestD = d;
+          m_botBestFrame = frame;
+        }
+        if (d <= m_botD0 * 0.15 || frame - m_botBestFrame >= 15 || t >= FS_BOT_APPROACH_MAX)
+        {
+          m_botClose = true;
+          m_botStepStart = frame - FS_BOT_HIT_FRAMES + FS_BOT_ATTACK_FRAMES;
+        }
+        for (int port = 0; port < 2; port++)
+        {
+          if (port + 1 != attacker)
+            pads[port].setOverride(true);
+          else
+          {
+            const bool right = botSide(attacker) >= 0 ? botSide(attacker) > 0 : port == 0;
+            pads[port].setOverride(true, 1u << (right ? RETRO_DEVICE_ID_JOYPAD_RIGHT : RETRO_DEVICE_ID_JOYPAD_LEFT),
+                                   right ? 32767 : -32767, 0);
+          }
+        }
+        return true;
+      }
+    }
     botPads(pads, attacker, frame);
     if (frame - m_botStepStart < FS_BOT_HIT_FRAMES)
       return true;
 
     m_learner.guideHit(captureSnapshot(), victim);
-    if (m_learner.healthCount(victim) <= 0)
+    /* A miss: nothing of the victim's went down. Smash-style games are
+     * judged by damage going up instead; other games only fall back to that
+     * after three tries, as many things go up when someone is hit. */
+    const bool noHealth = m_learner.healthCount(victim) <= 0;
+    const bool noDamage = m_learner.damage(victim).isEmpty();
+    const bool missed = m_botStyle == FsStyleDamage ? noDamage : noHealth && (noDamage || m_botTries < 3);
+    if (missed)
     {
       /* No hit landed, or this player's list started from a step where no
        * hit landed: forget the attempt, and after two the list as well */
@@ -515,25 +902,92 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
     {
       m_botTries = 0;
       m_botHits[victim - 1]++;
+      /* The attacker's list came from a step where nothing landed: start it over */
+      if ((m_botStyle == FsStyleDamage ? m_learner.damage(attacker).isEmpty() && m_botHits[attacker - 1] > 0
+                                       : m_learner.healthCount(attacker) == 0) &&
+          m_botHitSteps < FS_BOT_HIT_STEPS_MAX / 2)
+      {
+        m_learner.guideForget(attacker);
+        m_botHits[attacker - 1] = 0;
+      }
       m_botHitStep = m_botHits[0] + m_botHits[1];
       emit logMessage(QString("auto setup: health step %1 done, P1 %2 values, P2 %3")
         .arg(m_botHitStep).arg(m_learner.healthCount(1)).arg(m_learner.healthCount(2)));
     }
-    if (m_botHits[0] < FS_BOT_HIT_STEPS / 2 || m_botHits[1] < FS_BOT_HIT_STEPS / 2)
+    /* Enough of them each way; or many steps and still unsure (games
+     * without health): go on with what was found */
+    if ((m_botHits[0] < FS_BOT_HIT_STEPS / 2 || m_botHits[1] < FS_BOT_HIT_STEPS / 2) &&
+        ++m_botHitSteps < FS_BOT_HIT_STEPS_MAX)
     {
       botLoad(BotHit, frame);
       return true;
     }
     m_botTries = 0;
-    m_botHp[0] = m_learner.health(1);
-    m_botHp[1] = m_learner.health(2);
+    {
+      /* Positions go down when a hit pushes someone back: they aren't health */
+      QSet<quint32> posBytes;
+      for (int r = 0; r < 2; r++)
+        for (const FsHealth &h : m_learner.positions(r + 1))
+          for (int j = 0; j < FsHealth::size(h.type); j++)
+            posBytes.insert(h.addr + static_cast<quint32>(j));
+      /* Both players' health sits at the same place in each player's data */
+      auto narrow = [&](QVector<FsHealth> *lists) {
+        for (int r = 0; r < 2; r++)
+        {
+          QVector<FsHealth> kept;
+          for (const FsHealth &h : lists[r])
+            if (!posBytes.contains(h.addr))
+              kept.append(h);
+          if (!kept.isEmpty())
+            lists[r] = kept;
+        }
+        QVector<FsHealth> a, b;
+        fs_pair(lists[0], lists[1], &a, &b);
+        if (a.isEmpty())
+          return;
+        /* Each value once per player (one may pair with several) */
+        auto unique = [](const QVector<FsHealth> &list) {
+          QVector<FsHealth> out;
+          QSet<quint64> seen;
+          for (const FsHealth &h : list)
+            if (!seen.contains(FsLearner::healthKey(h)))
+            {
+              seen.insert(FsLearner::healthKey(h));
+              out.append(h);
+            }
+          return out;
+        };
+        lists[0] = unique(a);
+        lists[1] = unique(b);
+      };
+      m_botHp[0] = m_learner.health(1);
+      m_botHp[1] = m_learner.health(2);
+      narrow(m_botHp);
+
+      /* Smash-style games: damage that goes up, instead of health */
+      if (m_botStyle == FsStyleDamage || m_botHp[0].isEmpty() || m_botHp[1].isEmpty())
+      {
+        QVector<FsHealth> dmg[2] = { m_learner.damage(1), m_learner.damage(2) };
+        narrow(dmg);
+        if (!dmg[0].isEmpty() && !dmg[1].isEmpty())
+        {
+          m_botHp[0] = dmg[0];
+          m_botHp[1] = dmg[1];
+          m_botDamage = true;
+          m_botType = 1;
+          emit logMessage(QString("auto setup: damage found (it goes up when hit), %1 values for P1 "
+                                  "and %2 for P2: playing it as a stock game")
+            .arg(dmg[0].size()).arg(dmg[1].size()));
+        }
+      }
+    }
     if (m_botHp[0].isEmpty() || m_botHp[1].isEmpty())
     {
       botFail("no health values were found", frame);
       return true;
     }
-    emit logMessage(QString("auto setup: health found, %1 values for P1 and %2 for P2")
-      .arg(m_botHp[0].size()).arg(m_botHp[1].size()));
+    emit logMessage(QString("auto setup: %1 found, %2 values for P1 and %3 for P2")
+      .arg(m_botDamage ? "damage" : "health").arg(m_botHp[0].size()).arg(m_botHp[1].size()));
     botLoad(BotPrime, frame);
     return true;
   }
@@ -573,21 +1027,43 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
     watchHealth(frame);
     if (frame >= m_noSampleUntil && frame % FS_NEGATIVE_EVERY == 0)
       takeNegative(frame);
+    if (m_botWeakenAt && frame >= m_botWeakenAt)
+    {
+      botWeaken(loser);
+      m_botWeakenAt = 0;
+    }
 
     const bool out = botOut(loser);
     if (!out)
       m_botAlive = true;
     else if (m_botAlive)
     {
+      /* The loser's values that ran out are the real health from now on */
+      {
+        QVector<FsHealth> kept;
+        for (const FsHealth &h : m_botHp[loser - 1])
+        {
+          const double v = readHealth(h);
+          if (v == v && FsHealth::empty(v, h.type))
+            kept.append(h);
+        }
+        if (!kept.isEmpty())
+          m_botHp[loser - 1] = kept;
+      }
       m_botKOFrame = frame;
       m_botWinnerHpAtKO = botHealth(winner);
       m_botSnapTaken = false;
+      m_botStockScanned = false;
       m_bot = BotAfterKO;
       m_noSampleUntil = 0xFFFFFFFFu;
       emit logMessage(QString("auto setup: knockout, Player %1 won (%2 s into the fight)")
         .arg(winner).arg((frame - m_botStepStart) / 60));
       return true;
     }
+    /* Stock games: a moment before each knockout, to find the stock count.
+     * Taken only when the knockout hasn't happened yet this frame. */
+    if (m_botType != 0 && (frame - m_botStepStart) % 30 == 1)
+      m_botPreKO = captureSnapshot();
     if (frame - m_botStepStart >= FS_BOT_FIGHT_MAX)
     {
       if (++m_botTries >= FS_BOT_TRIES)
@@ -624,8 +1100,31 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
 
     bool label = false;
 
+    /* Stock games: did that knockout take the last stock? */
+    if (m_botType == 1 && !m_botStockScanned)
+    {
+      botStockScan(loser, m_botPreKO, m_botSnap);
+      m_botStockScanned = true;
+    }
+    const int left = m_botType == 1 ? botStocksLeft(loser) : -1;
+
     if (m_botType == 0)
       label = true;
+    else if (left == 0)
+      label = true; /* the last stock: the match is over */
+    else if (left > 0 && m_botDamage)
+    {
+      /* Stocks left. Give the loser 3 s to come back, then keep going */
+      if (frame - m_botKOFrame < 180)
+        return true;
+      m_bot = BotFight;
+      m_botAlive = false;
+      m_botStepStart = frame;
+      m_noSampleUntil = frame + 120;
+      m_botWeakenAt = frame + 1;
+      m_botPreKO.clear();
+      return true;
+    }
     else if (!botOut(loser))
     {
       /* Health came back */
@@ -645,6 +1144,8 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
         m_botAlive = true;
         m_botStepStart = frame; /* each stock gets its own time limit */
         m_noSampleUntil = frame + 120;
+        m_botPreKO.clear();
+        botWeaken(loser);
         return true;
       }
       else
@@ -714,7 +1215,12 @@ bool FsGame::botVerifyFrame(QRetroInputJoypad *pads, quint32 frame)
 
   /* Nothing can fire in the first 15 s of a fight, so wait those out first */
   const quint32 attackFrom = FS_FIGHT_GUARD + 60;
-  const bool attacking = t >= attackFrom && !(m_botKOFrame && botOut(loser));
+  if (t == attackFrom)
+    botWeaken(loser);
+  const bool outNow = botOut(loser);
+  const int left = m_botType == 1 ? botStocksLeft(loser) : -1;
+  const bool attacking = t >= attackFrom && left != 0 &&
+                         !(m_botType == 0 && m_botKOFrame) && (m_botDamage || !outNow);
 
   /* Fast, except 20 s of fighting in the first check, which measures the
    * speed at normal speed (the detection itself counts frames, not time) */
@@ -732,19 +1238,31 @@ bool FsGame::botVerifyFrame(QRetroInputJoypad *pads, quint32 frame)
   if (attacking)
     botSteer(loser, frame);
 
-  const bool out = botOut(loser);
-  if (!out)
-  {
-    if (m_botKOFrame)
-      m_botRefilled = true;
+  /* Knockouts (a round, or one stock) */
+  if (!outNow)
     m_botAlive = true;
-  }
-  else if (m_botAlive && (!m_botKOFrame || m_botRefilled))
+  else if (m_botAlive)
   {
-    m_botKOFrame = frame; /* the latest knockout */
-    m_botRefilled = false;
+    m_botAlive = false;
+    m_botKOFrame = frame;
+    if (m_botDetected)
+      m_botRefilled = true; /* here: a knockout after the result fired */
+    if (m_botType == 1)
+      m_botWeakenAt = frame + 180; /* the next stock, once they're back */
   }
+  if (m_botWeakenAt && frame >= m_botWeakenAt)
+  {
+    if (m_botDamage || !outNow)
+    {
+      botWeaken(loser);
+      m_botWeakenAt = 0;
+    }
+    else
+      m_botWeakenAt = frame + 30; /* not back yet */
+  }
+
   enum { Pending, Good, Early, Wrong, Missed, Void } verdict = Pending;
+  const bool quiet = m_botKOFrame && frame - m_botKOFrame >= FS_BOT_MATCH_OVER;
 
   if (m_botDetected)
   {
@@ -752,14 +1270,17 @@ bool FsGame::botVerifyFrame(QRetroInputJoypad *pads, quint32 frame)
       verdict = Wrong;
     else if (!m_botKOFrame)
       verdict = Early;
-    else if (frame - m_botDetectedFrame >= FS_BOT_MATCH_OVER || m_botType != 1)
-      /* Stock games: right only if the loser doesn't come back after it */
-      verdict = (m_botType == 1 && m_botRefilled) ? Early : Good;
+    else if (m_botType != 1 || left == 0)
+      verdict = Good;
+    else if (left > 0)
+      verdict = Early; /* stocks were still left */
+    else if (m_botRefilled)
+      verdict = Early; /* stocks unknown: another knockout came after it */
+    else if (frame - m_botDetectedFrame >= FS_BOT_MATCH_OVER)
+      verdict = Good;
   }
-  else if (m_botKOFrame && !m_botRefilled && frame - m_botKOFrame >= FS_BOT_MATCH_OVER)
+  else if (quiet && (m_botType != 1 || left <= 0))
     verdict = Missed;
-  else if (m_botKOFrame && m_botRefilled && m_botType == 0 && frame - m_botKOFrame >= FS_BOT_MATCH_OVER)
-    verdict = Missed; /* a round ended and nothing fired */
   else if (t >= FS_BOT_VERIFY_MAX)
     verdict = Void;
 

@@ -233,18 +233,11 @@ bool FsGame::boot(QString *error)
      * slow down to about 48 fps in fights single-threaded on the player's PC.
      * derailleur keeps it off because save states are less dependable with it:
      * watch for trouble when these games come back from their checkpoint. */
-    /* Not during the setup: the setup bot goes back to the start of a fight
-     * dozens of times, and single core is what keeps save states dependable */
     if ((key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
          m_profile.dualCore))
     {
-      if (m_profile.hasRules || !botEnabled())
-      {
-        m_core->options()->setOptionValue("dolphin_main_cpu_thread", "enabled");
-        emit logMessage("dolphin: dual core on for this game");
-      }
-      else
-        emit logMessage("dolphin: dual core stays off until this game's setup is done");
+      m_core->options()->setOptionValue("dolphin_main_cpu_thread", "enabled");
+      emit logMessage("dolphin: dual core on for this game");
     }
 
     /* The core's own default (derailleur leaves it alone). Set every boot because
@@ -1241,7 +1234,11 @@ void FsGame::onFrame()
     else if (m_speedTimer.elapsed() >= 10000)
     {
       const double fps = (frame - m_speedFrame) * 1000.0 / m_speedTimer.elapsed();
-      emit logMessage(QString("speed: %1 frames per second").arg(fps, 0, 'f', 1));
+      if (m_core->fastForwarding())
+        emit logMessage(QString("speed: %1 frames per second, fast-forward at %2x normal speed")
+          .arg(fps, 0, 'f', 1).arg(fps / 60.0, 0, 'f', 1));
+      else
+        emit logMessage(QString("speed: %1 frames per second").arg(fps, 0, 'f', 1));
       m_speedTimer.restart();
       m_speedFrame = frame;
     }

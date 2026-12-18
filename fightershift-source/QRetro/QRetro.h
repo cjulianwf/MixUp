@@ -337,6 +337,12 @@ public:
   bool fastForwarding(void) { return m_FastForwarding; }
   void setFastForwarding(bool enabled);
 
+  /**
+   * How often the picture is shown while fast-forwarding, in Hz. 0 (the
+   * default) shows it at the screen's refresh rate.
+   */
+  void setFastForwardPresentRate(double hz) { m_FastForwardPresentHz = hz; }
+
   float fastForwardingRatio(void) { return m_FastForwardRatio; }
   void setFastForwardingRatio(float ratio) { m_FastForwardRatio = ratio; }
 
@@ -700,6 +706,7 @@ private:
 
   /// The maximum amount the frontend will fast-forward
   float m_FastForwardRatio = 0.0;
+  std::atomic<double> m_FastForwardPresentHz{ 0.0 };
 
   std::atomic<TimingMode> m_TimingMode{ VSync };
 
