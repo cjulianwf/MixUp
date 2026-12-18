@@ -59,7 +59,7 @@
 #define FS_BOT_GROUPS_MAX 16
 #define FS_BOT_CONFIRM_HIT 1200   // set low: a knockout should come within 20 s
 #define FS_BOT_HUMAN_WAIT 1800    // the players get 30 s for each hit they're asked for
-#define FS_BOT_HUMAN_STEPS 16     // hit steps at most, when the players land them
+#define FS_BOT_HUMAN_STEPS 10     // hit steps at most, when the players land them
 #define FS_BOT_CONFIRM_BACK 900   // ...and the health back within 15 s after it    // set low and still no knockout after 25 s: it wasn't the health  // what is left of the loser's health: one hit's worth
 
 /* The same number for both players: each player's data is laid out the same
@@ -199,8 +199,8 @@ void FsGame::botStatus()
     {
       const int victim = m_botHits[1] <= m_botHits[0] ? 2 : 1;
       text = QString("SETUP - Player %1: hit Player %2 once, then stop.  Player %2: don't attack "
-                     "(walking forward to get past blocking is fine).  Hit %3 of about %4.")
-               .arg(3 - victim).arg(victim).arg(m_botHitStep + 1).arg(FS_BOT_HIT_STEPS);
+                     "(walking forward to get past blocking is fine).  Hit number %3.")
+               .arg(3 - victim).arg(victim).arg(m_botHitSteps + 1);
       break;
     }
     case BotConfirm:
@@ -1047,6 +1047,12 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
   case BotLoading:
   {
     botPads(pads, 0, frame);
+    if (frame - m_botStepStart >= 900)
+    {
+      /* Never hold the controllers on a load that doesn't finish */
+      botFail("going back to the start of the fight didn't finish within 15 s", frame);
+      return true;
+    }
     const int result = m_botStateResult.load();
     if (result < 0)
     {
@@ -1303,7 +1309,7 @@ bool FsGame::botFrame(QRetroInputJoypad *pads, quint32 frame)
     }
     const bool enough = m_botHits[0] >= FS_BOT_HIT_STEPS / 2 && m_botHits[1] >= FS_BOT_HIT_STEPS / 2;
     const bool shortLists = count(1) <= FS_BOT_WEAKEN_MAX && count(2) <= FS_BOT_WEAKEN_MAX;
-    if ((!enough || (!shortLists && m_botStall < 4)) &&
+    if ((!enough || (!shortLists && m_botStall < (m_botHuman ? 2 : 4))) &&
         ++m_botHitSteps < (m_botHuman ? FS_BOT_HUMAN_STEPS : FS_BOT_HIT_STEPS_MAX))
     {
       botLoad(BotHit, frame);
@@ -1837,13 +1843,14 @@ bool FsGame::botConfirmFrame(QRetroInputJoypad *pads, quint32 frame)
     botConfirmNext(frame);
     return true;
   }
-  if (firstZero && !m_botRefillAt && frame - firstZero >= FS_BOT_CONFIRM_BACK)
+  if (firstZero && !m_botRefillAt && frame - firstZero >= (m_botHuman ? 1500u : FS_BOT_CONFIRM_BACK))
   {
     for (const FsHealth &h : m_botGroup)
       if (m_botZeroAt.contains(FsLearner::healthKey(h)) && !m_botEmptiedOnly[p].contains(h))
         m_botEmptiedOnly[p].append(h);
-    emit logMessage(QString("auto setup: %1 of those values ran out but didn't come back within 15 s")
+    emit logMessage(QString("auto setup: %1 of those values ran out but didn't come back in time")
       .arg(m_botZeroAt.size()));
+    (void)0;
     botConfirmNext(frame);
     return true;
   }

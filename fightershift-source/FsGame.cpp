@@ -249,7 +249,16 @@ bool FsGame::boot(QString *error)
      * slow down to about 48 fps in fights single-threaded on the player's PC.
      * derailleur keeps it off because save states are less dependable with it:
      * watch for trouble when these games come back from their checkpoint. */
-    if ((key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
+    /* While a game is being set up, dual core stays off: the setup goes back
+     * to the start of the fight with a save state again and again, and
+     * derailleur keeps dual core off because save states aren't dependable
+     * with it (a load can hang). Setup is played at normal speed anyway. */
+    const bool settingUp = !m_profile.hasRules &&
+      !QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat).value("setup/bot_plays", false).toBool();
+    if (settingUp && (key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
+                      m_profile.dualCore))
+      emit logMessage("dolphin: dual core off while this game is set up (save states are more dependable)");
+    else if ((key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
          m_profile.dualCore))
     {
       m_core->options()->setOptionValue("dolphin_main_cpu_thread", "enabled");
