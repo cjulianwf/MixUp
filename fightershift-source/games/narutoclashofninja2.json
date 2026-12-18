@@ -1,0 +1,14 @@
+{
+  "fixed": {
+    "source": "RetroAchievements code notes, game 25457 (Naruto: Clash of Ninja 2): player pointers 0x801aab24 / 0x801aab28, +0x03 bit4 = Dead",
+    "p1_lost": [ { "addr": "0x801aab24", "follow": ["0x3"], "type": "u8", "mask": "0x10", "op": "!=", "value": 0 } ],
+    "p2_lost": [ { "addr": "0x801aab28", "follow": ["0x3"], "type": "u8", "mask": "0x10", "op": "!=", "value": 0 } ],
+    "also_log": [
+      { "name": "match state", "addr": "0x801aab20", "follow": ["0x8"], "type": "u32" },
+      { "name": "round", "addr": "0x801aab20", "follow": ["0x1c"], "type": "u32" },
+      { "name": "P1 damage taken", "addr": "0x801aab24", "follow": ["0x250"], "type": "u32" },
+      { "name": "P2 damage taken", "addr": "0x801aab28", "follow": ["0x250"], "type": "u32" },
+      { "name": "rounds setting", "addr": "0x801ad306", "type": "u16" }
+    ]
+  }
+}

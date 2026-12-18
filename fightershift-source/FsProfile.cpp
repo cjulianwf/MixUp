@@ -5,6 +5,123 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+bool FsFixedTest::compare(double a, quint8 op, double b)
+{
+  switch (op)
+  {
+  case Eq: return a == b;
+  case Ne: return a != b;
+  case Lt: return a < b;
+  case Le: return a <= b;
+  case Gt: return a > b;
+  case Ge: return a >= b;
+  default: return false;
+  }
+}
+
+/* A number, or a string such as "0x801897b4" */
+static bool fs_json_uint(const QJsonValue &v, quint32 *out)
+{
+  if (v.isDouble())
+  {
+    *out = static_cast<quint32>(v.toDouble());
+    return true;
+  }
+  bool ok = false;
+  const quint32 n = v.toString().trimmed().toUInt(&ok, 0);
+  if (ok)
+    *out = n;
+  return ok;
+}
+
+bool fs_fixed_value(const QJsonObject &o, FsFixedValue *out)
+{
+  static const char *types[] = { "u8", "s8", "u16", "s16", "u32", "s32", "f32" };
+  FsFixedValue v;
+  bool typeOk = false;
+
+  if (!fs_json_uint(o.value("addr"), &v.addr))
+    return false;
+  for (const QJsonValue &f : o.value("follow").toArray())
+  {
+    quint32 n = 0;
+    if (!fs_json_uint(f, &n))
+      return false;
+    v.follow.append(n);
+  }
+  const QString type = o.value("type").toString("u8").toLower();
+  for (quint8 t = 0; t < sizeof(types) / sizeof(types[0]); t++)
+    if (type == QLatin1String(types[t]))
+    {
+      v.type = t;
+      typeOk = true;
+    }
+  if (!typeOk)
+    return false;
+  if (o.contains("mask") && !fs_json_uint(o.value("mask"), &v.mask))
+    return false;
+  *out = v;
+  return true;
+}
+
+bool FsFixed::load(const QJsonObject &o)
+{
+  static const char *ops[] = { "==", "!=", "<", "<=", ">", ">=" };
+  const char *keys[2] = { "p1_lost", "p2_lost" };
+
+  source = o.value("source").toString();
+  for (int r = 0; r < 2; r++)
+  {
+    lost[r].clear();
+    for (const QJsonValue &tv : o.value(keys[r]).toArray())
+    {
+      const QJsonObject t = tv.toObject();
+      FsFixedTest test;
+      bool opOk = false;
+
+      if (!fs_fixed_value(t, &test.value))
+        return false;
+      const QString op = t.value("op").toString("==");
+      for (quint8 i = 0; i < sizeof(ops) / sizeof(ops[0]); i++)
+        if (op == QLatin1String(ops[i]))
+        {
+          test.op = i;
+          opOk = true;
+        }
+      if (!opOk)
+        return false;
+      if (t.value("than").isObject())
+      {
+        test.hasOther = true;
+        if (!fs_fixed_value(t.value("than").toObject(), &test.other))
+          return false;
+      }
+      else if (t.value("value").isDouble())
+        test.number = t.value("value").toDouble();
+      else
+      {
+        quint32 n = 0;
+        if (!fs_json_uint(t.value("value"), &n))
+          return false;
+        test.number = n;
+      }
+      lost[r].append(test);
+    }
+  }
+  show.clear();
+  showNames.clear();
+  for (const QJsonValue &sv : o.value("also_log").toArray())
+  {
+    FsFixedValue v;
+    if (fs_fixed_value(sv.toObject(), &v))
+    {
+      show.append(v);
+      showNames.append(sv.toObject().value("name").toString(QString("value %1").arg(show.size())));
+    }
+  }
+  return valid();
+}
+
 bool FsProfile::load(const QString &path)
 {
   QFile f(path);
@@ -69,6 +186,9 @@ bool FsProfile::load(const QString &path)
   }
   /* Rules saved by older versions used a weaker detector; learn them again
    * (the recorded menu steps are kept). */
+  fixed = FsFixed();
+  if (root.value("fixed").isObject() && !fixed.load(root.value("fixed").toObject()))
+    fixed = FsFixed();
   manualScoring = root.value("manual").toBool(false);
   misses = root.value("misses").toInt(0);
   learner = root.value("learner").toInt(1);

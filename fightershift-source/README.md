@@ -29,6 +29,16 @@ Put a picture of each game's box in the **boxart** folder, named like the game
 picture show a card with their name. `boxart/README.txt` explains the naming.
 
 ### First time with each game (one-time setup)
+
+Some games come with a built-in game file (in Mix-Up's `games` folder, built
+into MixUp.exe): who won is read straight from the game's memory at fixed
+addresses, the way derailleur does it, taken from RetroAchievements' public
+memory notes. Those games only need their menu steps recorded (get to
+character select, press F9); there is no who-wins setup. mixup.log shows
+"who-wins rules: built into Mix-Up for this game (fixed addresses ...)" and a
+"fixed:" line whenever a player is knocked out or back in. Now built in:
+Naruto: Clash of Ninja, Naruto: Clash of Ninja 2.
+
 Games that come with built-in rules only need step 1. For the others:
 
 1. **Menus.** Play the game by hand through its menus to the character select

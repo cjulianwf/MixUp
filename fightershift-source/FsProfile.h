@@ -3,7 +3,9 @@
 
 #include "FsLearner.h"
 
+#include <QJsonObject>
 #include <QString>
+#include <QStringList>
 #include <QVector>
 
 /// A change in a controller's state at a given emulated frame since boot
@@ -14,6 +16,70 @@ struct FsMacroEvent
   quint16 mask = 0; // libretro joypad button bitmask
   qint16 lx = 0;    // left stick
   qint16 ly = 0;
+};
+
+/// One number in a game's memory, the way derailleur's dr_value_t names one.
+/// `addr` is the console's own address, as derailleur's guests and
+/// RetroAchievements' code notes give it (GameCube / Wii 0x80000000..., N64
+/// 0x80000000..., Dreamcast 0x8C000000...). With `follow`, the 32-bit value at
+/// `addr` is a pointer: follow[0] is added to it (and so on, for a pointer to a
+/// pointer), the way derailleur reads a heap object (Banjo-Tooie, DK64).
+struct FsFixedValue
+{
+  enum Type : quint8
+  {
+    U8 = 0,
+    S8,
+    U16,
+    S16,
+    U32,
+    S32,
+    F32
+  };
+  quint32 addr = 0;
+  QVector<quint32> follow;
+  quint8 type = U8;
+  quint32 mask = 0; // if not 0, only these bits are kept (a flag such as "dead")
+
+  static int size(quint8 type) { return type <= S8 ? 1 : type <= S16 ? 2 : 4; }
+};
+
+/// "value op number", or "value op other value" (damage taken >= total HP)
+struct FsFixedTest
+{
+  enum Op : quint8
+  {
+    Eq = 0,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge
+  };
+  FsFixedValue value;
+  quint8 op = Eq;
+  double number = 0;
+  bool hasOther = false;
+  FsFixedValue other;
+
+  static bool compare(double a, quint8 op, double b);
+};
+
+/// Who won, read from fixed memory addresses shipped with Mix-Up (built-in game
+/// files), the way derailleur's guests decide it: a player lost the round when
+/// every test in lost[player] is true
+struct FsFixed;
+bool fs_fixed_value(const QJsonObject &o, FsFixedValue *out);
+
+struct FsFixed
+{
+  QString source;               // where the addresses come from
+  QVector<FsFixedTest> lost[2]; // [0] P1 / [1] P2 has lost the round
+  QVector<FsFixedValue> show;   // more values written in mixup.log with each change
+  QStringList showNames;
+
+  bool valid() const { return !lost[0].isEmpty() && !lost[1].isEmpty(); }
+  bool load(const QJsonObject &o);
 };
 
 /// Everything learned about one game; saved as profiles/<game>.json
@@ -33,6 +99,8 @@ struct FsProfile
   int learner = 1;            // 15: rules learned by the current learner
   bool dualCore = false;      // the setup bot found it too slow single-threaded (Dolphin)
   int botFps = 0;             // average speed the setup bot measured at normal speed
+
+  FsFixed fixed; // built-in game files only: who won, from fixed addresses
 
   bool complete() const { return hasMacro && hasRules; }
   bool load(const QString &path);

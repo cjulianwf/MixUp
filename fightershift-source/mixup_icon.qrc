@@ -6,5 +6,7 @@
     <file>blank_vmu.bin</file>
     <file>font_western.bin</file>
     <file>font_japanese.bin</file>
+    <file>games/narutoclashofninja.json</file>
+    <file>games/narutoclashofninja2.json</file>
   </qresource>
 </RCC>

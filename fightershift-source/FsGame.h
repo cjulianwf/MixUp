@@ -207,6 +207,19 @@ private:
   bool counterMode() const { return !zeroMode() && !healthMode() && !m_profile.counters[0].isEmpty() && !m_profile.counters[1].isEmpty(); }
   /* Health / stock bytes while playing: the ones seen above 0 this fight */
   QSet<quint32> m_zeroSeen;
+  /* Built-in game files with fixed addresses (derailleur-style): who won is
+   * read straight from the game's own memory, nothing learned */
+  FsFixed m_fixed;
+  bool fixedMode() const { return m_fixed.valid(); }
+  bool m_fixedAlive[2] = { false, false }; /* the player was seen not lost this fight */
+  int m_fixedLast[2] = { -2, -2 };         /* last state logged: -1 unreadable, 0 in, 1 lost */
+  int m_fixedLogs = 0;                     /* "fixed:" lines this fight (capped) */
+  bool readFixed(const FsFixedValue &v, double *out);
+  bool readFixedU32(quint32 addr, quint32 *out);
+  quint32 fixedAddress(quint32 addr) const;
+  int fixedLost(int player); /* 1 lost, 0 not, -1 unreadable */
+  QString fixedDescribe(int player);
+  QString fixedShow();
   bool healthMode() const { return !m_profile.health[0].isEmpty() && !m_profile.health[1].isEmpty(); }
   bool zeroMode() const { return !healthMode() && !m_profile.zeros[0].isEmpty() && !m_profile.zeros[1].isEmpty(); }
   QSet<quint32> m_hpSeen;

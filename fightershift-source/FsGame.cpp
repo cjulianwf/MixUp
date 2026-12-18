@@ -4,6 +4,8 @@
 
 #include <QFile>
 #include <cmath>
+#include <cstring>
+#include <QStringList>
 #include <QSettings>
 #include <QRandomGenerator>
 #include <QSet>
@@ -85,9 +87,30 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     m_profile.save(m_rom.profilePath);
   }
 
-  /* Built-in game files, the way derailleur ships per-game code: who-wins
-   * rules that the setup bot found, shipped with Mix-Up, so this game needs no
-   * setup beyond its menu steps */
+  /* Built-in game files, the way derailleur ships per-game code. A file with
+   * fixed addresses (like derailleur's dr_value_t, taken from RetroAchievements'
+   * code notes) always wins: who won is read straight from the game's memory,
+   * so nothing is learned for it, and rules learned before are not used. */
+  {
+    FsProfile builtin;
+    const QString path = ":/mixup/games/" + relearnKey + ".json";
+
+    if (QFile::exists(path) && builtin.load(path) && builtin.fixed.valid())
+    {
+      m_fixed = builtin.fixed;
+      m_profile.hasRules = true;
+      m_profile.manualScoring = false;
+      m_builtin = true;
+      if (!m_profile.hasMacro && builtin.hasMacro)
+      {
+        m_profile.hasMacro = true;
+        m_profile.macro = builtin.macro;
+        m_profile.macroEnd = builtin.macroEnd;
+      }
+      QFileInfo(m_rom.profilePath).dir().mkpath(".");
+      m_profile.save(m_rom.profilePath);
+    }
+  }
   if (!m_profile.hasRules)
   {
     FsProfile builtin;
@@ -335,7 +358,11 @@ bool FsGame::boot(QString *error)
   emit logMessage(QString("boot %1: %2").arg(m_rom.name, m_restoreState ? "from checkpoint" : "full boot"));
   if (m_builtin)
   {
-    emit logMessage("who-wins rules: built into Mix-Up for this game, no setup needed");
+    if (fixedMode())
+      emit logMessage(QString("who-wins rules: built into Mix-Up for this game (fixed addresses: %1), "
+                              "no setup needed").arg(m_fixed.source));
+    else
+      emit logMessage("who-wins rules: built into Mix-Up for this game, no setup needed");
     m_builtin = false;
   }
 
@@ -853,6 +880,9 @@ void FsGame::enterPhase(Phase phase, quint32 frame)
     m_ctrHit.clear();
     m_zeroSeen.clear();
     m_hpSeen.clear();
+    m_fixedAlive[0] = m_fixedAlive[1] = false;
+    m_fixedLast[0] = m_fixedLast[1] = -2;
+    m_fixedLogs = 0;
 
     if (m_profile.manualScoring)
       setStage(FsStageManual,
@@ -913,6 +943,136 @@ double FsGame::readHealth(const FsHealth &h)
     if (!m_core->memory().readValue<quint8>(&bytes[i], h.addr + static_cast<quint32>(i)))
       return std::nan("");
   return FsHealth::read(bytes, h.type);
+}
+
+/* A console address (as derailleur and RetroAchievements write it) in the
+ * core's own address space. Dolphin maps the console's addresses as they are
+ * (0x80000000 MEM1, 0x90000000 MEM2). Mupen64Plus-Next and Flycast have no
+ * memory map: QRetro reads their main RAM from 0, so the console's cached /
+ * uncached segment bits are dropped (N64 0x80000000 / 0xA0000000, Dreamcast
+ * 0x8C000000 / 0x0C000000 / 0xAC000000: 16 MB of RAM). */
+quint32 FsGame::fixedAddress(quint32 addr) const
+{
+  if (m_rom.core == QLatin1String("mupen64plus"))
+    return addr & 0x1FFFFFFFu;
+  if (m_rom.core == QLatin1String("flycast"))
+    return addr & 0x00FFFFFFu;
+  return addr;
+}
+
+/* A 32-bit number at a console address, in the console's own byte order.
+ * Dolphin marks its RAM big-endian, so QRetro already swaps it; Mupen64Plus
+ * keeps RDRAM in host-order 32-bit words, so a whole word reads as is (only
+ * smaller reads are "word-flipped", as derailleur's DrRetroN64 does); the
+ * Dreamcast is little-endian like the PC. */
+bool FsGame::readFixedU32(quint32 addr, quint32 *out)
+{
+  return m_core->memory().readValue<quint32>(out, fixedAddress(addr));
+}
+
+bool FsGame::readFixed(const FsFixedValue &v, double *out)
+{
+  quint32 addr = v.addr;
+
+  for (quint32 offset : v.follow)
+  {
+    quint32 ptr = 0;
+    if (!readFixedU32(addr, &ptr) || ptr == 0)
+      return false;
+    addr = ptr + offset;
+  }
+
+  const bool n64 = m_rom.core == QLatin1String("mupen64plus");
+  const quint32 at = fixedAddress(addr);
+  quint32 raw = 0;
+
+  switch (FsFixedValue::size(v.type))
+  {
+  case 1:
+  {
+    quint8 b = 0;
+    if (!m_core->memory().readValue<quint8>(&b, n64 ? (at ^ 3u) : at))
+      return false;
+    raw = b;
+    break;
+  }
+  case 2:
+  {
+    quint16 h = 0;
+    if (!m_core->memory().readValue<quint16>(&h, n64 ? (at ^ 2u) : at))
+      return false;
+    raw = h;
+    break;
+  }
+  default:
+    if (!m_core->memory().readValue<quint32>(&raw, at))
+      return false;
+    break;
+  }
+  if (v.mask)
+    raw &= v.mask;
+
+  switch (v.type)
+  {
+  case FsFixedValue::S8: *out = static_cast<qint8>(raw); break;
+  case FsFixedValue::S16: *out = static_cast<qint16>(raw); break;
+  case FsFixedValue::S32: *out = static_cast<qint32>(raw); break;
+  case FsFixedValue::F32:
+  {
+    float f;
+    std::memcpy(&f, &raw, sizeof(f));
+    if (!std::isfinite(f))
+      return false;
+    *out = f;
+    break;
+  }
+  default: *out = raw; break;
+  }
+  return true;
+}
+
+int FsGame::fixedLost(int player)
+{
+  for (const FsFixedTest &t : m_fixed.lost[player - 1])
+  {
+    double a = 0, b = t.number;
+    if (!readFixed(t.value, &a) || (t.hasOther && !readFixed(t.other, &b)))
+      return -1;
+    if (!FsFixedTest::compare(a, t.op, b))
+      return 0;
+  }
+  return 1;
+}
+
+/* The game file's extra values (round, damage...), for mixup.log */
+QString FsGame::fixedShow()
+{
+  QString out;
+
+  for (int i = 0; i < m_fixed.show.size(); i++)
+  {
+    double v = 0;
+    out += QString("; %1 %2").arg(m_fixed.showNames.value(i))
+                             .arg(readFixed(m_fixed.show[i], &v) ? QString::number(v) : QString("?"));
+  }
+  return out;
+}
+
+/* What the fixed addresses read now, for mixup.log */
+QString FsGame::fixedDescribe(int player)
+{
+  QStringList parts;
+
+  for (const FsFixedTest &t : m_fixed.lost[player - 1])
+  {
+    double a = 0, b = t.number;
+    const bool okA = readFixed(t.value, &a);
+    const bool okB = !t.hasOther || readFixed(t.other, &b);
+    parts << QString("%1%2").arg(okA ? QString::number(a) : QString("?"))
+                            .arg(t.hasOther ? QString(" vs %1").arg(okB ? QString::number(b) : QString("?"))
+                                            : QString());
+  }
+  return parts.join(", ");
 }
 
 /* The learned memory values that are true right now */
@@ -998,6 +1158,14 @@ void FsGame::pruneTrueNow()
  * Every correction makes the rules smaller and more exact. */
 void FsGame::teach(int player)
 {
+  if (fixedMode())
+  {
+    /* Fixed addresses aren't learned: just record what they read, so a wrong
+     * address can be found from mixup.log */
+    emit logMessage(QString("F%1 pressed: P1 %2, P2 %3 (fixed addresses; nothing to relearn)")
+      .arg(player == 1 ? 5 : 6).arg(fixedDescribe(1), fixedDescribe(2)));
+    return;
+  }
   const int win = player - 1;
   const int lose = 1 - win;
   const QVector<FsCandidate> winTrue = trueNow(win);
@@ -1437,6 +1605,15 @@ void FsGame::onFrame()
     if (m_profile.manualScoring)
       return; /* the player scores each round with F5 / F6 */
 
+    if (fixedMode() && m_pruneRequested.exchange(false))
+    {
+      emit logMessage(QString("F10 pressed (switched too early): P1 %1, P2 %2 (fixed addresses)")
+        .arg(fixedDescribe(1), fixedDescribe(2)));
+      m_streak[0] = m_streak[1] = 0;
+      m_playStart = frame;
+      return;
+    }
+
     if (m_pruneRequested.exchange(false))
     {
       /* "That switched too early": forget the values that were true just now */
@@ -1580,6 +1757,52 @@ void FsGame::onFrame()
      * it can still be caught. Nothing is forgotten here, because many games keep
      * the last result set until the next one (Digimon Rumble Arena 2 does). */
     const bool guard = frame - m_playStart < FS_FIGHT_GUARD;
+
+    /* Fixed addresses (built-in game file): a player won when the other one
+     * has lost (KO flag set, health gone...) and they haven't. The loser must
+     * have been seen still in the fight first, so a flag left over from the
+     * last round (or read in a menu) never counts. */
+    if (fixedMode())
+    {
+      const int lost[2] = { fixedLost(1), fixedLost(2) };
+
+      for (int r = 0; r < 2; r++)
+      {
+        if (lost[r] == 0)
+          m_fixedAlive[r] = true;
+        if (lost[r] != m_fixedLast[r])
+        {
+          m_fixedLast[r] = lost[r];
+          if (m_fixedLogs < 40)
+          {
+            m_fixedLogs++;
+            emit logMessage(QString("fixed: P%1 %2 at frame %3: %4%5")
+              .arg(r + 1)
+              .arg(lost[r] == 1 ? "lost" : lost[r] == 0 ? "still in" : "not readable (menu or loading)")
+              .arg(frame).arg(fixedDescribe(r + 1), fixedShow()));
+          }
+        }
+      }
+
+      bool active[2];
+      for (int r = 0; r < 2; r++)
+      {
+        const int loser = 1 - r;
+        active[r] = !guard && lost[loser] == 1 && m_fixedAlive[loser] && lost[r] == 0;
+      }
+      for (int r = 0; r < 2; r++)
+        m_streak[r] = active[r] ? m_streak[r] + 1 : 0;
+      if (m_streak[0] >= FS_STREAK_FRAMES || m_streak[1] >= FS_STREAK_FRAMES)
+      {
+        const int winner = m_streak[0] >= FS_STREAK_FRAMES ? 1 : 2;
+
+        emit logMessage(QString("detected: player %1 won (fixed addresses: P1 %2, P2 %3%4)")
+          .arg(winner).arg(fixedDescribe(1), fixedDescribe(2), fixedShow()));
+        enterPhase(Done, frame);
+        reportWinner(winner);
+      }
+      return;
+    }
 
     /* Health / stocks: a player won when most of the other player's health
      * values have dropped to 0 this fight, and not most of their own */
