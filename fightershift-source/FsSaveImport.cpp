@@ -156,6 +156,9 @@ static bool fs_import_gc(const QString &baseDir, const QString &path, bool resto
   *gameCode = code;
   if (restoreOnly && QFile::exists(dst))
     return *skipped = true, true;
+  /* Exactly this save is on the card already: nothing changes for the game */
+  if (QFile::exists(dst) && fs_read(dst) == gci)
+    return *skipped = true, true;
   QDir().mkpath(dir);
 
   /* Same save already on the card (same game, maker and save name): replace it */
@@ -488,6 +491,9 @@ static bool fs_import_n64(const QString &baseDir, const QString &path, const FsR
     mem = data;
   }
 
+  /* The game's save holds exactly this already: nothing changes */
+  if (QFile::exists(out) && fs_read(out) == mem)
+    return *skipped = true, true;
   if (QFile::exists(out))
   {
     QFile::remove(out + ".bak");
@@ -520,7 +526,8 @@ static const char *const fs_saves_readme =
   "Unzip .zip downloads first. Never run an .exe that comes with a save.\n\n"
   "A game that gets a new save does its menu setup once more (play to character\n"
   "select and press F9), because its menus may look different now. What it\n"
-  "learned about who wins is kept.\n";
+  "learned about who wins is kept, and the old menu setup is kept in profiles as\n"
+  ".before-save files. A save that's already there changes nothing.\n";
 
 static void fs_reset_menus(const FsRom &rom, QStringList *log)
 {
@@ -529,15 +536,23 @@ static void fs_reset_menus(const FsRom &rom, QStringList *log)
 
   if (state.endsWith(".json", Qt::CaseInsensitive))
     state.chop(5);
-  QFile::remove(state + ".state");
+  /* Kept, not deleted: renaming the .before-save files back undoes this */
+  if (QFile::exists(state + ".state"))
+  {
+    QFile::remove(state + ".state.before-save");
+    QFile::rename(state + ".state", state + ".state.before-save");
+  }
 
   if (profile.load(rom.profilePath) && profile.hasMacro)
   {
+    QFile::remove(rom.profilePath + ".before-save");
+    QFile::copy(rom.profilePath, rom.profilePath + ".before-save");
     profile.hasMacro = false;
     profile.macro.clear();
     profile.macroEnd = 0;
     profile.save(rom.profilePath);
-    log->append(QString("saves: %1 will ask for its menu setup again (F9 at character select)").arg(rom.name));
+    log->append(QString("saves: %1 will ask for its menu setup again (F9 at character select); "
+                        "the old menu setup is kept as .before-save files in profiles").arg(rom.name));
   }
 }
 
