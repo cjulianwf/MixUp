@@ -1,0 +1,21 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 35172 (GG XX Accent Core Plus): wins on current stage P1 0x804f50f4, P2 0x804f50f5",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x804f50f5",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x804f50f4",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": []
+ }
+}

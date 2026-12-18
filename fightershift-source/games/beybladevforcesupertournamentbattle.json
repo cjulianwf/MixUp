@@ -1,0 +1,32 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 30035 (Beyblade VForce): win counters P1 0x800ce570, P2 0x800ce5f8",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x800ce5f8",
+    "type": "u32",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x800ce570",
+    "type": "u32",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x800ce54c",
+    "type": "f32",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x800ce5d4",
+    "type": "f32",
+    "name": "P2 health"
+   }
+  ]
+ }
+}

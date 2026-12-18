@@ -1,0 +1,40 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 34646 (Clash of Ninja Revolution): character state pointers 0x80261dbc / 0x80261dc4, +0x03 bit4 = Dead (same engine as Clash of Ninja 1 and 2)",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x80261dbc",
+    "type": "u8",
+    "follow": [
+     "0x3"
+    ],
+    "mask": "0x10",
+    "op": "!=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x80261dc4",
+    "type": "u8",
+    "follow": [
+     "0x3"
+    ],
+    "mask": "0x10",
+    "op": "!=",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x802637ac",
+    "type": "u32",
+    "follow": [
+     "0xc"
+    ],
+    "name": "match state"
+   }
+  ]
+ }
+}

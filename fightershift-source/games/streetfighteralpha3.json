@@ -1,0 +1,32 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 10825 (SF Alpha 3): rounds won P1 0x8c17fe8e, P2 0x8c1802da",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c1802da",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c17fe8e",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8c17fd98",
+    "type": "u8",
+    "name": "P1 HP"
+   },
+   {
+    "addr": "0x8c1801e4",
+    "type": "u8",
+    "name": "P2 HP"
+   }
+  ]
+ }
+}

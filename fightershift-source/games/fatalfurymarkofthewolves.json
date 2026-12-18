@@ -1,0 +1,32 @@
+{
+ "fixed": {
+  "source": "libretro-database RetroArch cheats, Mark of the Wolves (USA): round wins P1 0x8C1B9804, P2 0x8C1B9805 (\"Never Wins\" = 0); health P1 0x8C1B26FE, P2 0x8C1B27FE (120 = full)",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c1b9805",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c1b9804",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8c1b26fe",
+    "type": "s16",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x8c1b27fe",
+    "type": "s16",
+    "name": "P2 health"
+   }
+  ]
+ }
+}

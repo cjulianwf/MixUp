@@ -1,0 +1,21 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 3395 (Soulcalibur DC): wins left 0x8c2c1b00, right 0x8c2ca1e0",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c2ca1e0",
+    "type": "u32",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c2c1b00",
+    "type": "u32",
+    "op": "rises"
+   }
+  ],
+  "also_log": []
+ }
+}

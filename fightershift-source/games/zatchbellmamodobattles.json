@@ -1,0 +1,31 @@
+{
+ "fixed": {
+  "source": "github.com/SuperrSonic/zbcodes GYKEB2.txt (Zatch Bell! Mamodo Battles, US): \"Infinite HP for P1\" = po=[0x80296F28], po=[po+4], float 200.0 at po+0x3A8; P2 uses 0x80296F2C (\"One-hit beat\" writes 0 there)",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x80296f28",
+    "type": "f32",
+    "follow": [
+     "0x4",
+     "0x3a8"
+    ],
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x80296f2c",
+    "type": "f32",
+    "follow": [
+     "0x4",
+     "0x3a8"
+    ],
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

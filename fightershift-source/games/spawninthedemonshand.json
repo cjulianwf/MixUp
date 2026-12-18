@@ -1,0 +1,34 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 3764 (Spawn: In the Demon's Hand): P1 health 0x8C4DF15C, P2 health 0x8C4DF16C (8-bit); scores 0x8C4DF154 / 0x8C4DF164",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c4df15c",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c4df16c",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8c4df154",
+    "type": "u8",
+    "name": "P1 score"
+   },
+   {
+    "addr": "0x8c4df164",
+    "type": "u8",
+    "name": "P2 score"
+   }
+  ]
+ }
+}

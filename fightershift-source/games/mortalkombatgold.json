@@ -1,0 +1,34 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 6366 (MK Gold): round result 0x8c31622c (1 = P1 wins, 2 = P2 wins)",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c31622c",
+    "type": "u8",
+    "op": "==",
+    "value": 2
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c31622c",
+    "type": "u8",
+    "op": "==",
+    "value": 1
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8c316248",
+    "type": "f32",
+    "name": "P1 life"
+   },
+   {
+    "addr": "0x8c31624c",
+    "type": "f32",
+    "name": "P2 life"
+   }
+  ]
+ }
+}

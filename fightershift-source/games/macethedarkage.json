@@ -1,0 +1,30 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 10934 (Mace): HP P1 0x8008b1e4, P2 0x8008ae5c (0x64 = full); GameShark energy codes 8008B1E7 / 8008AE5F agree",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x8008b1e4",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8008ae5c",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x80138b44",
+    "type": "u8",
+    "name": "P1 rounds won"
+   }
+  ],
+  "n64_addresses": "retroachievements"
+ }
+}

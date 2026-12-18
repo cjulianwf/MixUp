@@ -1,0 +1,34 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 25444 (Godzilla DAMM): health floats P1 0x8028420c, P2 0x8028c80c",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x8028420c",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8028c80c",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8020946c",
+    "type": "u32",
+    "name": "P1 wins"
+   },
+   {
+    "addr": "0x80209480",
+    "type": "u32",
+    "name": "P2 wins"
+   }
+  ]
+ }
+}

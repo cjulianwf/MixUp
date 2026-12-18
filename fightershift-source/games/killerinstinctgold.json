@@ -1,0 +1,35 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 10473 (Killer Instinct Gold, v1.0): winner decision 0x801d8775 (0x09 = P1 wins, 0x08 = P2 wins)",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x801d8775",
+    "type": "u8",
+    "op": "==",
+    "value": 8
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x801d8775",
+    "type": "u8",
+    "op": "==",
+    "value": 9
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x801d3486",
+    "type": "u16",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x801d3586",
+    "type": "u16",
+    "name": "P2 health"
+   }
+  ],
+  "n64_addresses": "retroachievements"
+ }
+}

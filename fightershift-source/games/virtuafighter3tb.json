@@ -1,0 +1,32 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 4539 (VF3tb): won rounds P1 0x8c29bcde, P2 0x8c29bcdf",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c29bcdf",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c29bcde",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8c1ff02a",
+    "type": "u16",
+    "name": "P1 HP"
+   },
+   {
+    "addr": "0x8c2013d2",
+    "type": "u16",
+    "name": "P2 HP"
+   }
+  ]
+ }
+}

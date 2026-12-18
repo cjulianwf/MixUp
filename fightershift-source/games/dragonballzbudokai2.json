@@ -1,0 +1,44 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 28373 (DBZ Budokai 2): health floats P1 0x80304de0, P2 0x80316f34 (1000 per bar)",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x80304de0",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x80316f34",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8058c2e9",
+    "type": "u8",
+    "name": "P1 bars"
+   },
+   {
+    "addr": "0x8058c721",
+    "type": "u8",
+    "name": "P2 bars"
+   },
+   {
+    "addr": "0x80317348",
+    "type": "u32",
+    "name": "P1 wins"
+   },
+   {
+    "addr": "0x803173a4",
+    "type": "u32",
+    "name": "P2 wins"
+   }
+  ]
+ }
+}

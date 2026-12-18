@@ -1,0 +1,21 @@
+{
+ "fixed": {
+  "source": "libretro-database GameShark codes, Dark Rift: \"2 Rounds Won\" codes write P1 0x800B6330/31, P2 0x800B6342/43 (two cheat lists differ by one byte, so the 16-bit value is used)",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x800b6342",
+    "type": "u16",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x800b6330",
+    "type": "u16",
+    "op": "rises"
+   }
+  ],
+  "also_log": []
+ }
+}

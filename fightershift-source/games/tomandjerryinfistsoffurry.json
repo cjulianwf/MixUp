@@ -1,0 +1,33 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 10515 (Tom and Jerry in Fists of Furry): round wins P1 0x800e27cc, P2 0x800e2aa4",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x800e2aa4",
+    "type": "u32",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x800e27cc",
+    "type": "u32",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x800e279c",
+    "type": "f32",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x800e2a74",
+    "type": "f32",
+    "name": "P2 health"
+   }
+  ],
+  "n64_addresses": "retroachievements"
+ }
+}

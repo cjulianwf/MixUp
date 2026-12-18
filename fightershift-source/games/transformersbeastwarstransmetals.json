@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "libretro-database GameShark codes, Beast Wars Transmetals (USA): health P1 8112CD46, P2 8114D2C6 (16-bit)",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x8012cd46",
+    "type": "u16",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8014d2c6",
+    "type": "u16",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

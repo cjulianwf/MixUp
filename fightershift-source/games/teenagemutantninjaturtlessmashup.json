@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 35241 (TMNT Smash-Up): health floats P1 0x8070ac68, P2 0x8070ae18",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x8070ac68",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8070ae18",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8070ff7c",
+    "type": "u32",
+    "name": "screen"
+   }
+  ]
+ }
+}

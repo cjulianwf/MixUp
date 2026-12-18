@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 348 (JoJo's Bizarre Adventure): health P1 0x8c4184f0, P2 0x8c41890c (16-bit)",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c4184f0",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c41890c",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8c41566e",
+    "type": "u16",
+    "name": "screen"
+   }
+  ]
+ }
+}

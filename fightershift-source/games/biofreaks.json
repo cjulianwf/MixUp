@@ -1,0 +1,30 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 10452 (Bio F.R.E.A.K.S.): health bar P1 0x801502a9, P2 0x80152925; GameShark health codes 811502AA / 81152926 agree",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x801502a9",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x80152925",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x80150298",
+    "type": "u32",
+    "name": "P1 rounds won"
+   }
+  ],
+  "n64_addresses": "retroachievements"
+ }
+}

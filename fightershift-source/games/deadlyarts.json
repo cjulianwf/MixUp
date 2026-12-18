@@ -1,0 +1,32 @@
+{
+ "fixed": {
+  "source": "libretro-database GameShark codes, Deadly Arts (USA): round wins P1 8009E3F4, P2 8009E3F5; energy P1 81105026, P2 8111B3BE",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x8009e3f5",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8009e3f4",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x80105026",
+    "type": "u16",
+    "name": "P1 energy"
+   },
+   {
+    "addr": "0x8011b3be",
+    "type": "u16",
+    "name": "P2 energy"
+   }
+  ]
+ }
+}

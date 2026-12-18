@@ -1,0 +1,46 @@
+{
+ "fixed": {
+  "source": "etherealgames.com US Action Replay codes for Marvel Nemesis, unscrambled with Dolphin ARDecrypt: \"Infinite Health\" writes float 100.0 to [0x80552148]+0x32C (P1) / [0x805521F8]+0x32C (P2); +0x31C = max health",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x80552148",
+    "type": "f32",
+    "follow": [
+     "0x32c"
+    ],
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x805521f8",
+    "type": "f32",
+    "follow": [
+     "0x32c"
+    ],
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x80552148",
+    "type": "f32",
+    "follow": [
+     "0x31c"
+    ],
+    "name": "P1 max health"
+   },
+   {
+    "addr": "0x805521f8",
+    "type": "f32",
+    "follow": [
+     "0x31c"
+    ],
+    "name": "P2 max health"
+   }
+  ]
+ }
+}

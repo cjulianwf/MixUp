@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "etherealgames.com US Action Replay codes for Capcom vs. SNK 2 EO, unscrambled with Dolphin ARDecrypt: \"Infinite Health\" writes 16-bit 0x3F80 to P1 0x801902D4 / P2 0x80190888 (\"One Hit Kills\" sets 0x0100)",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x801902d4",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x80190888",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 34699 (Clash of Ninja Revolution 2): match state pointer 0x802f2e3c, +0x14 team 1 wins, +0x18 team 2 wins",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x802f2e3c",
+    "type": "u32",
+    "follow": [
+     "0x18"
+    ],
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x802f2e3c",
+    "type": "u32",
+    "follow": [
+     "0x14"
+    ],
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x802f2e3c",
+    "type": "u32",
+    "follow": [
+     "0x10"
+    ],
+    "name": "match state"
+   },
+   {
+    "addr": "0x802f134c",
+    "type": "u8",
+    "follow": [
+     "0x3"
+    ],
+    "name": "P1 status"
+   },
+   {
+    "addr": "0x802f1354",
+    "type": "u8",
+    "follow": [
+     "0x3"
+    ],
+    "name": "P2 status"
+   }
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 3452 (MvC2): wins P1 0x8c28968c, P2 0x8c28968d",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c28968d",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c28968c",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8c2895f0",
+    "type": "u8",
+    "name": "round state"
+   }
+  ]
+ }
+}

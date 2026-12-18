@@ -1,0 +1,28 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 10116 (MK4): won round tokens P1 0x801050f0, P2 0x800fe554",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x800fe554",
+    "type": "u32",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x801050f0",
+    "type": "u32",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x800fe664",
+    "type": "u32",
+    "name": "round winner"
+   }
+  ],
+  "n64_addresses": "retroachievements"
+ }
+}

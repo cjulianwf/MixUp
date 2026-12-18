@@ -1,0 +1,21 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 3536 (Soulcalibur II): round-won counters P1 0x8034ea0d, P2 0x8036faad",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x8036faad",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8034ea0d",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": []
+ }
+}

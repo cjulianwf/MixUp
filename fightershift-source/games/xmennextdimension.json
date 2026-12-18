@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 30317 (X-Men Next Dimension): health P1 0x803300c8, P2 0x80332a30 (0x75307530 = full)",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x803300c8",
+    "type": "u32",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x80332a30",
+    "type": "u32",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x803cbaf0",
+    "type": "u32",
+    "name": "round"
+   }
+  ]
+ }
+}

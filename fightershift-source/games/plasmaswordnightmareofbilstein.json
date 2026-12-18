@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "libretro-database RetroArch cheats, Plasma Sword (USA): health 16-bit P1 0x8C556158, P2 0x8C556A8C (200 = full, \"No Health\" = 0)",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c556158",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c556a8c",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

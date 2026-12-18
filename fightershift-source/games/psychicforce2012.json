@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "libretro-database RetroArch cheats, Psychic Force 2012 (USA): health 16-bit P1 0x8C4DA8E2, P2 0x8C4DA7DA (1000 = full)",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8c4da8e2",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8c4da7da",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

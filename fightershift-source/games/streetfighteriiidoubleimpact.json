@@ -1,0 +1,69 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 10850 (SF3 Double Impact): current game 0x8cfffe04 (1 = New Generation, 2 = 2nd Impact); rounds won NG P1 0x8c54528e / P2 0x8c545290, 2nd P1 0x8c69d342 / P2 0x8c69d344",
+  "core": "flycast",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x8cfffe04",
+     "type": "u32",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x8c545290",
+     "type": "u16",
+     "op": "rises"
+    }
+   ],
+   [
+    {
+     "addr": "0x8cfffe04",
+     "type": "u32",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x8c69d344",
+     "type": "u16",
+     "op": "rises"
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x8cfffe04",
+     "type": "u32",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x8c54528e",
+     "type": "u16",
+     "op": "rises"
+    }
+   ],
+   [
+    {
+     "addr": "0x8cfffe04",
+     "type": "u32",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x8c69d342",
+     "type": "u16",
+     "op": "rises"
+    }
+   ]
+  ],
+  "also_log": [
+   {
+    "addr": "0x8cfffe04",
+    "type": "u32",
+    "name": "game"
+   }
+  ]
+ }
+}

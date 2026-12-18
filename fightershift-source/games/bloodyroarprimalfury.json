@@ -1,0 +1,44 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 29177 (Bloody Roar Primal Fury): fight stats pointers 0x801ab660 / 0x801ab664, +0x27 = lost rounds",
+  "core": "dolphin",
+  "p1_lost": [
+   {
+    "addr": "0x801ab660",
+    "type": "u8",
+    "follow": [
+     "0x27"
+    ],
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x801ab664",
+    "type": "u8",
+    "follow": [
+     "0x27"
+    ],
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x801ac028",
+    "type": "u8",
+    "follow": [
+     "0xb"
+    ],
+    "name": "game state"
+   },
+   {
+    "addr": "0x801ab664",
+    "type": "u8",
+    "follow": [
+     "0x243"
+    ],
+    "name": "P2 health"
+   }
+  ]
+ }
+}
