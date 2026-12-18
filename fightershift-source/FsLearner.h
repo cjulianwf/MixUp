@@ -129,6 +129,10 @@ public:
   int healthCount(int player) const { return m_hpInit[player - 1] ? m_hp[player - 1].size() : -1; }
   const QVector<FsHealth> &health(int player) const { return m_hp[player - 1]; }
   static double valueAt(const FsSnapshot &snapshot, quint32 addr, quint8 type);
+  static quint64 healthKey(const FsHealth &h) { return (static_cast<quint64>(h.addr) << 8) | h.type; }
+  /// A result while health was being watched: which health values (keys) ran out
+  /// during that fight, for each player
+  void healthResult(int winner, const QSet<quint64> &emptied1, const QSet<quint64> &emptied2);
 
   /// Round results that contradicted every remaining candidate and were left out
   int ignored() const { return m_ignored; }

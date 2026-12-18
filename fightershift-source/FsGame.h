@@ -201,6 +201,10 @@ private:
   bool healthMode() const { return !m_profile.health[0].isEmpty() && !m_profile.health[1].isEmpty(); }
   bool zeroMode() const { return !healthMode() && !m_profile.zeros[0].isEmpty() && !m_profile.zeros[1].isEmpty(); }
   QSet<quint32> m_hpSeen;
+  QSet<quint64> m_hpEmptied[2]; /* setup: health values that ran out during this fight */
+  QSet<quint64> m_hpFull[2];    /* ...after reading above empty in it */
+  QSet<quint64> m_hpTwice[2];   /* ...ran out more than once (a stock game) */
+  void watchHealth(quint32 frame);
   double readHealth(const FsHealth &h);
 };
 

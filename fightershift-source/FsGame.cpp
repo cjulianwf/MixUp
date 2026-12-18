@@ -68,7 +68,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   /* Learner 10 (9 let the low byte of a health number pass as health; 8 checked counters against too few moments of each fight; 7 finished before them; 6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
    * which is what these two games need */
   const QString relearnKey = fs_match_key(m_rom.name);
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 13 &&
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 14 &&
       (relearnKey == QLatin1String("digimonrumblearena2") ||
        relearnKey == QLatin1String("narutoclashofninja2")))
   {
@@ -82,7 +82,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     m_profile.health[0].clear();
     m_profile.health[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 13;
+    m_profile.learner = 14;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -525,6 +525,15 @@ void FsGame::takeLabeled(int player, quint32 frame)
   /* Anything sampled in the last few seconds may already be the round ending */
   m_pending.clear();
   clearFlipWatch();
+  /* The loser's health has to have run out exactly once in the fight */
+  m_hpEmptied[2 - player].subtract(m_hpTwice[2 - player]);
+  m_learner.healthResult(player, m_hpEmptied[0], m_hpEmptied[1]);
+  m_hpTwice[0].clear();
+  m_hpTwice[1].clear();
+  m_hpEmptied[0].clear();
+  m_hpEmptied[1].clear();
+  m_hpFull[0].clear();
+  m_hpFull[1].clear();
   m_learner.add(captureSnapshot(), player == 1 ? FsLearner::P1Win : FsLearner::P2Win);
   m_noSampleUntil = frame + FS_AFTER_LABEL_QUIET;
   learnStatus();
@@ -588,6 +597,38 @@ void FsGame::watchFlips(quint32 frame)
 
 #define FS_GUIDE_IDLE_FRAMES 180   // 3 s with hands off the controllers
 #define FS_GUIDE_DONE 6
+
+void FsGame::watchHealth(quint32 frame)
+{
+  /* Every other frame: which health values have run out in this fight. A KO
+   * can be over (and the health refilled) by the time the result is pressed. */
+  if (frame % 2)
+    return;
+  for (int r = 0; r < 2; r++)
+  {
+    if (m_learner.healthCount(r + 1) <= 0 || m_learner.healthCount(r + 1) > FS_FLIP_WATCH_MAX)
+      continue;
+    for (const FsHealth &h : m_learner.health(r + 1))
+    {
+      const double v = readHealth(h);
+      if (v != v)
+        continue;
+      const quint64 key = FsLearner::healthKey(h);
+      /* Still empty from the last result doesn't count: it has to have been
+       * above empty in this fight first */
+      if (!FsHealth::empty(v, h.type))
+        m_hpFull[r].insert(key);
+      else if (m_hpFull[r].remove(key))
+      {
+        /* Ran out, came back and ran out again in one fight: that is a stock
+         * being lost (Digimon and other stock games), not the end of a round */
+        if (m_hpEmptied[r].contains(key))
+          m_hpTwice[r].insert(key);
+        m_hpEmptied[r].insert(key);
+      }
+    }
+  }
+}
 
 void FsGame::guideFrame(quint32 frame)
 {
@@ -673,7 +714,9 @@ void FsGame::guideStatus()
     return;
   }
   setStage(FsStageLearn,
-    QString("SETUP 2 of 2 - Finding each player's health (step %1 of 5).\n%2")
+    QString("SETUP 2 of 2 - Finding each player's health (step %1 of 5).\n%2\n"
+            "No health bars (stock games like Digimon)? Do these steps anyway: hits "
+            "still count, just don't make anyone lose a stock.")
       .arg(m_guideStep <= 1 ? 1 : m_guideStep).arg(step));
 }
 
@@ -772,7 +815,7 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     m_profile.health[0] = useHealth ? m_learner.health(1) : QVector<FsHealth>();
     m_profile.health[1] = useHealth ? m_learner.health(2) : QVector<FsHealth>();
     m_profile.hasRules = true;
-    m_profile.learner = 13;
+    m_profile.learner = 14;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring"
@@ -1176,9 +1219,16 @@ void FsGame::onFrame()
       return;
     }
     watchFlips(frame);
+    watchHealth(frame);
 
     if (m_undoRequested.exchange(false) && m_hasBefore)
     {
+      m_hpEmptied[0].clear();
+      m_hpEmptied[1].clear();
+      m_hpFull[0].clear();
+      m_hpFull[1].clear();
+      m_hpTwice[0].clear();
+      m_hpTwice[1].clear();
       /* "I pressed the wrong one": go back to before the last answer */
       m_learner = m_learnerBefore;
       m_hasBefore = false;

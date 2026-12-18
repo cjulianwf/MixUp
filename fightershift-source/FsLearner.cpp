@@ -423,19 +423,6 @@ void FsLearner::counterWin(const FsSnapshot &win, Label label)
       return byteAt(win, c.addr) != c.value;
     });
 
-  /* Health: the loser's (`opp` lost when `pos` won) has run out since earlier in
-   * the fight; the winner's has not */
-  if (m_hpInit[opp])
-    fs_filter(m_hp[opp], m_hpMiss[opp], forgive, [&](const FsHealth &h) {
-      const double now = valueAt(win, h.addr, h.type);
-      return FsHealth::empty(now, h.type) && now <= valueAt(m_prevNeg, h.addr, h.type);
-    });
-  if (m_hpInit[pos])
-    fs_filter(m_hp[pos], m_hpMiss[pos], forgive, [&](const FsHealth &h) {
-      const double now = valueAt(win, h.addr, h.type);
-      return now == now && !FsHealth::empty(now, h.type);
-    });
-
   /* The next fight starts after this result */
   m_havePrevNeg = false;
 }
@@ -588,4 +575,25 @@ void FsLearner::guideHit(const FsSnapshot &snapshot, int victim)
    * round counter or a "who won" value */
   markChanges(m_guidePrev, snapshot);
   m_guidePrev = snapshot;
+}
+
+void FsLearner::healthResult(int winner, const QSet<quint64> &emptied1, const QSet<quint64> &emptied2)
+{
+  /* Watched while the fight went on (the game may refill health before the
+   * result is pressed): the loser's health ran out at some point, the winner's
+   * never did */
+  const int w = winner - 1;
+  const int l = 1 - w;
+  const QSet<quint64> *emptied[2] = { &emptied1, &emptied2 };
+  const Label label = winner == 1 ? P1Win : P2Win;
+  const bool forgive = m_samples[label] >= FS_WINS_TRUSTED;
+
+  if (m_hpInit[l])
+    fs_filter(m_hp[l], m_hpMiss[l], forgive, [&](const FsHealth &h) {
+      return emptied[l]->contains(healthKey(h));
+    });
+  if (m_hpInit[w])
+    fs_filter(m_hp[w], m_hpMiss[w], forgive, [&](const FsHealth &h) {
+      return !emptied[w]->contains(healthKey(h));
+    });
 }

@@ -30,7 +30,7 @@ struct FsProfile
   QVector<FsCandidate> zeros[2]; // the loser's health or stocks, fallen to this value when [0] P1 / [1] P2 wins
   QVector<FsHealth> health[2];   // [0] P1's / [1] P2's own health, found by the guided setup steps
   int misses = 0;             // F5 / F6 presses in a row where the winner's rule wasn't lit
-  int learner = 1;            // 13: rules learned by the current learner
+  int learner = 1;            // 14: rules learned by the current learner
 
   bool complete() const { return hasMacro && hasRules; }
   bool load(const QString &path);
