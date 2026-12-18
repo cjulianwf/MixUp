@@ -133,6 +133,26 @@ public:
     m_hpMiss[player - 1].clear();
     m_dmg[player - 1].clear();
   }
+  /// The setup: these values of this player's changed again and again by
+  /// themselves (a counter, noise): not health or damage
+  void guideDrop(int player, const QSet<quint64> &keys)
+  {
+    const int p = player - 1;
+    QVector<FsHealth> hp, dmg;
+    QVector<quint8> miss;
+    for (int i = 0; i < m_hp[p].size(); i++)
+      if (!keys.contains(healthKey(m_hp[p][i])))
+      {
+        hp.append(m_hp[p][i]);
+        miss.append(i < m_hpMiss[p].size() ? m_hpMiss[p][i] : 0);
+      }
+    for (const FsHealth &h : m_dmg[p])
+      if (!keys.contains(healthKey(h)))
+        dmg.append(h);
+    m_hp[p] = hp;
+    m_hpMiss[p] = miss;
+    m_dmg[p] = dmg;
+  }
   /// Damage found by the setup bot's hit steps: numbers that went UP for the
   /// player being hit (Smash-style percent)
   const QVector<FsHealth> &damage(int player) const { return m_dmg[player - 1]; }

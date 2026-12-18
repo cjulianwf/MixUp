@@ -247,6 +247,8 @@ private:
   QVector<FsHealth> botWriteList(int player);
   bool botWriteOut(int player);
   void botCheckWrites(quint32 frame);
+  void botHands(QRetroInputJoypad *pads, int attacker, int target, quint32 frame);
+  void botPreferWhole(QVector<FsHealth> &list) const;
   bool botPlausible(const FsHealth &h, double start) const;
   void botConfirmQueue();
   void botConfirmNext(quint32 frame);
@@ -310,6 +312,14 @@ private:
   quint32 m_botNow = 0;
   int m_botStall = 0;                 // hit steps in a row that narrowed nothing
   int m_botLastCount = 0;
+  bool m_botHuman = true;             // the players land the hits; Mix-Up does the rest
+  bool m_botSim = false;              // testing: Mix-Up plays the players' part
+  quint32 m_botAttackSeen = 0;
+  quint32 m_botHitAt = 0;
+  quint32 m_botLastPress = 0;
+  quint32 m_botSimAttack = 0;
+  QHash<quint64, double> m_botLastVal; // steadiness: what each candidate read last frame
+  QHash<quint64, int> m_botChanges;    // ...and how often it changed this step
   FsSnapshot m_botFresh;              // the fight as saved: everyone's health full
   int m_botConfirmVictim = 0;
   QVector<QVector<FsHealth>> m_botGroups[2];   // still to try, per player

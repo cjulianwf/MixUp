@@ -8,7 +8,8 @@ list below. You can name a file anything; Mix-Up shows the name without the
 
 The first time each game is played, Mix-Up runs a short one-time setup for it:
 you play to character select and press F9, start one fight and press F9 again,
-and Mix-Up plays the fights itself to learn how they end. After that, the game
+and land single hits when the yellow bar asks; Mix-Up learns how fights end
+from them. After that, the game
 is fully automatic.
 
 Formats

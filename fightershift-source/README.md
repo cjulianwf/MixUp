@@ -35,19 +35,24 @@ Games that come with built-in rules only need step 1. For the others:
    screen of a 2-player Versus match, then press **F9**. The program records
    those button presses and replays them automatically from now on, so every
    later round starts at character select.
-2. **Start one fight.** Pick any two characters and a stage, start the fight,
-   and press **F9** the moment it begins. Then put both controllers down.
-3. **Mix-Up plays the fights itself.** It goes back to that moment again and
-   again at fast speed. It finds where each player stands (so it always walks
-   toward the other one), then each player's health (or damage percent, in
-   Smash-style games), then plays a dozen knockouts with the winner chosen by
-   Mix-Up, so every result it learns from is exact. To keep each knockout
-   short it leaves the loser one hit's worth of health (or sets their damage
-   high), and in stock games it finds the stock count and sets it to 1. It works out
-   whether the game plays rounds or stocks, checks itself with 4 fresh fights,
-   measures the game's speed, and shows "set up" when it's done (usually a few
-   minutes). Don't touch the controllers while it plays. `roms/README.txt`
-   lists which games use stocks, damage percent or points.
+2. **Start one fight.** Pick any two characters and a stage. Use exactly 2
+   players and no computer players, and turn the round timer off if the game
+   has that option. Start the fight and press **F9** the moment it begins.
+3. **Follow the yellow bar.** Mix-Up asks for single hits, for example
+   "Player 1: hit Player 2 once, then stop". It sees each hit in the game's
+   memory (no key to press) and goes back to the start of the fight for the
+   next one. Walking forward with the player being hit is fine (it gets past
+   auto-block); only the player named should attack. From those hits Mix-Up
+   finds each player's health (or damage percent, in Smash-style games). It
+   then makes sure: it sets the health almost empty and asks for a knockout.
+   Only a number that runs out at the knockout and comes back for the next
+   round or life counts as health. After that come a few quick knockouts
+   (the loser's health is set almost empty each time, and in stock games the
+   stock count is set to 1) and 4 check fights. "Set up" shows when it's done.
+   `roms/README.txt` lists which games use stocks, damage percent or points.
+
+`mixup.ini` with `[setup]` `bot_plays=true` lets Mix-Up play the fights itself
+instead of asking you for hits (it often can't land hits on its own).
 
 If the automatic setup can't finish a game (for example nobody ever gets
 knocked out), it says why and falls back to the setup by hand: the F9 health
