@@ -21,6 +21,29 @@ struct FsCandidate
   quint8 value = 0;
 };
 
+/// A player's health found by the guided setup steps: a number at `addr` read as
+/// `type` (FsHealth::Type) that went down every time that player was hit
+struct FsHealth
+{
+  enum Type : quint8
+  {
+    U8 = 0,
+    U16BE,
+    U16LE,
+    F32BE,
+    F32LE,
+    TypeCount
+  };
+  quint32 addr = 0;
+  quint8 type = U8;
+
+  /// The value in `bytes` (which start at `addr`), or NaN if unreadable
+  static double read(const uchar *bytes, quint8 type);
+  static int size(quint8 type) { return type == U8 ? 1 : (type == U16BE || type == U16LE) ? 2 : 4; }
+  /// "Out of health": 0, or below it for a float
+  static bool empty(double v, quint8 type) { return (type == F32BE || type == F32LE) ? v <= 0.0 : v == 0.0; }
+};
+
 /**
  * Finds, by itself, where a game keeps its round result.
  *
@@ -94,6 +117,19 @@ public:
   /// and health values to compare the result with
   void setFightMoment(const FsSnapshot &snapshot) { m_prevNeg = snapshot; m_havePrevNeg = true; }
 
+  /// Guided setup. A calm moment of a fight; then, while the controllers are left
+  /// alone, a few more moments (anything that changes then is not health or
+  /// stocks); then moments right after one player was hit a few times.
+  void guideCalm(const FsSnapshot &snapshot);
+  void guideIdle(const FsSnapshot &snapshot);
+  void guideHit(const FsSnapshot &snapshot, int victim);
+  bool guided() const { return m_guided; }
+
+  /// Health found by the guided steps (the player's own), -1 if not started
+  int healthCount(int player) const { return m_hpInit[player - 1] ? m_hp[player - 1].size() : -1; }
+  const QVector<FsHealth> &health(int player) const { return m_hp[player - 1]; }
+  static double valueAt(const FsSnapshot &snapshot, quint32 addr, quint8 type);
+
   /// Round results that contradicted every remaining candidate and were left out
   int ignored() const { return m_ignored; }
 
@@ -110,6 +146,16 @@ private:
   bool m_ctrInit[2] = { false, false };
   QVector<quint32> m_ctr[2];
   QVector<quint8> m_ctrMiss[2];
+  /* Guided setup */
+  bool changedDuringGuide(quint32 addr) const;
+  void markChanges(const FsSnapshot &a, const FsSnapshot &b);
+  bool m_guided = false;
+  FsSnapshot m_guidePrev;
+  QVector<QByteArray> m_changed; /* per snapshot region: 1 where a byte changed during the guided steps */
+  bool m_hpInit[2] = { false, false };
+  QVector<FsHealth> m_hp[2];
+  QVector<quint8> m_hpMiss[2];
+
   bool m_zeroInit[2] = { false, false };
   QVector<FsCandidate> m_zero[2];
   QVector<quint8> m_zeroMiss[2];

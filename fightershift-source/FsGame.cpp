@@ -3,6 +3,7 @@
 #include "FsCatalog.h"
 
 #include <QFile>
+#include <cmath>
 #include <QSettings>
 #include <QRandomGenerator>
 #include <QSet>
@@ -67,7 +68,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   /* Learner 10 (9 let the low byte of a health number pass as health; 8 checked counters against too few moments of each fight; 7 finished before them; 6 needed a sample kept from the same fight, which quick rounds lacked) also finds round-win counters and health / stocks reaching 0,
    * which is what these two games need */
   const QString relearnKey = fs_match_key(m_rom.name);
-  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 11 &&
+  if (m_profile.hasRules && !m_profile.manualScoring && m_profile.learner < 12 &&
       (relearnKey == QLatin1String("digimonrumblearena2") ||
        relearnKey == QLatin1String("narutoclashofninja2")))
   {
@@ -78,8 +79,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     m_profile.counters[1].clear();
     m_profile.zeros[0].clear();
     m_profile.zeros[1].clear();
+    m_profile.health[0].clear();
+    m_profile.health[1].clear();
     m_profile.misses = 0;
-    m_profile.learner = 11;
+    m_profile.learner = 12;
     QFileInfo(m_rom.profilePath).dir().mkpath(".");
     m_profile.save(m_rom.profilePath);
   }
@@ -581,8 +584,106 @@ void FsGame::watchFlips(quint32 frame)
   }
 }
 
+/* ------------------------------------------------------------ guided steps */
+
+#define FS_GUIDE_IDLE_FRAMES 180   // 3 s with hands off the controllers
+#define FS_GUIDE_DONE 6
+
+void FsGame::guideFrame(quint32 frame)
+{
+  /* Results can't be taught until the steps are done */
+  if (m_labelRequested.exchange(0))
+    emit logMessage("guide: F5 / F6 ignored, finish the steps first (F9 after each)");
+  m_undoRequested = false;
+
+  if (m_guideStep == 1)
+  {
+    if (frame % 20 == 0)
+      m_learner.guideIdle(captureSnapshot());
+    if (frame >= m_idleUntil)
+    {
+      m_guideStep = 2;
+      emit logMessage("guide: hands-off part done");
+      guideStatus();
+    }
+    m_guideStepRequested = false;
+    return;
+  }
+
+  if (!m_guideStepRequested.exchange(false))
+    return;
+
+  switch (m_guideStep)
+  {
+  case 0:
+    m_learner.guideCalm(captureSnapshot());
+    m_idleUntil = frame + FS_GUIDE_IDLE_FRAMES;
+    m_guideStep = 1;
+    break;
+  case 2:
+  case 4:
+    m_learner.guideHit(captureSnapshot(), 2);
+    m_guideStep++;
+    break;
+  case 3:
+  case 5:
+    m_learner.guideHit(captureSnapshot(), 1);
+    m_guideStep++;
+    break;
+  default:
+    return;
+  }
+  emit logMessage(QString("guide: step done, health values P1 %1, P2 %2")
+    .arg(m_learner.healthCount(1)).arg(m_learner.healthCount(2)));
+
+  if (m_guideStep >= FS_GUIDE_DONE)
+  {
+    m_guideStep = -1;
+    m_noSampleUntil = frame + 120;
+    learnStatus();
+    return;
+  }
+  guideStatus();
+}
+
+void FsGame::guideStatus()
+{
+  QString step;
+
+  switch (m_guideStep)
+  {
+  case 0:
+    step = "Start a fight.  Once it is going and NOBODY is being hit, press F9, then let go "
+           "of both controllers for 3 seconds.";
+    break;
+  case 1:
+    step = "Hands off both controllers for 3 seconds...";
+    break;
+  case 2:
+  case 4:
+    step = "PLAYER 1: hit Player 2 a few times (don't knock them out, and don't get hit "
+           "yourself).  Then press F9.";
+    break;
+  case 3:
+  case 5:
+    step = "PLAYER 2: hit Player 1 a few times (don't knock them out, and don't get hit "
+           "yourself).  Then press F9.";
+    break;
+  default:
+    return;
+  }
+  setStage(FsStageLearn,
+    QString("SETUP 2 of 2 - Finding each player's health (step %1 of 5).\n%2")
+      .arg(m_guideStep <= 1 ? 1 : m_guideStep).arg(step));
+}
+
 void FsGame::learnStatus()
 {
+  if (m_guideStep >= 0)
+  {
+    guideStatus();
+    return;
+  }
   const int w1 = m_learner.samples(FsLearner::P1Win);
   const int w2 = m_learner.samples(FsLearner::P2Win);
   const int c1 = m_learner.candidateCount(1);
@@ -618,6 +719,9 @@ void FsGame::learnStatus()
 void FsGame::enterPhase(Phase phase, quint32 frame)
 {
   m_phase = phase;
+  /* The guided steps come first, once per setup */
+  if (phase == Learning)
+    m_guideStep = m_learner.guided() ? -1 : 0;
   if (phase == Playing)
   {
     m_playStart = frame;
@@ -631,6 +735,7 @@ void FsGame::enterPhase(Phase phase, quint32 frame)
     m_ctrPrev.clear();
     m_ctrHit.clear();
     m_zeroSeen.clear();
+    m_hpSeen.clear();
 
     if (m_profile.manualScoring)
       setStage(FsStageManual,
@@ -660,19 +765,35 @@ void FsGame::finishLearning(bool manual, quint32 frame)
     const bool useZeros = !manual && z1 >= 1 && z2 >= 1 && z1 <= FS_COUNTER_MAX && z2 <= FS_COUNTER_MAX;
     m_profile.zeros[0] = useZeros ? m_learner.zeros(1) : QVector<FsCandidate>();
     m_profile.zeros[1] = useZeros ? m_learner.zeros(2) : QVector<FsCandidate>();
+    const int h1 = m_learner.healthCount(1);
+    const int h2 = m_learner.healthCount(2);
+    const bool useHealth = !manual && h1 >= 1 && h2 >= 1 && h1 <= FS_COUNTER_MAX && h2 <= FS_COUNTER_MAX;
+    m_profile.health[0] = useHealth ? m_learner.health(1) : QVector<FsHealth>();
+    m_profile.health[1] = useHealth ? m_learner.health(2) : QVector<FsHealth>();
     m_profile.hasRules = true;
-    m_profile.learner = 11;
+    m_profile.learner = 12;
   }
   emit profileChanged();
   emit logMessage(manual ? "result not detectable: manual scoring"
                   : counterMode() ? QString("rules learned: round-win counters, %1 for P1 and %2 for P2")
                                       .arg(m_profile.counters[0].size()).arg(m_profile.counters[1].size())
-                  : zeroMode() ? QString("rules learned: health / stock values, %1 for P1's win and %2 for P2's")
+                  : zeroMode() ? QString("rules learned: stock values, %1 for P1's win and %2 for P2's")
                                    .arg(m_profile.zeros[0].size()).arg(m_profile.zeros[1].size())
+                  : healthMode() ? QString("rules learned: health, %1 values for P1 and %2 for P2")
+                                     .arg(m_profile.health[0].size()).arg(m_profile.health[1].size())
                   : QString("rules learned"));
   enterPhase(Done, frame);
   setStage(FsStagePlay, QString());
   emit setupFinished();
+}
+
+double FsGame::readHealth(const FsHealth &h)
+{
+  uchar bytes[4] = { 0, 0, 0, 0 };
+  for (int i = 0; i < FsHealth::size(h.type); i++)
+    if (!m_core->memory().readValue<quint8>(&bytes[i], h.addr + static_cast<quint32>(i)))
+      return std::nan("");
+  return FsHealth::read(bytes, h.type);
 }
 
 /* The learned memory values that are true right now */
@@ -772,6 +893,27 @@ void FsGame::teach(int player)
     before[0] = m_profile.rules[0].size();
     before[1] = m_profile.rules[1].size();
 
+    /* Health: the loser's must have run out at this result */
+    if (healthMode())
+    {
+      QVector<FsHealth> kept;
+      for (const FsHealth &h : m_profile.health[lose])
+      {
+        const double v = readHealth(h);
+        if (v == v && FsHealth::empty(v, h.type))
+          kept.append(h);
+      }
+      if (kept.isEmpty())
+      {
+        m_profile.health[0].clear();
+        m_profile.health[1].clear();
+        emit logMessage("correction: the health values didn't match this result; "
+                        "using the learned values instead");
+      }
+      else
+        m_profile.health[lose] = kept;
+    }
+
     /* Health / stocks: the loser's values must read 0 at this result */
     if (zeroMode())
     {
@@ -814,6 +956,8 @@ void FsGame::teach(int player)
     m_profile.counters[1].clear();
     m_profile.zeros[0].clear();
     m_profile.zeros[1].clear();
+    m_profile.health[0].clear();
+    m_profile.health[1].clear();
       relearn = true;
     }
 
@@ -1025,6 +1169,11 @@ void FsGame::onFrame()
 
   case Learning:
   {
+    if (m_guideStep >= 0)
+    {
+      guideFrame(frame);
+      return;
+    }
     watchFlips(frame);
 
     if (m_undoRequested.exchange(false) && m_hasBefore)
@@ -1060,7 +1209,8 @@ void FsGame::onFrame()
       /* Only when the counters and the health values have nothing left either:
        * stock games often leave the old-style values with nothing in common */
       const bool newAlive = (m_learner.counterCount(1) > 0 && m_learner.counterCount(2) > 0) ||
-                            (m_learner.zeroCount(1) > 0 && m_learner.zeroCount(2) > 0);
+                            (m_learner.zeroCount(1) > 0 && m_learner.zeroCount(2) > 0) ||
+                            (m_learner.healthCount(1) > 0 && m_learner.healthCount(2) > 0);
       if ((c1 == 0 || c2 == 0) && !newAlive)
       {
         m_learner.reset();
@@ -1099,16 +1249,23 @@ void FsGame::onFrame()
       const int z2 = m_learner.zeroCount(2);
       const bool zerosFound = z1 >= 1 && z2 >= 1 && z1 <= FS_COUNTER_MAX && z2 <= FS_COUNTER_MAX &&
                               w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
+      const int h1 = m_learner.healthCount(1);
+      const int h2 = m_learner.healthCount(2);
+      const bool healthFound = h1 >= 1 && h2 >= 1 && h1 <= FS_COUNTER_MAX && h2 <= FS_COUNTER_MAX &&
+                               w1 >= FS_WINS_MIN && w2 >= FS_WINS_MIN;
 
       /* Counters or health values that are still narrowing down are worth a few
        * more rounds: the learned values alone have been unreliable */
-      const bool stillNarrowing = (cc1 > 0 && cc2 > 0) || (z1 > 0 && z2 > 0);
+      const bool stillNarrowing = (cc1 > 0 && cc2 > 0) || (z1 > 0 && z2 > 0) || (h1 > 0 && h2 > 0);
       /* Counted with the results the old values left out, so this can't stall */
       const int r1 = m_learner.reported(FsLearner::P1Win);
       const int r2 = m_learner.reported(FsLearner::P2Win);
       const bool waitForThem = stillNarrowing && (r1 < FS_WINS_BIG || r2 < FS_WINS_BIG);
 
-      if (countersFound || zerosFound ||
+      /* Stocks count first: in a stock game health runs out at every lost stock */
+      const bool stocksWait = (z1 > FS_COUNTER_MAX || z2 > FS_COUNTER_MAX) && z1 > 0 && z2 > 0 &&
+                              (r1 < FS_WINS_BIG || r2 < FS_WINS_BIG);
+      if (zerosFound || (healthFound && !stocksWait) || (countersFound && !stocksWait) ||
           (!waitForThem && m_learner.complete(FS_WINS_MIN) && (narrowEnough || bigEnough)))
       {
         finishLearning(false, frame);
@@ -1135,6 +1292,34 @@ void FsGame::onFrame()
       /* "That switched too early": forget the values that were true just now */
       std::lock_guard<std::mutex> lock(m_profileLock);
 
+      if (healthMode())
+      {
+        /* Health values that read empty at a false alarm aren't health */
+        for (int r = 0; r < 2; r++)
+        {
+          QVector<FsHealth> kept;
+          for (const FsHealth &h : m_profile.health[r])
+          {
+            const double v = readHealth(h);
+            if (!(v == v && FsHealth::empty(v, h.type)))
+              kept.append(h);
+          }
+          m_profile.health[r] = kept;
+        }
+        if (!healthMode())
+        {
+          m_profile.health[0].clear();
+          m_profile.health[1].clear();
+          emit logMessage("F10: the health values were wrong; using the learned values instead");
+        }
+        else
+          emit logMessage(QString("F10: health values now %1 for P1, %2 for P2")
+            .arg(m_profile.health[0].size()).arg(m_profile.health[1].size()));
+        m_streak[0] = m_streak[1] = 0;
+        m_playStart = frame;
+        emit profileChanged();
+        return;
+      }
       if (zeroMode())
       {
         /* Values at 0 at a false alarm aren't health or stocks running out */
@@ -1219,6 +1404,8 @@ void FsGame::onFrame()
     m_profile.counters[1].clear();
     m_profile.zeros[0].clear();
     m_profile.zeros[1].clear();
+    m_profile.health[0].clear();
+    m_profile.health[1].clear();
         m_profile.misses = 0;
         emit logMessage("F10: the whole learned rule was lit at that false alarm, so this game "
                         "will learn who wins again next time");
@@ -1282,6 +1469,53 @@ void FsGame::onFrame()
                                 "%2 of %3 for P1's win, %4 of %5 for P2's)")
           .arg(winner).arg(zeroHits[0]).arg(m_profile.zeros[0].size())
           .arg(zeroHits[1]).arg(m_profile.zeros[1].size()));
+        enterPhase(Done, frame);
+        emit winnerDetected(winner);
+      }
+      return;
+    }
+
+    /* Health: a player won when most of the other player's health values have
+     * run out this fight, and not most of their own */
+    if (healthMode())
+    {
+      int out[2] = { 0, 0 }; /* [r] = how many of player r's health values are empty */
+
+      for (int r = 0; r < 2; r++)
+        for (const FsHealth &h : m_profile.health[r])
+        {
+          const double v = readHealth(h);
+          if (v != v)
+            continue;
+          if (!FsHealth::empty(v, h.type))
+            m_hpSeen.insert(h.addr);
+          else if (m_hpSeen.contains(h.addr))
+            out[r]++;
+        }
+
+      bool active[2];
+      for (int r = 0; r < 2; r++)
+      {
+        const int loser = 1 - r;
+        active[r] = !guard &&
+                    out[loser] >= qMax(1, (m_profile.health[loser].size() + 1) / 2) &&
+                    out[r] < qMax(1, (m_profile.health[r].size() + 1) / 2);
+      }
+      m_lastHits[0] = out[1];
+      m_lastHits[1] = out[0];
+      m_eligible[0] = m_profile.health[1].size();
+      m_eligible[1] = m_profile.health[0].size();
+
+      for (int r = 0; r < 2; r++)
+        m_streak[r] = active[r] ? m_streak[r] + 1 : 0;
+      if (m_streak[0] >= FS_STREAK_FRAMES || m_streak[1] >= FS_STREAK_FRAMES)
+      {
+        const int winner = m_streak[0] >= FS_STREAK_FRAMES ? 1 : 2;
+
+        emit logMessage(QString("detected: player %1 won (health ran out: P1 %2 of %3 values empty, "
+                                "P2 %4 of %5)")
+          .arg(winner).arg(out[0]).arg(m_profile.health[0].size())
+          .arg(out[1]).arg(m_profile.health[1].size()));
         enterPhase(Done, frame);
         emit winnerDetected(winner);
       }

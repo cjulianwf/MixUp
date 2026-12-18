@@ -55,6 +55,8 @@ public:
   /* Requests from the GUI thread; handled at the next frame boundary */
   void requestMacroDone();
   void requestLabel(int player);
+  /// F9 during the guided setup steps: "done with this step"
+  void requestGuideStep() { m_guideStepRequested = true; }
   void requestUndo();
   void requestPrune();
   void requestTeach(int player); // during play: "player X really won this round, right now"
@@ -123,6 +125,12 @@ private:
   std::atomic<int> m_stage{ FsStagePlay };
   std::atomic<bool> m_macroDoneRequested{ false };
   std::atomic<int> m_labelRequested{ 0 };
+  std::atomic<bool> m_guideStepRequested{ false };
+  /* Guided setup: -1 = not running; 0 calm, 1 hands off, 2..5 hits, then done */
+  int m_guideStep = -1;
+  quint32 m_idleUntil = 0;
+  void guideFrame(quint32 frame);
+  void guideStatus();
   std::atomic<bool> m_pruneRequested{ false };
   std::atomic<bool> m_undoRequested{ false };
   std::atomic<int> m_teachRequested{ 0 };
@@ -187,10 +195,13 @@ private:
    * up by one since the fight began */
   QHash<quint32, int> m_ctrPrev;
   QSet<quint32> m_ctrHit;
-  bool counterMode() const { return !m_profile.counters[0].isEmpty() && !m_profile.counters[1].isEmpty(); }
+  bool counterMode() const { return !zeroMode() && !healthMode() && !m_profile.counters[0].isEmpty() && !m_profile.counters[1].isEmpty(); }
   /* Health / stock bytes while playing: the ones seen above 0 this fight */
   QSet<quint32> m_zeroSeen;
-  bool zeroMode() const { return !counterMode() && !m_profile.zeros[0].isEmpty() && !m_profile.zeros[1].isEmpty(); }
+  bool zeroMode() const { return !m_profile.zeros[0].isEmpty() && !m_profile.zeros[1].isEmpty(); }
+  bool healthMode() const { return !zeroMode() && !m_profile.health[0].isEmpty() && !m_profile.health[1].isEmpty(); }
+  QSet<quint32> m_hpSeen;
+  double readHealth(const FsHealth &h);
 };
 
 #endif

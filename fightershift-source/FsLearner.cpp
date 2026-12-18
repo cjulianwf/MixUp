@@ -1,6 +1,9 @@
 #include "FsLearner.h"
 
 #include <QRandomGenerator>
+#include <QtEndian>
+#include <cmath>
+#include <cstring>
 #include <algorithm>
 
 #define FS_NEGATIVE_RESERVOIR 10
@@ -10,7 +13,18 @@
 
 void FsLearner::reset()
 {
-  *this = FsLearner();
+  /* What the guided steps found stays: they aren't repeated */
+  FsLearner fresh;
+  fresh.m_guided = m_guided;
+  fresh.m_guidePrev = m_guidePrev;
+  fresh.m_changed = m_changed;
+  for (int r = 0; r < 2; r++)
+  {
+    fresh.m_hpInit[r] = m_hpInit[r];
+    fresh.m_hp[r] = m_hp[r];
+    fresh.m_hpMiss[r] = QVector<quint8>(m_hp[r].size(), 0);
+  }
+  *this = fresh;
 }
 
 int FsLearner::byteAt(const FsSnapshot &snapshot, quint32 addr)
@@ -85,6 +99,10 @@ void FsLearner::initRule(int r, const FsSnapshot &first)
       const quint32 addr = region.start + static_cast<quint32>(i);
       const quint8 value = static_cast<quint8>(region.data[i]);
       int miss = 0;
+
+      /* Changed while the guided steps were only hitting: not a result */
+      if (changedDuringGuide(addr))
+        continue;
 
       for (const FsSnapshot *other : mustDiffer)
         if (byteAt(*other, addr) == value && ++miss > 0)
@@ -322,6 +340,15 @@ void FsLearner::counterNegative(const FsSnapshot &negative)
           return now <= before;
         });
     }
+  /* Health doesn't come back during a fight */
+  if (m_havePrevNeg)
+    for (int r = 0; r < 2; r++)
+      if (m_hpInit[r])
+        fs_filter(m_hp[r], m_hpMiss[r], false, [&](const FsHealth &h) {
+          const double before = valueAt(m_prevNeg, h.addr, h.type);
+          const double now = valueAt(negative, h.addr, h.type);
+          return now <= before;
+        });
   m_prevNeg = negative;
   m_havePrevNeg = true;
 }
@@ -347,7 +374,7 @@ void FsLearner::counterWin(const FsSnapshot &win, Label label)
       {
         const quint32 addr = region.start + static_cast<quint32>(i);
         const int before = byteAt(m_prevNeg, addr);
-        if (before >= 0 && before <= FS_COUNTER_START_MAX &&
+        if (!changedDuringGuide(addr) && before >= 0 && before <= FS_COUNTER_START_MAX &&
             static_cast<quint8>(region.data[i]) == before + 1)
         {
           m_ctr[pos].append(addr);
@@ -376,6 +403,8 @@ void FsLearner::counterWin(const FsSnapshot &win, Label label)
         const int now = static_cast<quint8>(region.data[i]);
         /* Health or stocks run out at 0, or at -1 */
         const int before = byteAt(m_prevNeg, addr);
+        if (changedDuringGuide(addr))
+          continue;
         if ((now == 0 && before > 0 && before < 0xFF) ||
             (now == 0xFF && before >= 0 && static_cast<qint8>(before) >= 0))
         {
@@ -394,6 +423,169 @@ void FsLearner::counterWin(const FsSnapshot &win, Label label)
       return byteAt(win, c.addr) != c.value;
     });
 
+  /* Health: the loser's (`opp` lost when `pos` won) has run out since earlier in
+   * the fight; the winner's has not */
+  if (m_hpInit[opp])
+    fs_filter(m_hp[opp], m_hpMiss[opp], forgive, [&](const FsHealth &h) {
+      const double now = valueAt(win, h.addr, h.type);
+      return FsHealth::empty(now, h.type) && now <= valueAt(m_prevNeg, h.addr, h.type);
+    });
+  if (m_hpInit[pos])
+    fs_filter(m_hp[pos], m_hpMiss[pos], forgive, [&](const FsHealth &h) {
+      const double now = valueAt(win, h.addr, h.type);
+      return now == now && !FsHealth::empty(now, h.type);
+    });
+
   /* The next fight starts after this result */
   m_havePrevNeg = false;
+}
+
+/* ------------------------------------------------------------ guided setup */
+
+double FsHealth::read(const uchar *b, quint8 type)
+{
+  switch (type)
+  {
+  case U8:
+    return b[0];
+  case U16BE:
+    return qFromBigEndian<quint16>(b);
+  case U16LE:
+    return qFromLittleEndian<quint16>(b);
+  case F32BE:
+  case F32LE:
+  {
+    const quint32 bits = type == F32BE ? qFromBigEndian<quint32>(b) : qFromLittleEndian<quint32>(b);
+    float f;
+    std::memcpy(&f, &bits, sizeof(f));
+    /* Health as a float is an ordinary number, not huge or broken */
+    if (!std::isfinite(f) || std::fabs(f) > 1.0e6f)
+      return std::nan("");
+    return f;
+  }
+  default:
+    return std::nan("");
+  }
+}
+
+double FsLearner::valueAt(const FsSnapshot &snapshot, quint32 addr, quint8 type)
+{
+  const int n = FsHealth::size(type);
+
+  for (const FsRegion &r : snapshot)
+    if (addr >= r.start && addr - r.start + static_cast<quint32>(n) <= static_cast<quint32>(r.data.size()))
+      return FsHealth::read(reinterpret_cast<const uchar *>(r.data.constData()) + (addr - r.start), type);
+  return std::nan("");
+}
+
+bool FsLearner::changedDuringGuide(quint32 addr) const
+{
+  if (!m_guided)
+    return false;
+  for (int i = 0; i < m_guidePrev.size() && i < m_changed.size(); i++)
+  {
+    const FsRegion &r = m_guidePrev[i];
+    if (addr >= r.start && addr - r.start < static_cast<quint32>(m_changed[i].size()))
+      return m_changed[i][static_cast<int>(addr - r.start)] != 0;
+  }
+  return false;
+}
+
+void FsLearner::markChanges(const FsSnapshot &a, const FsSnapshot &b)
+{
+  if (m_changed.size() != a.size())
+  {
+    m_changed.clear();
+    for (const FsRegion &r : a)
+      m_changed.append(QByteArray(r.data.size(), 0));
+  }
+  for (int i = 0; i < a.size() && i < b.size(); i++)
+  {
+    const int n = qMin(a[i].data.size(), qMin(b[i].data.size(), m_changed[i].size()));
+    const char *pa = a[i].data.constData();
+    const char *pb = b[i].data.constData();
+    char *flags = m_changed[i].data();
+
+    for (int k = 0; k < n; k++)
+      if (pa[k] != pb[k])
+        flags[k] = 1;
+  }
+}
+
+void FsLearner::guideCalm(const FsSnapshot &snapshot)
+{
+  m_guided = true;
+  m_guidePrev = snapshot;
+  m_changed.clear();
+  for (const FsRegion &r : snapshot)
+    m_changed.append(QByteArray(r.data.size(), 0));
+  for (int r = 0; r < 2; r++)
+  {
+    m_hpInit[r] = false;
+    m_hp[r].clear();
+    m_hpMiss[r].clear();
+  }
+}
+
+void FsLearner::guideIdle(const FsSnapshot &snapshot)
+{
+  /* Nobody touched anything: whatever changed now is a timer, an animation...
+   * never health. Marked, so it is left out of everything. */
+  markChanges(m_guidePrev, snapshot);
+  m_guidePrev = snapshot;
+}
+
+void FsLearner::guideHit(const FsSnapshot &snapshot, int victim)
+{
+  const int v = victim - 1;
+  const int other = 1 - v;
+
+  /* The victim's health went down; the other player's stayed put */
+  if (!m_hpInit[v])
+  {
+    for (int i = 0; i < snapshot.size() && i < m_guidePrev.size(); i++)
+    {
+      const FsRegion &now = snapshot[i];
+      const FsRegion &before = m_guidePrev[i];
+      const int n = qMin(now.data.size(), before.data.size());
+      const uchar *pn = reinterpret_cast<const uchar *>(now.data.constData());
+      const uchar *pb = reinterpret_cast<const uchar *>(before.data.constData());
+      const char *idle = i < m_changed.size() ? m_changed[i].constData() : nullptr;
+
+      for (quint8 type = 0; type < FsHealth::TypeCount; type++)
+      {
+        const int size = FsHealth::size(type);
+        const int step = size; /* aligned */
+        for (int k = 0; k + size <= n; k += step)
+        {
+          bool moved = false;
+          for (int j = 0; j < size && idle; j++)
+            moved |= idle[k + j] != 0;
+          if (moved)
+            continue;
+          const double a = FsHealth::read(pb + k, type);
+          const double b = FsHealth::read(pn + k, type);
+          if (a == a && b == b && b < a && a > 0)
+          {
+            m_hp[v].append({ now.start + static_cast<quint32>(k), type });
+            m_hpMiss[v].append(0);
+          }
+        }
+      }
+    }
+    m_hpInit[v] = true;
+  }
+  else
+    fs_filter(m_hp[v], m_hpMiss[v], false, [&](const FsHealth &h) {
+      return valueAt(snapshot, h.addr, h.type) < valueAt(m_guidePrev, h.addr, h.type);
+    });
+  if (m_hpInit[other])
+    fs_filter(m_hp[other], m_hpMiss[other], false, [&](const FsHealth &h) {
+      return valueAt(snapshot, h.addr, h.type) == valueAt(m_guidePrev, h.addr, h.type);
+    });
+
+  /* Anything that changed while only hits happened is not a stock count, a
+   * round counter or a "who won" value */
+  markChanges(m_guidePrev, snapshot);
+  m_guidePrev = snapshot;
 }

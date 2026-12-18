@@ -154,6 +154,8 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   connect(m_macroButton, &QPushButton::clicked, this, [this]() {
     if (m_current && m_current->stage() == FsStageRecord)
       m_current->requestMacroDone();
+    else if (m_current && m_current->stage() == FsStageLearn)
+      m_current->requestGuideStep(); /* guided setup: done with this step */
   });
   connect(m_p1Button, &QPushButton::clicked, this, [this]() { manualWinner(1); });
   connect(m_p2Button, &QPushButton::clicked, this, [this]() { manualWinner(2); });
@@ -176,6 +178,8 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   m_hotkeys[Qt::Key_F9] = [this]() {
     if (m_current && m_current->stage() == FsStageRecord)
       m_current->requestMacroDone();
+    else if (m_current && m_current->stage() == FsStageLearn)
+      m_current->requestGuideStep(); /* guided setup: done with this step */
   };
   m_hotkeys[Qt::Key_F5] = [this]() { manualWinner(1); };
   m_hotkeys[Qt::Key_F6] = [this]() { manualWinner(2); };

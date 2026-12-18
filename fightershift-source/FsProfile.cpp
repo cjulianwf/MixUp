@@ -52,6 +52,13 @@ bool FsProfile::load(const QString &path)
     counters[r].clear();
     for (const QJsonValue &v : root.value(counterKeys[r]).toArray())
       counters[r].append(static_cast<quint32>(v.toDouble()));
+    health[r].clear();
+    for (const QJsonValue &v : root.value(r == 0 ? "p1_health" : "p2_health").toArray())
+    {
+      const QJsonArray a = v.toArray();
+      if (a.size() >= 2)
+        health[r].append({ static_cast<quint32>(a[0].toDouble()), static_cast<quint8>(a[1].toInt()) });
+    }
     zeros[r].clear();
     for (const QJsonValue &v : root.value(zeroKeys[r]).toArray())
     {
@@ -71,7 +78,8 @@ bool FsProfile::load(const QString &path)
              !(manualScoring && version < 3) &&
              (manualScoring || (!rules[0].isEmpty() && !rules[1].isEmpty()) ||
               (!counters[0].isEmpty() && !counters[1].isEmpty()) ||
-              (!zeros[0].isEmpty() && !zeros[1].isEmpty()));
+              (!zeros[0].isEmpty() && !zeros[1].isEmpty()) ||
+              (!health[0].isEmpty() && !health[1].isEmpty()));
   if (!hasRules)
   {
     manualScoring = false;
@@ -81,6 +89,8 @@ bool FsProfile::load(const QString &path)
     counters[1].clear();
     zeros[0].clear();
     zeros[1].clear();
+    health[0].clear();
+    health[1].clear();
   }
   return true;
 }
@@ -118,6 +128,11 @@ bool FsProfile::save(const QString &path) const
     for (const FsCandidate &c : zeros[r])
       z.append(QJsonArray{ static_cast<double>(c.addr), c.value });
     root[r == 0 ? "p1_falls" : "p2_falls"] = z;
+
+    QJsonArray h;
+    for (const FsHealth &c : health[r])
+      h.append(QJsonArray{ static_cast<double>(c.addr), c.type });
+    root[r == 0 ? "p1_health" : "p2_health"] = h;
   }
   root["has_rules"] = hasRules;
   root["manual"] = manualScoring;

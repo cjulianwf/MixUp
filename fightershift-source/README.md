@@ -36,9 +36,14 @@ learns them from you once, then never asks again:
    screen of a 2-player Versus match, then press **F9**. The program records
    those button presses and replays them automatically from now on, so every
    later round starts at character select.
-2. **Who won.** Fight a few rounds. The moment each round ends and the result
+2. **Health.** Start a fight and follow the bar at the top: press **F9** while
+   nobody is being hit and let go of both controllers for 3 seconds, then
+   Player 1 hits Player 2 a few times (F9), Player 2 hits Player 1 a few times
+   (F9), and once more each way. No knockouts, and only the named player hits.
+   This shows the program where each player's health and stocks are.
+3. **Who won.** Fight a few rounds. The moment each round ends and the result
    shows, press **F5** if Player 1 won or **F6** if Player 2 won. After about
-   3 wins for each player the program has figured out where the result lives.
+   3 to 6 wins for each player the program has figured out where the result lives.
 
 After setup there is nothing to press: pick characters, fight, and when the
 round ends it scores it and switches to the next game.
@@ -49,7 +54,7 @@ game's file there to redo its setup.
 ### Keys
 | Key | When | What |
 |-----|------|------|
-| F9 | setup | I'm at character select |
+| F9 | setup | I'm at character select / done with this health step |
 | F5 / F6 | setup | Player 1 / Player 2 won the round |
 | F7 | setup | Undo my last F5 / F6 (pressed the wrong one) |
 | F10 | playing | It switched too early (teaches it not to) |
