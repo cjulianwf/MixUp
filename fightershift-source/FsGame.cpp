@@ -5,6 +5,7 @@
 #include <QFile>
 #include <cmath>
 #include <cstring>
+#include <thread>
 #include <QStringList>
 #include <QSettings>
 #include <QRandomGenerator>
@@ -95,7 +96,8 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
     FsProfile builtin;
     const QString path = ":/mixup/games/" + relearnKey + ".json";
 
-    if (QFile::exists(path) && builtin.load(path) && builtin.fixed.valid())
+    if (QFile::exists(path) && builtin.load(path) && builtin.fixed.valid() &&
+        (builtin.fixed.core.isEmpty() || builtin.fixed.core == m_rom.core))
     {
       m_fixed = builtin.fixed;
       m_profile.hasRules = true;
@@ -471,6 +473,144 @@ void FsGame::requestTeach(int player)
     m_teachRequested = player;
 }
 
+void FsGame::requestSnapshot(int player)
+{
+  if (player == 1 || player == 2)
+    m_snapRequested = player;
+}
+
+/* ------------------------------------------------------ snapshot recording */
+
+#define FS_SNAP_EVERY 120              // a sample every 2 s of the fight
+#define FS_SNAP_AFTER 600              // the "start" sample: 10 s after the fight starts
+#define FS_SNAP_MAX_RESULTS 8          // results kept per game
+#define FS_SNAP_MAX_BYTES (100u * 1024u * 1024u) // all of Wii MEM1 + MEM2
+
+static QByteArray fs_snap_flat(const FsSnapshot &s)
+{
+  QByteArray out;
+  for (const FsRegion &r : s)
+    out += r.data;
+  return out;
+}
+
+static QString fs_snap_regions(const FsSnapshot &s)
+{
+  QString out;
+  qint64 at = 0;
+  for (const FsRegion &r : s)
+  {
+    out += QString("region start=0x%1 size=0x%2 file_offset=0x%3\n")
+             .arg(r.start, 8, 16, QChar('0')).arg(r.data.size(), 0, 16).arg(at, 0, 16);
+    at += r.data.size();
+  }
+  return out;
+}
+
+/* Written on a thread of its own: compressing 100 MB takes a moment. The
+ * later samples are stored as the difference from the first, which
+ * compresses to almost nothing. */
+static void fs_snap_write(QString dir, QString info, FsSnapshot early, FsSnapshot before, FsSnapshot now)
+{
+  std::thread([dir, info, early, before, now]() {
+    QDir().mkpath(dir);
+    const QByteArray base = fs_snap_flat(early);
+    auto save = [&](const QString &name, const QByteArray &data) {
+      QFile f(dir + "/" + name);
+      if (f.open(QIODevice::WriteOnly))
+        f.write(qCompress(data, 6));
+    };
+    auto diff = [&](const FsSnapshot &s) {
+      QByteArray d = fs_snap_flat(s);
+      const int n = qMin(d.size(), base.size());
+      char *p = d.data();
+      const char *q = base.constData();
+      for (int i = 0; i < n; i++)
+        p[i] ^= q[i];
+      return d;
+    };
+    save("1-start.bin.z", base);
+    save("2-before.xor.z", diff(before));
+    save("3-result.xor.z", diff(now));
+    QFile f(dir + "/info.txt");
+    if (f.open(QIODevice::WriteOnly | QIODevice::Text))
+      f.write((info + fs_snap_regions(early)).toUtf8());
+  }).detach();
+}
+
+void FsGame::snapshotFrame(int phase, quint32 frame)
+{
+  const bool fight = phase == Learning || phase == Playing;
+
+  if (!fight || fixedMode())
+  {
+    m_snapPhase = false;
+    m_snapRequested = 0;
+    return;
+  }
+  if (!m_snapPhase)
+  {
+    /* A new fight: start over */
+    m_snapPhase = true;
+    m_snapFrom = frame;
+    m_snapEarly.clear();
+    m_snapRecent[0].clear();
+    m_snapRecent[1].clear();
+  }
+
+  const QString key = fs_match_key(m_rom.name);
+  QDir root = QFileInfo(m_rom.profilePath).dir();
+  root.cdUp();
+  const QString gameDir = root.absoluteFilePath("snapshots/" + key);
+  if (m_snapSaved < 0)
+    m_snapSaved = QDir(gameDir).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size();
+
+  if (const int player = m_snapRequested.exchange(0))
+  {
+    if (m_snapSaved >= FS_SNAP_MAX_RESULTS)
+      emit logMessage(QString("snapshot: %1 results are saved for this game already; "
+                              "send the snapshots folder and that's all that's needed").arg(m_snapSaved));
+    else if (m_snapEarly.isEmpty())
+      emit logMessage("snapshot: not saved, the fight was too short (play at least 15 s before pressing F5/F6)");
+    else
+    {
+      /* "Before": the older recent sample, 2 to 4 s before the press */
+      const FsSnapshot &before = !m_snapRecent[1].isEmpty() ? m_snapRecent[1] :
+                                 !m_snapRecent[0].isEmpty() ? m_snapRecent[0] : m_snapEarly;
+      const quint32 beforeFrame = !m_snapRecent[1].isEmpty() ? m_snapRecentFrame[1] :
+                                  !m_snapRecent[0].isEmpty() ? m_snapRecentFrame[0] : m_snapEarlyFrame;
+      const FsSnapshot now = captureSnapshot(FS_SNAP_MAX_BYTES);
+      m_snapSaved++;
+      const QString name = QString("%1-P%2won").arg(m_snapSaved, 2, 10, QChar('0')).arg(player);
+      const QString info = QString("game=%1\ncore=%2\nwinner=P%3\nstart_frame=%4\nbefore_frame=%5\nresult_frame=%6\n")
+                             .arg(m_rom.name, m_rom.core).arg(player).arg(m_snapEarlyFrame).arg(beforeFrame).arg(frame);
+      fs_snap_write(gameDir + "/" + name, info, m_snapEarly, before, now);
+      emit logMessage(QString("snapshot: saved result %1 of %2 (Player %3 won) in snapshots\\%4\\%5")
+                        .arg(m_snapSaved).arg(FS_SNAP_MAX_RESULTS).arg(player).arg(key, name));
+    }
+    /* The next fight's samples start from here */
+    m_snapFrom = frame;
+    m_snapEarly.clear();
+    m_snapRecent[0].clear();
+    m_snapRecent[1].clear();
+    return;
+  }
+
+  if (m_snapSaved >= FS_SNAP_MAX_RESULTS || frame - m_snapFrom < FS_SNAP_AFTER ||
+      (frame - m_snapFrom) % FS_SNAP_EVERY != 0)
+    return;
+  if (m_snapEarly.isEmpty())
+  {
+    m_snapEarly = captureSnapshot(FS_SNAP_MAX_BYTES);
+    m_snapEarlyFrame = frame;
+    return;
+  }
+  m_snapRecent[1] = m_snapRecent[0];
+  m_snapRecentFrame[1] = m_snapRecentFrame[0];
+  m_snapRecent[0] = captureSnapshot(FS_SNAP_MAX_BYTES);
+  m_snapRecentFrame[0] = frame;
+}
+
 void FsGame::setStage(int stage, const QString &text)
 {
   m_stage = stage;
@@ -543,8 +683,9 @@ void FsGame::releaseInput(QRetroInputJoypad *pads)
 
 /* --------------------------------------------------------------- memory */
 
-FsSnapshot FsGame::captureSnapshot()
+FsSnapshot FsGame::captureSnapshot(quint32 maxBytes)
 {
+  const quint32 cap = maxBytes ? maxBytes : FS_MAX_SNAPSHOT_BYTES;
   FsSnapshot snapshot;
   const retro_memory_map *map = m_core->memory().memoryMaps();
   QVector<const char *> seen;
@@ -554,7 +695,7 @@ FsSnapshot FsGame::captureSnapshot()
   {
     /* Cores without a memory map (Flycast, mupen64plus-next) only expose their
      * main RAM, which QRetro reads from address 0. Snapshot that instead. */
-    QByteArray ram(FS_MAX_SNAPSHOT_BYTES, Qt::Uninitialized);
+    QByteArray ram(cap, Qt::Uninitialized);
     const size_t got = m_core->memory().readBuffer(ram.data(), 0, static_cast<size_t>(ram.size()));
 
     if (got > 0)
@@ -578,7 +719,7 @@ FsSnapshot FsGame::captureSnapshot()
     const size_t size = d.len - d.offset;
 
     /* Mirrors of the same memory only need to be stored once */
-    if (seen.contains(data) || total + size > FS_MAX_SNAPSHOT_BYTES)
+    if (seen.contains(data) || total + size > cap)
       continue;
     seen.append(data);
     total += size;
@@ -881,6 +1022,7 @@ void FsGame::enterPhase(Phase phase, quint32 frame)
     m_zeroSeen.clear();
     m_hpSeen.clear();
     m_fixedAlive[0] = m_fixedAlive[1] = false;
+    m_fixedBase.clear();
     m_fixedLast[0] = m_fixedLast[1] = -2;
     m_fixedLogs = 0;
 
@@ -982,7 +1124,8 @@ bool FsGame::readFixed(const FsFixedValue &v, double *out)
     addr = ptr + offset;
   }
 
-  const bool n64 = m_rom.core == QLatin1String("mupen64plus");
+  /* Real N64 addresses are read word-flipped; RetroAchievements ones are not */
+  const bool n64 = m_rom.core == QLatin1String("mupen64plus") && !m_fixed.rawN64;
   const quint32 at = fixedAddress(addr);
   quint32 raw = 0;
 
@@ -1033,12 +1176,45 @@ bool FsGame::readFixed(const FsFixedValue &v, double *out)
 
 int FsGame::fixedLost(int player)
 {
-  for (const FsFixedTest &t : m_fixed.lost[player - 1])
+  /* Lost if every test of any one group is true; -1 if nothing was readable */
+  int result = -1;
+
+  for (int g = 0; g < m_fixed.lost[player - 1].size(); g++)
   {
+    const int r = fixedGroupLost(player, g);
+    if (r == 1)
+      return 1;
+    result = qMax(result, r);
+  }
+  return result;
+}
+
+int FsGame::fixedGroupLost(int player, int group)
+{
+  const QVector<FsFixedTest> &tests = m_fixed.lost[player - 1][group];
+
+  for (int i = 0; i < tests.size(); i++)
+  {
+    const FsFixedTest &t = tests[i];
     double a = 0, b = t.number;
     if (!readFixed(t.value, &a) || (t.hasOther && !readFixed(t.other, &b)))
       return -1;
-    if (!FsFixedTest::compare(a, t.op, b))
+    if (t.op == FsFixedTest::Rises)
+    {
+      /* A counter: its value when this fight was first readable is the base.
+       * If it goes down (a new match), that is the new base. */
+      const int key = (player - 1) * 10000 + group * 100 + i;
+      auto base = m_fixedBase.find(key);
+      if (base == m_fixedBase.end() || a < *base)
+      {
+        m_fixedBase[key] = a;
+        return 0;
+      }
+      if (!(a > *base))
+        return 0;
+      continue;
+    }
+    if (t.op == FsFixedTest::In ? !t.numbers.contains(a) : !FsFixedTest::compare(a, t.op, b))
       return 0;
   }
   return 1;
@@ -1063,7 +1239,8 @@ QString FsGame::fixedDescribe(int player)
 {
   QStringList parts;
 
-  for (const FsFixedTest &t : m_fixed.lost[player - 1])
+  for (const QVector<FsFixedTest> &group : m_fixed.lost[player - 1])
+  for (const FsFixedTest &t : group)
   {
     double a = 0, b = t.number;
     const bool okA = readFixed(t.value, &a);
@@ -1438,6 +1615,8 @@ void FsGame::onFrame()
   }
   else
     m_speedFrame = 0;
+
+  snapshotFrame(phase, frame);
 
   /* A correction from the player while the round result is showing */
   if (const int teachPlayer = m_teachRequested.exchange(0))

@@ -429,6 +429,10 @@ void FsWindow::manualWinner(int player)
   if (!m_current)
     return;
 
+  /* Games with no built-in game file keep memory snapshots of each result */
+  if (m_manualToken != m_token)
+    m_current->requestSnapshot(player);
+
   if (m_current->stage() == FsStageLearn)
     m_current->requestLabel(player);
   else if ((m_current->stage() == FsStagePlay || m_current->stage() == FsStageManual) && !m_inSetup)
@@ -453,7 +457,14 @@ void FsWindow::manualWinner(int player)
       });
     }
     else
-      advance();
+    {
+      /* A moment for the snapshot to be taken before the game closes */
+      updateLabels();
+      QTimer::singleShot(300, this, [this, token]() {
+        if (token == m_token)
+          advance();
+      });
+    }
   }
 }
 

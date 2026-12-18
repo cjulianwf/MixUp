@@ -54,11 +54,14 @@ struct FsFixedTest
     Lt,
     Le,
     Gt,
-    Ge
+    Ge,
+    Rises, // went up since this fight started (a round-win counter)
+    In     // equals any of "values"
   };
   FsFixedValue value;
   quint8 op = Eq;
   double number = 0;
+  QVector<double> numbers; // for In
   bool hasOther = false;
   FsFixedValue other;
 
@@ -74,7 +77,15 @@ bool fs_fixed_value(const QJsonObject &o, FsFixedValue *out);
 struct FsFixed
 {
   QString source;               // where the addresses come from
-  QVector<FsFixedTest> lost[2]; // [0] P1 / [1] P2 has lost the round
+  QString core;                 // only for this core ("dolphin", "mupen64plus", "flycast"); empty = any
+  /* N64 only: true when the addresses are RetroAchievements ones, which are
+   * offsets into the RAM exactly as the core keeps it (32-bit words in PC byte
+   * order), so they are read as they are. false: real N64 addresses, the way
+   * derailleur and GameShark codes give them, read "word-flipped". */
+  bool rawN64 = false;
+  /* [0] P1 / [1] P2 has lost the round when every test of any one group is
+   * true ("p1_lost" is one group; "p1_lost_any" lists several) */
+  QVector<QVector<FsFixedTest>> lost[2];
   QVector<FsFixedValue> show;   // more values written in mixup.log with each change
   QStringList showNames;
 

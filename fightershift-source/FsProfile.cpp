@@ -66,46 +66,77 @@ bool fs_fixed_value(const QJsonObject &o, FsFixedValue *out)
 
 bool FsFixed::load(const QJsonObject &o)
 {
-  static const char *ops[] = { "==", "!=", "<", "<=", ">", ">=" };
+  static const char *ops[] = { "==", "!=", "<", "<=", ">", ">=", "rises", "in" };
   const char *keys[2] = { "p1_lost", "p2_lost" };
 
   source = o.value("source").toString();
+  core = o.value("core").toString();
+  rawN64 = o.value("n64_addresses").toString() == QLatin1String("retroachievements");
   for (int r = 0; r < 2; r++)
   {
     lost[r].clear();
-    for (const QJsonValue &tv : o.value(keys[r]).toArray())
+    QJsonArray groups;
+    if (o.value(keys[r]).isArray())
+      groups.append(o.value(keys[r]).toArray());
+    for (const QJsonValue &gv : o.value(QString(keys[r]) + "_any").toArray())
+      groups.append(gv.toArray());
+    for (const QJsonValue &groupValue : groups)
     {
-      const QJsonObject t = tv.toObject();
-      FsFixedTest test;
-      bool opOk = false;
+      QVector<FsFixedTest> group;
+      for (const QJsonValue &tv : groupValue.toArray())
+      {
+        const QJsonObject t = tv.toObject();
+        FsFixedTest test;
+        bool opOk = false;
 
-      if (!fs_fixed_value(t, &test.value))
-        return false;
-      const QString op = t.value("op").toString("==");
-      for (quint8 i = 0; i < sizeof(ops) / sizeof(ops[0]); i++)
-        if (op == QLatin1String(ops[i]))
+        if (!fs_fixed_value(t, &test.value))
+          return false;
+        const QString op = t.value("op").toString("==");
+        for (quint8 i = 0; i < sizeof(ops) / sizeof(ops[0]); i++)
+          if (op == QLatin1String(ops[i]))
+          {
+            test.op = i;
+            opOk = true;
+          }
+        if (!opOk)
+          return false;
+        if (t.value("than").isObject())
         {
-          test.op = i;
-          opOk = true;
+          test.hasOther = true;
+          if (!fs_fixed_value(t.value("than").toObject(), &test.other))
+            return false;
         }
-      if (!opOk)
+        else if (test.op == FsFixedTest::Rises)
+          test.number = 0;
+        else if (test.op == FsFixedTest::In)
+        {
+          for (const QJsonValue &nv : t.value("values").toArray())
+          {
+            quint32 n = 0;
+            if (nv.isDouble())
+              test.numbers.append(nv.toDouble());
+            else if (fs_json_uint(nv, &n))
+              test.numbers.append(n);
+            else
+              return false;
+          }
+          if (test.numbers.isEmpty())
+            return false;
+        }
+        else if (t.value("value").isDouble())
+          test.number = t.value("value").toDouble();
+        else
+        {
+          quint32 n = 0;
+          if (!fs_json_uint(t.value("value"), &n))
+            return false;
+          test.number = n;
+        }
+        group.append(test);
+      }
+      if (group.isEmpty())
         return false;
-      if (t.value("than").isObject())
-      {
-        test.hasOther = true;
-        if (!fs_fixed_value(t.value("than").toObject(), &test.other))
-          return false;
-      }
-      else if (t.value("value").isDouble())
-        test.number = t.value("value").toDouble();
-      else
-      {
-        quint32 n = 0;
-        if (!fs_json_uint(t.value("value"), &n))
-          return false;
-        test.number = n;
-      }
-      lost[r].append(test);
+      lost[r].append(group);
     }
   }
   show.clear();

@@ -67,6 +67,9 @@ public:
   void requestUndo();
   void requestPrune();
   void requestTeach(int player); // during play: "player X really won this round, right now"
+  /* F5/F6 in a game with no built-in game file: save memory snapshots of
+   * this fight (start, a few seconds before, now) to snapshots/<game>/ */
+  void requestSnapshot(int player);
 
 signals:
   void playable();                                  // the game window should be shown
@@ -97,7 +100,8 @@ private:
   void recordInput(QRetroInputJoypad *pads, quint32 frame);
   void replayInput(QRetroInputJoypad *pads, quint32 frame);
   void releaseInput(QRetroInputJoypad *pads);
-  FsSnapshot captureSnapshot();
+  FsSnapshot captureSnapshot(quint32 maxBytes = 0);
+  void snapshotFrame(int phase, quint32 frame);
   void takeNegative(quint32 frame);
   void takeLabeled(int player, quint32 frame, const FsSnapshot *snapshot = nullptr);
   void applyLabel(int label, quint32 frame, const FsSnapshot *snapshot);
@@ -158,6 +162,15 @@ private:
   quint32 m_frame = 0;
   quint32 m_playStart = 0;     // frame at which fighting is expected to begin
   quint32 m_noSampleUntil = 0; // no "normal" samples before this frame
+  /* Snapshot recording (games with no built-in game file) */
+  std::atomic<int> m_snapRequested{ 0 };
+  FsSnapshot m_snapEarly;
+  FsSnapshot m_snapRecent[2];
+  quint32 m_snapEarlyFrame = 0;
+  quint32 m_snapRecentFrame[2] = { 0, 0 };
+  quint32 m_snapFrom = 0; // fight start, or the last result
+  bool m_snapPhase = false;
+  int m_snapSaved = -1;  // results saved for this game so far (-1 = not counted yet)
   QVector<FsMacroEvent> m_recorded;
   FsMacroEvent m_last[4];
   size_t m_replayIndex = 0;
@@ -213,11 +226,13 @@ private:
   bool fixedMode() const { return m_fixed.valid(); }
   bool m_fixedAlive[2] = { false, false }; /* the player was seen not lost this fight */
   int m_fixedLast[2] = { -2, -2 };         /* last state logged: -1 unreadable, 0 in, 1 lost */
+  QHash<int, double> m_fixedBase;         /* "rises" tests: the counter at the start of this fight */
   int m_fixedLogs = 0;                     /* "fixed:" lines this fight (capped) */
   bool readFixed(const FsFixedValue &v, double *out);
   bool readFixedU32(quint32 addr, quint32 *out);
   quint32 fixedAddress(quint32 addr) const;
-  int fixedLost(int player); /* 1 lost, 0 not, -1 unreadable */
+  int fixedLost(int player);
+  int fixedGroupLost(int player, int group); /* 1 lost, 0 not, -1 unreadable */
   QString fixedDescribe(int player);
   QString fixedShow();
   bool healthMode() const { return !m_profile.health[0].isEmpty() && !m_profile.health[1].isEmpty(); }

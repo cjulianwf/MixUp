@@ -32,12 +32,47 @@ picture show a card with their name. `boxart/README.txt` explains the naming.
 
 Some games come with a built-in game file (in Mix-Up's `games` folder, built
 into MixUp.exe): who won is read straight from the game's memory at fixed
-addresses, the way derailleur does it, taken from RetroAchievements' public
-memory notes. Those games only need their menu steps recorded (get to
+addresses, the way derailleur does it, taken from public sources
+(RetroAchievements memory notes and published GameShark, Action Replay,
+CodeBreaker and Gecko codes). Those games only need their menu steps recorded (get to
 character select, press F9); there is no who-wins setup. mixup.log shows
 "who-wins rules: built into Mix-Up for this game (fixed addresses ...)" and a
 "fixed:" line whenever a player is knocked out or back in. Now built in:
-Naruto: Clash of Ninja, Naruto: Clash of Ninja 2.
+
+* GameCube: Beyblade VForce - Super Tournament Battle, Bloody Roar - Primal
+  Fury, Capcom vs. SNK 2 EO, Custom Robo, Def Jam - Fight for NY, Dragon Ball
+  Z - Budokai, Dragon Ball Z - Budokai 2, Godzilla - Destroy All Monsters
+  Melee, Marvel Nemesis - Rise of the Imperfects, Mortal Kombat - Deadly
+  Alliance, Mortal Kombat - Deception, Naruto - Clash of Ninja, Naruto - Clash
+  of Ninja 2, Soulcalibur II, Super Smash Bros. Melee, Ultimate Muscle -
+  Legends vs. New Generation, X-Men - Next Dimension, Zatch Bell! Mamodo
+  Battles, Zatch Bell! Mamodo Fury, Zoids - Battle Legends.
+* Wii: Castlevania Judgment, Dragon Ball Z - Budokai Tenkaichi 3, Guilty Gear
+  XX Accent Core Plus, Mortal Kombat - Armageddon, Naruto - Clash of Ninja
+  Revolution, Naruto - Clash of Ninja Revolution 2, Naruto Shippuden - Clash
+  of Ninja Revolution 3, Super Smash Bros. Brawl, Tatsunoko vs. Capcom -
+  Ultimate All-Stars, Teenage Mutant Ninja Turtles - Smash-Up.
+* N64: Bio F.R.E.A.K.S., ClayFighter - Sculptor's Cut, ClayFighter 63 1-3,
+  Dark Rift, Deadly Arts, Dual Heroes, Fighters Destiny, Flying Dragon, Killer
+  Instinct Gold, Mace - The Dark Age, Mortal Kombat 4, Mortal Kombat Trilogy,
+  Super Smash Bros., Tom and Jerry in Fists of Furry, Transformers - Beast
+  Wars Transmetals, Xena - Warrior Princess - The Talisman of Fate.
+* Dreamcast: Capcom vs. SNK - Millennium Fight 2000, Cyber Troopers Virtual-On
+  - Oratorio Tangram, Dead or Alive 2, Fatal Fury - Mark of the Wolves, JoJo's
+  Bizarre Adventure, Marvel vs. Capcom - Clash of Super Heroes, Marvel vs.
+  Capcom 2 - New Age of Heroes, Mortal Kombat Gold, Plasma Sword - Nightmare
+  of Bilstein, Power Stone, Power Stone 2, Project Justice, Psychic Force
+  2012, Soulcalibur, Spawn - In the Demon's Hand, Street Fighter Alpha 3,
+  Street Fighter III - 3rd Strike - Fight for the Future, Street Fighter III -
+  Double Impact, Tech Romancer, Virtua Fighter 3tb.
+
+Games without a built-in game file keep memory snapshots while you set them
+up: each time F5 or F6 is pressed after a fight of at least 15 seconds, Mix-Up
+saves the memory from the start of that fight, from a few seconds before the
+press, and at the press, in the `snapshots` folder (up to 8 results per game,
+up to about 20 MB each for Wii games). Send that folder in, and the game's who-wins addresses are
+found from it once, for everyone. The Log page says "snapshot: saved ..."
+each time.
 
 Games that come with built-in rules only need step 1. For the others:
 
