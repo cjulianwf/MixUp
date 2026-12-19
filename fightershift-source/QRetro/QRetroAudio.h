@@ -63,6 +63,12 @@ public:
 
   void pushSamples(const sample_t *data, size_t frames);
 
+  /* Mix-Up: called once per emulated frame. Compares how much sound the core
+   * really sends with the rate it said, and plays at the real rate when they
+   * differ (an older Dolphin core counts a game's 48 kHz sound as 32 kHz, so
+   * the sound queue filled and held such a game to 40 frames per second). */
+  void frameDone(void);
+
   double baseSampleRate(void) { return m_SampleRateBase; }
   double sampleRate(void) { return m_SampleRateCurrent; }
 
@@ -134,6 +140,9 @@ private:
   double m_SampleRateCurrent = 0.0;
   double m_SampleRateMultiplier = 1.0;
   unsigned m_TargetSampleRate = 44100;
+  quint64 m_MeasureSamples = 0;
+  unsigned m_MeasureFrames = 0;
+  double m_MeasureLastRate = 0.0;
 };
 
 #endif

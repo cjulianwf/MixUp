@@ -1,10 +1,14 @@
 MIX-UP - GAMES FOR THE ROMS FOLDER
 ==================================
 
-Copy your fighting games into this folder and start MixUp.exe. Every game it
-finds here goes into the rotation, so the file names don't have to match the
-list below. You can name a file anything; Mix-Up shows the name without the
-"(USA)" style tags.
+Copy your fighting games into the folder for their console (GameCube, Wii,
+Nintendo 64, Dreamcast) and start MixUp.exe. A game dropped right in this
+folder is moved into its console folder by itself. Every game Mix-Up finds
+goes into the rotation; to take a game out, delete its file from its console
+folder. You can name a file anything; Mix-Up shows the name without the
+"(USA)" style tags. Name it as in the list below to get its built-in rules.
+A .gdi game is left where it is, since its track files must stay next to it:
+put its whole folder inside the Dreamcast folder yourself.
 
 The first time each game is played, Mix-Up runs a short one-time setup for it:
 you play to character select and press F9, start one fight and press F9 again,
@@ -104,15 +108,15 @@ Sonic Shuffle. .chd is the easiest format: one file per game)
 -------------------------------------------------------------------------------
 [ ] Marvel vs. Capcom 2 - New Age of Heroes (USA).chd
 [ ] Marvel vs. Capcom - Clash of Super Heroes (USA).chd
-[ ] Capcom vs. SNK - Millennium Fight 2000 (USA).chd
-[ ] Street Fighter III - 3rd Strike - Fight for the Future (USA).chd
+[ ] Capcom vs. SNK (USA).chd
+[ ] Street Fighter III - 3rd Strike (USA).chd
 [ ] Street Fighter Alpha 3 (USA).chd
 [ ] Soulcalibur (USA).chd
 [ ] Dead or Alive 2 (USA).chd
 [ ] Power Stone (USA).chd
 [ ] Power Stone 2 (USA).chd
 [ ] Project Justice (USA).chd
-[ ] Mortal Kombat Gold (USA).chd
+[ ] Mortal Kombat Gold (USA) (Rev 1).chd
 [ ] Street Fighter III - Double Impact (USA).chd
 [ ] Plasma Sword - Nightmare of Bilstein (USA).chd
 [ ] Tech Romancer (USA).chd
@@ -125,7 +129,7 @@ Sonic Shuffle. .chd is the easiest format: one file per game)
 [ ] Psychic Force 2012 (USA).chd
 [ ] Spawn - In the Demon's Hand (USA).chd
 [ ] Heavy Metal - Geomatrix (USA).chd
-[ ] Cyber Troopers Virtual-On - Oratorio Tangram (USA).chd
+[ ] Cyber Troopers - Virtual-On - Oratorio Tangram (USA).chd
 [ ] Breakers (USA).chd
 
 Notes

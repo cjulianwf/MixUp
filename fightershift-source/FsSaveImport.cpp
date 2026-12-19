@@ -509,8 +509,10 @@ static bool fs_import_n64(const QString &baseDir, const QString &path, const FsR
 static const char *const fs_saves_readme =
   "Drop game saves here\n"
   "====================\n\n"
-  "Put save files (or folders) in this folder and start Mix-Up. Each one is added\n"
-  "to the right place by itself. Leave them here: if a save goes missing (for\n"
+  "Put save files (or folders) in the folder for their console (GameCube, Wii,\n"
+  "Nintendo 64, Dreamcast) and start Mix-Up; a save dropped right in this folder\n"
+  "is moved into its console folder by itself. Each one is added to the right\n"
+  "place by itself. Leave them here: if a save goes missing (for\n"
   "example in a new Mix-Up folder) it is put back, without undoing progress\n"
   "saved since. applied.txt lists the saves already added.\n"
   "The Log page says what was added, or why a file was skipped.\n\n"

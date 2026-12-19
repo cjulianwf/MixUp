@@ -92,9 +92,11 @@ int main(int argc, char *argv[])
     }
   }
 
+  /* Console folders in roms and saves; loose files are moved into them */
+  QStringList saveLog = fs_organize_folders(baseDir);
+
   /* Saves dropped in the saves folder, brought in before any game loads */
-  const QStringList saveLog =
-    fs_import_saves(baseDir, fs_scan_roms(baseDir + "/roms", baseDir + "/profiles"));
+  saveLog += fs_import_saves(baseDir, fs_scan_roms(baseDir + "/roms", baseDir + "/profiles"));
   {
     QFile logFile(baseDir + "/mixup.log");
     if (!saveLog.isEmpty() && logFile.open(QIODevice::Append | QIODevice::Text))

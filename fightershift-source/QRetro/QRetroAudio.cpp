@@ -307,6 +307,7 @@ void QRetroAudio::reset(void)
 
 void QRetroAudio::pushSamples(const sample_t *data, size_t frames)
 {
+  m_MeasureSamples += frames;
   if (m_ResampleRatio != 1.0)
   {
     const size_t max = static_cast<size_t>(frames / m_ResampleRatio) + 2;
@@ -322,6 +323,42 @@ void QRetroAudio::pushSamples(const sample_t *data, size_t frames)
 
   m_AudioBuffer.append(reinterpret_cast<const char *>(data),
     static_cast<int>(frames * QRETRO_AUDIO_CHANNELS * sizeof(sample_t)));
+}
+
+void QRetroAudio::frameDone(void)
+{
+  /* 5 seconds of frames at a time */
+  if (++m_MeasureFrames < 300 || m_FramesPerSecond <= 0.0 || m_SampleRateBase <= 0.0)
+    return;
+
+  const double measured = m_MeasureSamples * m_FramesPerSecond / m_MeasureFrames;
+  m_MeasureSamples = 0;
+  m_MeasureFrames = 0;
+
+  /* The rates GameCube and Wii sound runs at, as Dolphin counts them */
+  static const double known[] = { 32000.0, 32029.0, 48000.0, 48043.0 };
+  double match = 0.0;
+  bool dolphinRate = false;
+  for (double k : known)
+    dolphinRate |= qAbs(m_SampleRateBase - k) < 1.0;
+  if (!dolphinRate)
+    return;
+  for (double k : known)
+    if (qAbs(measured - k) < k * 0.02)
+      match = k;
+
+  /* Two readings in a row must agree, so a load screen can't trigger it */
+  const double last = m_MeasureLastRate;
+  m_MeasureLastRate = match;
+  if (match <= 0.0 || match != last || qAbs(match - m_SampleRateBase) < m_SampleRateBase * 0.1)
+    return;
+
+  emit logMessage(RETRO_LOG_INFO,
+    QString("Audio: the core sends %1 samples per second but said %2 Hz; playing it at %3 Hz")
+      .arg(measured, 0, 'f', 0).arg(m_SampleRateBase, 0, 'f', 0).arg(match, 0, 'f', 0));
+  m_SampleRateBase = match;
+  setTimingMultiplier(m_SampleRateMultiplier);
+  start();
 }
 
 void QRetroAudio::setEnabled(bool v)

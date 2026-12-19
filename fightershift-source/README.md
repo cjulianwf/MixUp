@@ -57,14 +57,13 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   Instinct Gold, Mace - The Dark Age, Mortal Kombat 4, Mortal Kombat Trilogy,
   Super Smash Bros., Tom and Jerry in Fists of Furry, Transformers - Beast
   Wars Transmetals, Xena - Warrior Princess - The Talisman of Fate.
-* Dreamcast: Capcom vs. SNK - Millennium Fight 2000, Cyber Troopers Virtual-On
-  - Oratorio Tangram, Dead or Alive 2, Fatal Fury - Mark of the Wolves, JoJo's
+* Dreamcast: Capcom vs. SNK, Cyber Troopers - Virtual-On - Oratorio Tangram,
+  Dead or Alive 2, Fatal Fury - Mark of the Wolves, JoJo's
   Bizarre Adventure, Marvel vs. Capcom - Clash of Super Heroes, Marvel vs.
   Capcom 2 - New Age of Heroes, Mortal Kombat Gold, Plasma Sword - Nightmare
   of Bilstein, Power Stone, Power Stone 2, Project Justice, Psychic Force
   2012, Soulcalibur, Spawn - In the Demon's Hand, Street Fighter Alpha 3,
-  Street Fighter III - 3rd Strike - Fight for the Future, Street Fighter III -
-  Double Impact, Tech Romancer, Virtua Fighter 3tb.
+  Street Fighter III - 3rd Strike, Street Fighter III - Double Impact, Tech Romancer, Virtua Fighter 3tb.
 
 Games without a built-in game file keep memory snapshots while you set them
 up: each time F5 or F6 is pressed after a fight of at least 15 seconds, Mix-Up

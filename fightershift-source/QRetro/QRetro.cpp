@@ -1604,6 +1604,8 @@ void QRetro::timing()
         m_Stats.runStartNs = m_Stats.clock.nsecsElapsed();
         m_Stats.presentNs = 0;
         m_Core.retro_run();
+        if (m_Audio)
+          m_Audio->frameDone();
         frameFinished();
         emit frameEnd();
       }

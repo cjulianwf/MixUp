@@ -10,7 +10,7 @@
     <file>games/biofreaks.json</file>
     <file>games/bloodyroarprimalfury.json</file>
     <file>games/capcomvssnk2eo.json</file>
-    <file>games/capcomvssnkmillenniumfight2000.json</file>
+    <file>games/capcomvssnk.json</file>
     <file>games/castlevaniajudgment.json</file>
     <file>games/clayfighter6313.json</file>
     <file>games/clayfightersculptorscut.json</file>
@@ -55,7 +55,7 @@
     <file>games/soulcaliburii.json</file>
     <file>games/spawninthedemonshand.json</file>
     <file>games/streetfighteralpha3.json</file>
-    <file>games/streetfighteriii3rdstrikefightforthefuture.json</file>
+    <file>games/streetfighteriii3rdstrike.json</file>
     <file>games/streetfighteriiidoubleimpact.json</file>
     <file>games/supersmashbros.json</file>
     <file>games/supersmashbrosbrawl.json</file>

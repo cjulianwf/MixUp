@@ -1,4 +1,5 @@
 #include "FsLibrary.h"
+#include "FsCatalog.h"
 
 #include <algorithm>
 
@@ -101,4 +102,128 @@ QVector<FsRom> fs_scan_roms(const QString &romsDir, const QString &profilesDir)
     roms.append(rom);
   }
   return roms;
+}
+
+/* ------------------------------------------------------- console folders */
+
+static const char *const fs_console_dirs[] = { "GameCube", "Wii", "Nintendo 64", "Dreamcast" };
+
+/* The 6-letter id of a GameCube / Wii disc image, or empty */
+static QString fs_image_id(const QString &path)
+{
+  QFile f(path);
+  const QString ext = QFileInfo(path).suffix().toLower();
+  qint64 offset = -1;
+
+  if (ext == "iso" || ext == "gcm")
+    offset = 0;
+  else if (ext == "rvz" || ext == "wia")
+    offset = 0x58; /* the disc header kept in the WIA/RVZ file header */
+  else if (ext == "ciso")
+    offset = 0x8000;
+  else if (ext == "wbfs")
+    offset = 0x200;
+  if (offset < 0 || !f.open(QIODevice::ReadOnly) || !f.seek(offset))
+    return QString();
+  const QByteArray id = f.read(6);
+  for (char ch : id)
+    if (!((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')))
+      return QString();
+  return QString::fromLatin1(id);
+}
+
+/* Which console folder a loose game file goes in, or empty to leave it */
+static QString fs_console_for_game(const QFileInfo &f)
+{
+  const QString ext = f.suffix().toLower();
+  const QString core = fs_core_for_extension(ext);
+
+  /* A .gdi needs its track files next to it: left where it is */
+  if (ext == "gdi")
+    return QString();
+  if (core == "mupen64plus")
+    return "Nintendo 64";
+  if (core == "flycast")
+    return "Dreamcast";
+  if (core != "dolphin")
+    return QString();
+
+  /* GameCube or Wii: the games list knows, then the disc id (Wii ids start R/S) */
+  const QString key = fs_match_key(f.completeBaseName());
+  for (const FsCatalogGame &g : fs_catalog())
+    if (fs_match_key(g.file) == key)
+      return g.system;
+  const QString id = fs_image_id(f.absoluteFilePath());
+  if (id.isEmpty())
+    return QString();
+  return (id[0] == 'R' || id[0] == 'S') ? "Wii" : "GameCube";
+}
+
+/* Which console folder a loose save goes in, or empty to leave it */
+static QString fs_console_for_save(const QFileInfo &f)
+{
+  const QString ext = f.suffix().toLower();
+
+  if (f.isDir())
+  {
+    /* An unpacked Wii save folder is named with the game code in hex */
+    const QString n = f.fileName();
+    if (n.size() != 8)
+      return QString();
+    for (QChar ch : n)
+      if (!ch.isDigit() && !(ch.toLower() >= 'a' && ch.toLower() <= 'f'))
+        return QString();
+    return "Wii";
+  }
+  if (ext == "gci" || ext == "gcs")
+    return "GameCube";
+  if (ext == "sav")
+  {
+    QFile file(f.absoluteFilePath());
+    if (file.open(QIODevice::ReadOnly) && file.read(12) == "DATELGC_SAVE")
+      return "GameCube";
+    return "Nintendo 64";
+  }
+  if (ext == "dci" || ext == "vmi" || ext == "vms" || ext == "vmu" || (ext == "bin" && f.size() == 131072))
+    return "Dreamcast";
+  if (ext == "eep" || ext == "sra" || ext == "fla" || ext == "mpk" || ext == "mpk1" || ext == "srm")
+    return "Nintendo 64";
+  return QString();
+}
+
+QStringList fs_organize_folders(const QString &baseDir)
+{
+  QStringList log;
+
+  for (const char *top : { "roms", "saves" })
+  {
+    const QString root = baseDir + "/" + top;
+    const bool roms = QLatin1String(top) == QLatin1String("roms");
+
+    for (const char *console : fs_console_dirs)
+      QDir().mkpath(root + "/" + console);
+
+    /* Only what sits right in roms / saves moves; anything already in a
+     * folder stays where it is */
+    const QFileInfoList loose = QDir(root).entryInfoList(
+      roms ? QDir::Files : (QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot), QDir::Name);
+    for (const QFileInfo &f : loose)
+    {
+      const QString console = roms ? fs_console_for_game(f) : fs_console_for_save(f);
+      if (console.isEmpty())
+        continue;
+      const QString dst = root + "/" + console + "/" + f.fileName();
+      if (QFileInfo::exists(dst))
+      {
+        log << QString("folders: %1\\%2 not moved: %1\\%3 already has a file with that name")
+                 .arg(top, f.fileName(), console);
+        continue;
+      }
+      if (QDir().rename(f.absoluteFilePath(), dst))
+        log << QString("folders: moved %1\\%2 into %1\\%3").arg(top, f.fileName(), console);
+      else
+        log << QString("folders: could not move %1\\%2 into %1\\%3 (is it open?)").arg(top, f.fileName(), console);
+    }
+  }
+  return log;
 }

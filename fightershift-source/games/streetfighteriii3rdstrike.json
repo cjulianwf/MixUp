@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 345 (SF3 3rd Strike): health P1 0x8ceb2942, P2 0x8ceb2dae (16-bit)",
+  "core": "flycast",
+  "p1_lost": [
+   {
+    "addr": "0x8ceb2942",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8ceb2dae",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8ce55ecf",
+    "type": "u8",
+    "name": "screen"
+   }
+  ]
+ }
+}

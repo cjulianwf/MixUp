@@ -3,6 +3,7 @@
 
 #include <QFileInfo>
 #include <QString>
+#include <QStringList>
 #include <QVector>
 
 struct FsRom
@@ -18,6 +19,11 @@ QFileInfoList fs_rom_files(const QString &romsDir);
 
 /// Every game file in `romsDir` that one of the bundled cores can run
 QVector<FsRom> fs_scan_roms(const QString &romsDir, const QString &profilesDir);
+
+/// The console folders inside roms and saves ("GameCube", "Wii", "Nintendo 64",
+/// "Dreamcast"): makes them, and moves game files and saves that sit loose in
+/// roms or saves into the right one. Returns lines for mixup.log.
+QStringList fs_organize_folders(const QString &baseDir);
 
 /// The core that runs files with this extension ("rvz", "chd"...), or empty
 QString fs_core_for_extension(const QString &ext);
