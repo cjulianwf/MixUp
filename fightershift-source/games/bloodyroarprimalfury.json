@@ -39,6 +39,7 @@
     ],
     "name": "P2 health"
    }
-  ]
+  ],
+  "dual_core": true
  }
 }

@@ -26,6 +26,7 @@
     "value": 0
    }
   ],
-  "also_log": []
+  "also_log": [],
+  "dual_core": true
  }
 }

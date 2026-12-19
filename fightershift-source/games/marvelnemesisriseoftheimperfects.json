@@ -41,6 +41,7 @@
     ],
     "name": "P2 max health"
    }
-  ]
+  ],
+  "dual_core": true
  }
 }

@@ -1,16 +1,10 @@
 {
  "fixed": {
-  "source": "Dolphin GameSettings GNWE69: health floats P1 0x803F1494 / 0x803F149C, P2 0x803F278C / 0x803F2794 (\"No Health\" sets 1.0)",
+  "source": "Dolphin GameSettings GNWE69: health floats P1 0x803F1494 (cap 0x803F149C), P2 0x803F278C (cap 0x803F2794); KO = health at 0 for 12 s (danger zone refills within 6 s, measured)",
   "core": "dolphin",
   "p1_lost": [
    {
     "addr": "0x803f1494",
-    "type": "f32",
-    "op": "<=",
-    "value": 0
-   },
-   {
-    "addr": "0x803f149c",
     "type": "f32",
     "op": "<=",
     "value": 0
@@ -22,37 +16,21 @@
     "type": "f32",
     "op": "<=",
     "value": 0
-   },
-   {
-    "addr": "0x803f2794",
-    "type": "f32",
-    "op": "<=",
-    "value": 0
    }
   ],
   "also_log": [
    {
-    "addr": "0x803f1494",
-    "type": "f32",
-    "name": "P1 health"
-   },
-   {
     "addr": "0x803f149c",
     "type": "f32",
-    "name": "P1 health 2"
-   },
-   {
-    "addr": "0x803f278c",
-    "type": "f32",
-    "name": "P2 health"
+    "name": "P1 health cap"
    },
    {
     "addr": "0x803f2794",
     "type": "f32",
-    "name": "P2 health 2"
+    "name": "P2 health cap"
    }
   ],
-  "trace_seconds": 1,
-  "snapshots": true
+  "hold_seconds": 12,
+  "dual_core": true
  }
 }

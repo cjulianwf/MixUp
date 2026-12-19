@@ -29,6 +29,7 @@
     "type": "u32",
     "name": "P2 max HP"
    }
-  ]
+  ],
+  "dual_core": true
  }
 }

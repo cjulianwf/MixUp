@@ -100,6 +100,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
         (builtin.fixed.core.isEmpty() || builtin.fixed.core == m_rom.core))
     {
       m_fixed = builtin.fixed;
+      /* Dual core once the menu steps are recorded (they're recorded on one
+       * CPU thread, so they replay exactly) */
+      if (m_fixed.dualCore && m_profile.hasMacro)
+        m_profile.dualCore = true;
       m_profile.hasRules = true;
       m_profile.manualScoring = false;
       m_builtin = true;
@@ -1653,7 +1657,15 @@ void FsGame::onFrame()
         emit logMessage(QString("speed: %1 frames per second, fast-forward at %2x normal speed")
           .arg(fps, 0, 'f', 1).arg(fps / 60.0, 0, 'f', 1));
       else
-        emit logMessage(QString("speed: %1 frames per second").arg(fps, 0, 'f', 1));
+      {
+        /* Where each frame's time went: the emulator's own work, and showing
+         * the picture. At 60 fps a frame has 16.7 ms. */
+        double runMs = 0, presentMs = 0;
+        unsigned frames = 0;
+        m_core->takeFrameTimes(&runMs, &presentMs, &frames);
+        emit logMessage(QString("speed: %1 frames per second (per frame: emulator %2 ms, showing the picture %3 ms)")
+                          .arg(fps, 0, 'f', 1).arg(runMs, 0, 'f', 1).arg(presentMs, 0, 'f', 1));
+      }
 
       /* A Dolphin game that stays below full speed while it is played gets
        * dual core from its next launch, the same switch the setup bot makes
@@ -2038,9 +2050,11 @@ void FsGame::onFrame()
       }
       for (int r = 0; r < 2; r++)
         m_streak[r] = active[r] ? m_streak[r] + 1 : 0;
-      if (m_streak[0] >= FS_STREAK_FRAMES || m_streak[1] >= FS_STREAK_FRAMES)
+      /* A game file can ask for the result to hold longer ("hold_seconds") */
+      const int hold = m_fixed.holdFrames > 0 ? m_fixed.holdFrames : FS_STREAK_FRAMES;
+      if (m_streak[0] >= hold || m_streak[1] >= hold)
       {
-        const int winner = m_streak[0] >= FS_STREAK_FRAMES ? 1 : 2;
+        const int winner = m_streak[0] >= hold ? 1 : 2;
 
         emit logMessage(QString("detected: player %1 won (fixed addresses: P1 %2, P2 %3%4)")
           .arg(winner).arg(fixedDescribe(1), fixedDescribe(2), fixedShow()));

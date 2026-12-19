@@ -107,6 +107,12 @@ struct FsFixed
   /* "snapshots": true keeps memory snapshots of each result (F5/F6 or a
    * detected win) even though the game has a built-in file */
   bool snapshots = false;
+  /* "hold_seconds": a player has only lost once the test stays true this
+   * long (0: the usual 10 frames) */
+  int holdFrames = 0;
+  /* "dual_core": Dolphin's dual core from the first launch (games measured
+   * too slow on one CPU thread) */
+  bool dualCore = false;
 
   bool valid() const { return !lost[0].isEmpty() && !lost[1].isEmpty(); }
   bool load(const QJsonObject &o);

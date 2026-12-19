@@ -16,6 +16,7 @@
     "op": "rises"
    }
   ],
-  "also_log": []
+  "also_log": [],
+  "dual_core": true
  }
 }

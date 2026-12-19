@@ -1286,6 +1286,11 @@ void QRetro::frameFinished(void)
   const qint64 run_ns = now - s.runStartNs;
   double hz = m_ScreenRefreshRate;
 
+  /* Averages for takeFrameTimes(), whatever the timing mode */
+  m_TimesFrames++;
+  m_TimesRunNs += run_ns - s.presentNs;
+  m_TimesPresentNs += s.presentNs;
+
   if (m_FastForwarding || m_TimingMode != VSync)
     return;
   if (hz < 10.0 || hz > 1000.0)

@@ -29,6 +29,7 @@
     "type": "u8",
     "name": "P2 rounds"
    }
-  ]
+  ],
+  "dual_core": true
  }
 }

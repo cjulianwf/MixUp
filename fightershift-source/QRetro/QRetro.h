@@ -335,6 +335,21 @@ public:
   void setSupportsDuping(bool supports) { m_CanDupe = supports; }
 
   bool fastForwarding(void) { return m_FastForwarding; }
+
+  /**
+   * Where the time of the frames run since the last call went, on average:
+   * the core's own work (retro_run without presenting) and presenting the
+   * picture, in milliseconds. Resets the averages.
+   */
+  void takeFrameTimes(double *runMs, double *presentMs, unsigned *frames)
+  {
+    const unsigned n = m_TimesFrames.exchange(0);
+    const qint64 run = m_TimesRunNs.exchange(0);
+    const qint64 present = m_TimesPresentNs.exchange(0);
+    *frames = n;
+    *runMs = n ? run / 1e6 / n : 0.0;
+    *presentMs = n ? present / 1e6 / n : 0.0;
+  }
   void setFastForwarding(bool enabled);
 
   /**
@@ -865,6 +880,9 @@ private:
     bool loggedRefresh = false;
   };
   FrameStats m_Stats;
+  std::atomic<unsigned> m_TimesFrames{ 0 };
+  std::atomic<qint64> m_TimesRunNs{ 0 };
+  std::atomic<qint64> m_TimesPresentNs{ 0 };
 
   /// The refresh rate the system reports for the window's screen, or 0.
   std::atomic<double> m_ScreenRefreshRate{ 0.0 };
