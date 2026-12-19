@@ -35,6 +35,7 @@
 #define FS_WINS_GIVEUP 12            // after this many each, fall back to scoring by hand
 #define FS_MAX_SNAPSHOT_BYTES (48u * 1024u * 1024u)
 #define FS_STICK_TO_DPAD 16000
+#define FS_FLYCAST_BOOT_FRAMES 32    // derailleur SonicShuffle::bootFrames(): Flycast loads its state after this many frames
 #define FS_DOLPHIN_BOOT_FRAMES 120   // derailleur: Dolphin runs this many frames before a state is loaded
 #define FS_WARMUP_MIN 30             // idle frames after a state load (so the RNG differs)
 #define FS_WARMUP_RANGE 150
@@ -359,7 +360,7 @@ bool FsGame::boot(QString *error)
   m_skipRestore = false;
   m_stateResult = 0;
   m_restoreTries = 0;
-  m_restoreAt = FS_DOLPHIN_BOOT_FRAMES;
+  m_restoreAt = m_rom.core == "flycast" ? FS_FLYCAST_BOOT_FRAMES : FS_DOLPHIN_BOOT_FRAMES;
   m_bootTimer.start();
   emit logMessage(QString("boot %1: %2").arg(m_rom.name, m_restoreState ? "from checkpoint" : "full boot"));
   if (m_builtin)
@@ -373,7 +374,16 @@ bool FsGame::boot(QString *error)
   }
 
   m_booted = true;
-  m_phase = m_profile.hasMacro ? ReplayMacro : Recording;
+  /* A Dreamcast game set up before it had checkpoints: its replay can't be
+   * trusted to stop at character select, so it is set up once more (F9 at
+   * character select), which saves the checkpoint */
+  bool replay = m_profile.hasMacro;
+  if (replay && m_rom.core == "flycast" && checkpointsEnabled() && !m_restoreState)
+  {
+    replay = false;
+    emit logMessage("Dreamcast game without a checkpoint: set it up once more (F9 at character select)");
+  }
+  m_phase = replay ? ReplayMacro : Recording;
   m_core->startCore();
   return true;
 }
@@ -402,9 +412,12 @@ QString FsGame::statePath() const
 
 bool FsGame::checkpointsEnabled() const
 {
-  /* Only Dolphin boots slowly enough to need it. Creating a file called
-   * NO-QUICK-LOAD.txt next to the program switches it off. */
-  return m_rom.core == "dolphin" && !QFile::exists("NO-QUICK-LOAD.txt");
+  /* Dolphin, and Flycast as derailleur does for Sonic Shuffle (it loads a
+   * savestate 32 frames after boot): replaying the menu presses at high speed
+   * does not land the same way on Flycast, so a Dreamcast game could start
+   * mid-fight. Creating a file called NO-QUICK-LOAD.txt next to the program
+   * switches it off. */
+  return (m_rom.core == "dolphin" || m_rom.core == "flycast") && !QFile::exists("NO-QUICK-LOAD.txt");
 }
 
 void FsGame::restoreState()

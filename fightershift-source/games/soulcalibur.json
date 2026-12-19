@@ -1,21 +1,32 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 3395 (Soulcalibur DC): wins left 0x8c2c1b00, right 0x8c2ca1e0",
+  "source": "CodeBreaker codes for Soulcalibur (USA), almarsguides.com: round wins P1 0x8c252610, P2 0x8c25acec (\"P1/P2 Always Wins\" = 2), health P1 0x8c2526ae, P2 0x8c25ad8a (0x436f = full). Same fields as RetroAchievements game 3395 notes for the EU disc (0x8c2c1b00 / 0x8c2ca1e0), moved by the same amount",
   "core": "flycast",
   "p1_lost": [
    {
-    "addr": "0x8c2ca1e0",
-    "type": "u32",
+    "addr": "0x8c25acec",
+    "type": "u16",
     "op": "rises"
    }
   ],
   "p2_lost": [
    {
-    "addr": "0x8c2c1b00",
-    "type": "u32",
+    "addr": "0x8c252610",
+    "type": "u16",
     "op": "rises"
    }
   ],
-  "also_log": []
+  "also_log": [
+   {
+    "addr": "0x8c2526ae",
+    "type": "u16",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x8c25ad8a",
+    "type": "u16",
+    "name": "P2 health"
+   }
+  ]
  }
 }

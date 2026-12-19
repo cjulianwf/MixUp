@@ -127,7 +127,6 @@ Sonic Shuffle. .chd is the easiest format: one file per game)
 [ ] The King of Fighters - Dream Match 1999 (USA).chd
 [ ] The King of Fighters '99 - Evolution (USA).chd
 [ ] Psychic Force 2012 (USA).chd
-[ ] Spawn - In the Demon's Hand (USA).chd
 [ ] Heavy Metal - Geomatrix (USA).chd
 [ ] Cyber Troopers - Virtual-On - Oratorio Tangram (USA).chd
 [ ] Breakers (USA).chd

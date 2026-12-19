@@ -62,7 +62,7 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   Bizarre Adventure, Marvel vs. Capcom - Clash of Super Heroes, Marvel vs.
   Capcom 2 - New Age of Heroes, Mortal Kombat Gold, Plasma Sword - Nightmare
   of Bilstein, Power Stone, Power Stone 2, Project Justice, Psychic Force
-  2012, Soulcalibur, Spawn - In the Demon's Hand, Street Fighter Alpha 3,
+  2012, Soulcalibur, Street Fighter Alpha 3,
   Street Fighter III - 3rd Strike, Street Fighter III - Double Impact, Tech Romancer, Virtua Fighter 3tb.
 
 Games without a built-in game file keep memory snapshots while you set them
