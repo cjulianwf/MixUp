@@ -88,6 +88,25 @@ struct FsFixed
   QVector<QVector<FsFixedTest>> lost[2];
   QVector<FsFixedValue> show;   // more values written in mixup.log with each change
   QStringList showNames;
+  /* Dolphin only: the game's own "OnFrame" patches from Dolphin's GameSettings
+   * (Data/Sys/GameSettings/<game id>.ini, enabled there by default), written
+   * every frame the way Dolphin's PatchEngine does. Each one is only for the
+   * disc whose 6-letter id (at 0x80000000) is gameId. */
+  struct Patch
+  {
+    QString name;
+    QString gameId;
+    quint32 addr = 0;
+    int size = 1;     // 1, 2 or 4 bytes
+    quint32 value = 0;
+  };
+  QVector<Patch> patches;
+  /* "trace_seconds": while a match is played, write the also_log values to
+   * mixup.log this often, to see how a game's values move during a fight */
+  int traceSeconds = 0;
+  /* "snapshots": true keeps memory snapshots of each result (F5/F6 or a
+   * detected win) even though the game has a built-in file */
+  bool snapshots = false;
 
   bool valid() const { return !lost[0].isEmpty() && !lost[1].isEmpty(); }
   bool load(const QJsonObject &o);

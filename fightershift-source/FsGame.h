@@ -157,6 +157,7 @@ private:
   quint32 m_warmupEnd = 0;
   QElapsedTimer m_speedTimer;  // measures the real emulation speed for the log
   quint32 m_speedFrame = 0;
+  int m_slowReadings = 0; // speed readings below full speed in a row
 
   /* Timing-thread state */
   quint32 m_frame = 0;
@@ -230,6 +231,8 @@ private:
   int m_fixedLogs = 0;                     /* "fixed:" lines this fight (capped) */
   bool readFixed(const FsFixedValue &v, double *out);
   bool readFixedU32(quint32 addr, quint32 *out);
+  void applyPatches(quint32 frame);
+  int m_patchState = 0; // 0 not checked yet, 1 the disc matches, -1 it does not
   quint32 fixedAddress(quint32 addr) const;
   int fixedLost(int player);
   int fixedGroupLost(int player, int group); /* 1 lost, 0 not, -1 unreadable */

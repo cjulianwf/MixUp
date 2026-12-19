@@ -1,33 +1,92 @@
 {
  "fixed": {
-  "source": "Action Replay codes (Almar's Guides, unscrambled with Dolphin ARDecrypt, checksum OK): health floats P1 0x80419acc, P2 0x80419ac8 (1.0 = full)",
+  "source": "etherealgames.com US Action Replay codes for Mortal Kombat: Deadly Alliance, Version 1.0 and 1.1, unscrambled with Dolphin ARDecrypt: \"Infinite Health\" writes float 1.0 to v1.0 P1 0x80419ACC / P2 0x80419AC8, v1.1 P1 0x8041BCEC / P2 0x8041BCE8; disc version byte 0x80000007",
   "core": "dolphin",
-  "p1_lost": [
-   {
-    "addr": "0x80419acc",
-    "type": "f32",
-    "op": "<=",
-    "value": 0
-   }
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x80000007",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80419acc",
+     "type": "f32",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x80000007",
+     "type": "u8",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x8041bcec",
+     "type": "f32",
+     "op": "<=",
+     "value": 0
+    }
+   ]
   ],
-  "p2_lost": [
-   {
-    "addr": "0x80419ac8",
-    "type": "f32",
-    "op": "<=",
-    "value": 0
-   }
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x80000007",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80419ac8",
+     "type": "f32",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x80000007",
+     "type": "u8",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x8041bce8",
+     "type": "f32",
+     "op": "<=",
+     "value": 0
+    }
+   ]
   ],
   "also_log": [
    {
+    "addr": "0x80000007",
+    "type": "u8",
+    "name": "disc version"
+   },
+   {
+    "addr": "0x80419acc",
+    "type": "f32",
+    "name": "P1 v1.0"
+   },
+   {
+    "addr": "0x80419ac8",
+    "type": "f32",
+    "name": "P2 v1.0"
+   },
+   {
     "addr": "0x8041bcec",
     "type": "f32",
-    "name": "P1 health copy"
+    "name": "P1 v1.1"
    },
    {
     "addr": "0x8041bce8",
     "type": "f32",
-    "name": "P2 health copy"
+    "name": "P2 v1.1"
    }
   ]
  }

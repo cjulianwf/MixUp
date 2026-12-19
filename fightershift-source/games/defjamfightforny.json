@@ -8,6 +8,12 @@
     "type": "f32",
     "op": "<=",
     "value": 0
+   },
+   {
+    "addr": "0x803f149c",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
    }
   ],
   "p2_lost": [
@@ -16,19 +22,37 @@
     "type": "f32",
     "op": "<=",
     "value": 0
+   },
+   {
+    "addr": "0x803f2794",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
    }
   ],
   "also_log": [
+   {
+    "addr": "0x803f1494",
+    "type": "f32",
+    "name": "P1 health"
+   },
    {
     "addr": "0x803f149c",
     "type": "f32",
     "name": "P1 health 2"
    },
    {
+    "addr": "0x803f278c",
+    "type": "f32",
+    "name": "P2 health"
+   },
+   {
     "addr": "0x803f2794",
     "type": "f32",
     "name": "P2 health 2"
    }
-  ]
+  ],
+  "trace_seconds": 1,
+  "snapshots": true
  }
 }

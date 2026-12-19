@@ -70,6 +70,22 @@ bool FsFixed::load(const QJsonObject &o)
   const char *keys[2] = { "p1_lost", "p2_lost" };
 
   source = o.value("source").toString();
+  traceSeconds = o.value("trace_seconds").toInt(0);
+  snapshots = o.value("snapshots").toBool(false);
+  patches.clear();
+  for (const QJsonValue &pv : o.value("dolphin_onframe").toArray())
+  {
+    const QJsonObject p = pv.toObject();
+    Patch patch;
+    const QString type = p.value("type").toString("u8");
+    patch.name = p.value("name").toString();
+    patch.gameId = p.value("game_id").toString();
+    patch.size = type == QLatin1String("u32") ? 4 : type == QLatin1String("u16") ? 2 : 1;
+    if (patch.gameId.size() != 6 || !fs_json_uint(p.value("addr"), &patch.addr) ||
+        !fs_json_uint(p.value("value"), &patch.value))
+      return false;
+    patches.append(patch);
+  }
   core = o.value("core").toString();
   rawN64 = o.value("n64_addresses").toString() == QLatin1String("retroachievements");
   for (int r = 0; r < 2; r++)

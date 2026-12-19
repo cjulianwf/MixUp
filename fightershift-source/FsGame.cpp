@@ -542,7 +542,7 @@ void FsGame::snapshotFrame(int phase, quint32 frame)
 {
   const bool fight = phase == Learning || phase == Playing;
 
-  if (!fight || fixedMode())
+  if (!fight || (fixedMode() && !m_fixed.snapshots))
   {
     m_snapPhase = false;
     m_snapRequested = 0;
@@ -1112,6 +1112,46 @@ bool FsGame::readFixedU32(quint32 addr, quint32 *out)
   return m_core->memory().readValue<quint32>(out, fixedAddress(addr));
 }
 
+/* Dolphin's OnFrame patches for this disc (see FsFixed::Patch). Dolphin's
+ * PatchEngine writes them once per frame; so does this, after each frame. The
+ * disc's id is checked once it is in RAM, so a patch never touches another
+ * region's disc. */
+void FsGame::applyPatches(quint32 frame)
+{
+  if (m_rom.core != QLatin1String("dolphin"))
+    return;
+  for (const FsFixed::Patch &p : m_fixed.patches)
+  {
+    char id[7] = { 0, 0, 0, 0, 0, 0, 0 };
+    for (int i = 0; i < 6; i++)
+      if (!m_core->memory().readValue<char>(&id[i], 0x80000000u + static_cast<quint32>(i)))
+        return;
+    if (QLatin1String(id) != p.gameId)
+    {
+      if (m_patchState == 0 && id[0] != 0)
+      {
+        m_patchState = -1;
+        emit logMessage(QString("patch \"%1\" not used: it is for disc %2, this disc is %3")
+                          .arg(p.name, p.gameId, QString::fromLatin1(id)));
+      }
+      continue;
+    }
+    bool ok = false;
+    if (p.size == 4)
+      ok = m_core->memory().writeValue<quint32>(p.value, p.addr);
+    else if (p.size == 2)
+      ok = m_core->memory().writeValue<quint16>(static_cast<quint16>(p.value), p.addr);
+    else
+      ok = m_core->memory().writeValue<quint8>(static_cast<quint8>(p.value), p.addr);
+    if (m_patchState == 0 && ok)
+    {
+      m_patchState = 1;
+      emit logMessage(QString("patch \"%1\" (Dolphin's own fix for disc %2) on from frame %3")
+                        .arg(p.name, p.gameId).arg(frame));
+    }
+  }
+}
+
 bool FsGame::readFixed(const FsFixedValue &v, double *out)
 {
   quint32 addr = v.addr;
@@ -1565,6 +1605,11 @@ void FsGame::onFrame()
   const quint32 frame = m_frame++;
   QRetroInputJoypad *pads = m_core->input()->joypads();
 
+  if (!m_fixed.patches.isEmpty())
+    applyPatches(frame);
+  if (m_fixed.traceSeconds > 0 && phase == Playing && frame % static_cast<quint32>(60 * m_fixed.traceSeconds) == 0)
+    emit logMessage(QString("trace at frame %1%2").arg(frame).arg(fixedShow()));
+
   /* First frame: tell the player what to do, or start the replay */
   if (frame == 0)
   {
@@ -1609,6 +1654,28 @@ void FsGame::onFrame()
           .arg(fps, 0, 'f', 1).arg(fps / 60.0, 0, 'f', 1));
       else
         emit logMessage(QString("speed: %1 frames per second").arg(fps, 0, 'f', 1));
+
+      /* A Dolphin game that stays below full speed while it is played gets
+       * dual core from its next launch, the same switch the setup bot makes
+       * (FsBot, FS_BOT_SLOW_FPS) and the one Clash of Ninja uses. Three slow
+       * readings in a row (30 seconds), so a short dip while Dolphin builds a
+       * new stage's shaders doesn't count. */
+      if (m_rom.core == QLatin1String("dolphin") && (phase == Playing || phase == Done) &&
+          !m_core->fastForwarding() && !m_profile.dualCore)
+      {
+        m_slowReadings = fps < 57.0 ? m_slowReadings + 1 : 0;
+        if (m_slowReadings >= 3)
+        {
+          {
+            std::lock_guard<std::mutex> lock(m_profileLock);
+            m_profile.dualCore = true;
+            m_profile.save(m_rom.profilePath);
+          }
+          emit profileChanged();
+          emit logMessage("speed: below full speed for 30 seconds, so dual core is on for this "
+                          "game from its next launch");
+        }
+      }
       m_speedTimer.restart();
       m_speedFrame = frame;
     }
@@ -1977,6 +2044,12 @@ void FsGame::onFrame()
 
         emit logMessage(QString("detected: player %1 won (fixed addresses: P1 %2, P2 %3%4)")
           .arg(winner).arg(fixedDescribe(1), fixedDescribe(2), fixedShow()));
+        if (m_fixed.snapshots)
+        {
+          /* Keep the memory at this result too (see FsFixed::snapshots) */
+          m_snapRequested = winner;
+          snapshotFrame(Playing, frame);
+        }
         enterPhase(Done, frame);
         reportWinner(winner);
       }

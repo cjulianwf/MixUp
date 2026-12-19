@@ -29,6 +29,16 @@
     "type": "u8",
     "name": "P2 wins"
    }
+  ],
+  "dolphin_onframe": [
+   {
+    "name": "Deinterlacing Fix",
+    "game_id": "GD7E70",
+    "addr": "0x803cb228",
+    "type": "u8",
+    "value": 0,
+    "from": "Dolphin Data/Sys/GameSettings/GD7E70.ini [OnFrame_Enabled]"
+   }
   ]
  }
 }

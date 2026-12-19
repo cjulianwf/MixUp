@@ -2,6 +2,9 @@
 
 #include "FsCatalog.h"
 #include "FsGame.h"
+
+#include <QCollator>
+#include <algorithm>
 #include "FsLibrary.h"
 
 #include <QDir>
@@ -219,6 +222,17 @@ FsHostPicker::FsHostPicker(const QString &baseDir, const QList<FsGame *> &games,
     if (!shown.contains(g))
       other.owned.append(Entry{ g->rom().name, g->rom().path, g->rom().core, g });
   sections.append(other);
+
+  /* Each system's games in alphabetical order (numbers in order: 2 before 10) */
+  QCollator collator;
+  collator.setCaseSensitivity(Qt::CaseInsensitive);
+  collator.setNumericMode(true);
+  const auto byName = [&collator](const Entry &a, const Entry &b) { return collator.compare(a.name, b.name) < 0; };
+  for (Section &s : sections)
+  {
+    std::stable_sort(s.owned.begin(), s.owned.end(), byName);
+    std::stable_sort(s.missing.begin(), s.missing.end(), byName);
+  }
 
   for (const Section &s : sections)
     if (!s.owned.isEmpty() || !s.missing.isEmpty())

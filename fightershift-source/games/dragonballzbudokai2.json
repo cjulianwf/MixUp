@@ -39,6 +39,16 @@
     "type": "u32",
     "name": "P2 wins"
    }
+  ],
+  "dolphin_onframe": [
+   {
+    "name": "Deinterlacing Fix",
+    "game_id": "GZ3E70",
+    "addr": "0x80625dc8",
+    "type": "u8",
+    "value": 0,
+    "from": "Dolphin Data/Sys/GameSettings/GZ3E70.ini [OnFrame_Enabled]"
+   }
   ]
  }
 }
