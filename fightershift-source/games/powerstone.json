@@ -1,10 +1,10 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 3396 (Power Stone): HP P1 0x8c7eb778, P2 0x8c7f2568 (USA)",
+  "source": "CodeBreaker codes for Power Stone (USA), almarsguides.com: \"Unlimited Health\" writes 0xF0 (240) to P1 0x8C7EB298 / P2 0x8C7F2568 (16-bit). The P1 address 0x8c7eb778 from RetroAchievements game 3396 read a value that changes all fight long, not health",
   "core": "flycast",
   "p1_lost": [
    {
-    "addr": "0x8c7eb778",
+    "addr": "0x8c7eb298",
     "type": "s16",
     "op": "<=",
     "value": 0

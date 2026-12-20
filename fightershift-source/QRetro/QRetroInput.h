@@ -88,6 +88,14 @@ public:
   bool analogStickToDigitalPad(void);
   void setAnalogStickToDigitalPad(bool on);
 
+  /// Mix-Up: swaps the controller's A/B and X/Y before anything else reads
+  /// them, so a button press matches the label on the pad (GameCube games).
+  /// QRetroInput::poll swaps only a controller's fresh reading; the keyboard,
+  /// buttons forced by a replay and the bot are not swapped.
+  bool faceButtonSwap(void) const { return m_FaceButtonSwap; }
+  void setFaceButtonSwap(bool on) { m_FaceButtonSwap = on; }
+  void swapFaceButtons(void);
+
   float analogDigitalThreshold(void);
   void setAnalogDigitalThreshold(float t);
 
@@ -200,6 +208,7 @@ private:
   float m_AnalogSensitivity = 1.0f; // multiplier applied to analog stick reads
   float m_AnalogDigitalThreshold = QRETRO_INPUT_DEFAULT_ANALOG_DIGITAL_THRESHOLD;
   bool m_AnalogStickToDigitalPad = false;
+  bool m_FaceButtonSwap = false;
   int16_t m_Bitmask = 0;
   int16_t m_Buttons[RETRO_DEVICE_ID_JOYPAD_R3 + 1] = {};
   bool m_HasRemap = false; // when false, m_Remap is identity and skipped

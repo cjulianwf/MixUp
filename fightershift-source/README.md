@@ -121,6 +121,15 @@ built into Mix-Up for everyone.
 | F11 | any | Fullscreen |
 | F1 / F2 | any | Emulator options / controller setup (QRetro's own menus) |
 
+## Controls
+- **GameCube:** each face button does what its label says: Xbox A (PlayStation
+  Cross) is the GameCube's A, B (Circle) is B, X (Square) is X and Y (Triangle)
+  is Y. To go back to the emulator's own layout, put `gamecube_core_layout=true`
+  under `[controls]` in `mixup.ini`.
+- **Dreamcast:** the left stick also works as the D-pad, for the many games that
+  only read the D-pad. Power Stone 1 and 2, Soulcalibur and Virtual-On keep the
+  stick as a real analog stick.
+
 ## If something is off
 - **Switched in the middle of a fight:** press F10 right away, then keep playing.
   It forgets what fooled it. If it keeps happening, delete that game's file in

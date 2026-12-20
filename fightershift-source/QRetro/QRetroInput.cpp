@@ -1,6 +1,16 @@
 #include <QRetroCommon.h>
 #include <QRetroInput.h>
 
+void QRetroInputJoypad::swapFaceButtons(void)
+{
+  int16_t t = m_Buttons[RETRO_DEVICE_ID_JOYPAD_A];
+  m_Buttons[RETRO_DEVICE_ID_JOYPAD_A] = m_Buttons[RETRO_DEVICE_ID_JOYPAD_B];
+  m_Buttons[RETRO_DEVICE_ID_JOYPAD_B] = t;
+  t = m_Buttons[RETRO_DEVICE_ID_JOYPAD_X];
+  m_Buttons[RETRO_DEVICE_ID_JOYPAD_X] = m_Buttons[RETRO_DEVICE_ID_JOYPAD_Y];
+  m_Buttons[RETRO_DEVICE_ID_JOYPAD_Y] = t;
+}
+
 void QRetroInputJoypad::poll(void)
 {
   uint16_t bitmask = 0;
@@ -371,7 +381,16 @@ void QRetroInput::poll(void)
 {
   /* Update backend state first. */
   if (m_Backend)
+  {
     m_Backend->poll();
+
+    /* Mix-Up: a controller's face buttons by their labels (A/B and X/Y
+     * swapped) where a game asks for it. Only the controller's fresh reading
+     * is swapped: the keyboard, a recorded replay and the bot are not. */
+    for (unsigned i = 0; i < m_MaxUsers; i++)
+      if (m_Joypads[i].faceButtonSwap() && m_Backend->assignedDeviceId(i) != QRETRO_NO_DEVICE)
+        m_Joypads[i].swapFaceButtons();
+  }
 
   /* Check keyboard macros, which may also update m_Buttons. Macros always
    * target whichever port the keyboard is currently assigned to, not the

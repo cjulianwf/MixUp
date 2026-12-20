@@ -3,6 +3,8 @@
 #include "FsCatalog.h"
 
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <cmath>
 #include <cstring>
 #include <thread>
@@ -261,8 +263,16 @@ bool FsGame::boot(QString *error)
     /* derailleur keeps fastmem off. Turning it on made no difference to speed
      * in testing and a game hung on its second boot, so it stays off.
      * mixup.ini [dolphin] fastmem=true turns it on. */
-    const bool fastmem = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
-                           .value("dolphin/fastmem", false).toBool();
+    /* A built-in game file can turn it on for its game ("fastmem": true):
+     * Def Jam went from about 45 to 55-60 fps in fights with it. */
+    bool fastmem = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
+                     .value("dolphin/fastmem", false).toBool();
+    {
+      QFile gameFile(":/mixup/games/" + fs_match_key(m_rom.name) + ".json");
+      if (gameFile.open(QIODevice::ReadOnly) &&
+          QJsonDocument::fromJson(gameFile.readAll()).object().value("fixed").toObject().value("fastmem").toBool(false))
+        fastmem = true;
+    }
     m_core->options()->setOptionValue("dolphin_fastmem", fastmem ? "enabled" : "disabled");
     m_core->options()->setOptionValue("dolphin_osd_enabled", "disabled");
     /* Native resolution keeps the fast-forwarded menu replay quick. Change "1" to "2"
@@ -363,6 +373,38 @@ bool FsGame::boot(QString *error)
   m_restoreAt = m_rom.core == "flycast" ? FS_FLYCAST_BOOT_FRAMES : FS_DOLPHIN_BOOT_FRAMES;
   m_bootTimer.start();
   emit logMessage(QString("boot %1: %2").arg(m_rom.name, m_restoreState ? "from checkpoint" : "full boot"));
+
+  /* Controls for this game, set on every boot for all four ports:
+   * - GameCube: Dolphin gives the GameCube's A to the pad's right face button
+   *   (B on Xbox, Circle on PlayStation). Swap A/B and X/Y so each button
+   *   does what its label says (Xbox A = GameCube A, X = X...). Wii games keep
+   *   the core's own layout.
+   * - Dreamcast: most of these games only read the D-pad, so the left stick
+   *   also presses the D-pad. Not for the games that move with the stick
+   *   themselves (3D movement), where a light tilt must stay a light tilt. */
+  {
+    const QString key = fs_match_key(m_rom.name);
+    const bool wii = QFileInfo(m_rom.path).absolutePath().split('/').contains(QLatin1String("Wii"), Qt::CaseInsensitive) ||
+                     m_rom.path.endsWith(QLatin1String(".wbfs"), Qt::CaseInsensitive);
+    const bool swapFace = m_rom.core == QLatin1String("dolphin") && !wii &&
+      !QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat).value("controls/gamecube_core_layout", false).toBool();
+    static const char *analogGames[] = { "powerstone", "powerstone2", "soulcalibur",
+                                         "cybertroopersvirtualonoratoriotangram" };
+    bool stickToDpad = m_rom.core == QLatin1String("flycast");
+    for (const char *g : analogGames)
+      if (key == QLatin1String(g))
+        stickToDpad = false;
+    QRetroInputJoypad *pads = m_core->input()->joypads();
+    for (unsigned port = 0; port < 4; port++)
+    {
+      pads[port].setFaceButtonSwap(swapFace);
+      pads[port].setAnalogStickToDigitalPad(stickToDpad);
+    }
+    if (swapFace)
+      emit logMessage("controls: GameCube buttons follow the pad's labels (A = A, B = B, X = X, Y = Y)");
+    if (stickToDpad)
+      emit logMessage("controls: the left stick also works as the D-pad");
+  }
   if (m_builtin)
   {
     if (fixedMode())

@@ -166,6 +166,10 @@ static QString fs_console_for_save(const QFileInfo &f)
 
   if (f.isDir())
   {
+    /* A folder copied off a Wii's SD card, with a data.bin in it */
+    if (QFileInfo::exists(f.absoluteFilePath() + "/data.bin") ||
+        QFileInfo::exists(f.absoluteFilePath() + "/DATA.BIN"))
+      return "Wii";
     /* An unpacked Wii save folder is named with the game code in hex */
     const QString n = f.fileName();
     if (n.size() != 8)
@@ -186,6 +190,11 @@ static QString fs_console_for_save(const QFileInfo &f)
   }
   if (ext == "dci" || ext == "vmi" || ext == "vms" || ext == "vmu" || (ext == "bin" && f.size() == 131072))
     return "Dreamcast";
+  /* A Wii save off an SD card (data.bin, or renamed): bigger than its
+   * 0xF0C0-byte header, and not a Dreamcast card */
+  if (ext == "wii" ||
+      (ext == "bin" && (f.fileName().compare("data.bin", Qt::CaseInsensitive) == 0 || f.size() >= 0xF1C0)))
+    return "Wii";
   if (ext == "eep" || ext == "sra" || ext == "fla" || ext == "mpk" || ext == "mpk1" || ext == "srm")
     return "Nintendo 64";
   return QString();

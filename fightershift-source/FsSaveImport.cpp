@@ -206,11 +206,11 @@ static bool fs_copy_dir(const QString &from, const QString &to)
 
 /* A Wii save folder as Dolphin keeps it: <title>/data/banner.bin ... */
 static bool fs_import_wii(const QString &baseDir, const QString &folder, bool restoreOnly, bool *skipped,
-  QString *gameCode, QString *why)
+  QString *gameCode, QString *why, const QString &titleHi = QStringLiteral("00010000"))
 {
   /* The folder name is the game code in hex: 52534245 = "RSBE" */
   const QString title = QFileInfo(folder).fileName().toLower();
-  const QString dst = baseDir + "/save/User/Wii/title/00010000/" + title;
+  const QString dst = baseDir + "/save/User/Wii/title/" + titleHi + "/" + title;
   const bool hasData = QFileInfo(folder + "/data").isDir();
 
   if (!hasData && !QFile::exists(folder + "/banner.bin"))
@@ -224,6 +224,232 @@ static bool fs_import_wii(const QString &baseDir, const QString &folder, bool re
     return *why = "could not copy it to " + QDir::toNativeSeparators(dst), false;
 
   return true;
+}
+
+/* A Wii save copied off an SD card (private/wii/title/<code>/data.bin), the way
+ * the Wii's Data Management screen writes it. It is encrypted with the Wii's
+ * SD card key; this reads it the way Dolphin's "Import Wii Save" does
+ * (Source/Core/Core/HW/WiiSave.cpp and WiiSaveStructs.h, after Segher
+ * Boessenkool's tachtig): a 0xF0C0-byte encrypted header holding the banner,
+ * a 0x80-byte "Bk" header in the clear, then for each file a 0x80-byte file
+ * header and its data, encrypted with the IV from that file header. */
+
+/* AES-128 decryption (FIPS-197), only what CBC decryption needs */
+static const quint8 fs_aes_sbox[256] = {
+  0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+  0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+  0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+  0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+  0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+  0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+  0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+  0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+  0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+  0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+  0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+  0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+  0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+  0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+  0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+  0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16 };
+
+static quint8 fs_aes_xtime(quint8 x) { return static_cast<quint8>((x << 1) ^ ((x & 0x80) ? 0x1b : 0)); }
+
+static quint8 fs_aes_mul(quint8 x, quint8 y)
+{
+  quint8 r = 0;
+  while (y)
+  {
+    if (y & 1)
+      r ^= x;
+    x = fs_aes_xtime(x);
+    y >>= 1;
+  }
+  return r;
+}
+
+struct FsAes128
+{
+  quint8 rk[176];
+  quint8 inv[256];
+
+  explicit FsAes128(const quint8 *key)
+  {
+    for (int i = 0; i < 256; i++)
+      inv[fs_aes_sbox[i]] = static_cast<quint8>(i);
+    std::memcpy(rk, key, 16);
+    quint8 rcon = 1;
+    for (int i = 16; i < 176; i += 4)
+    {
+      quint8 t[4] = { rk[i - 4], rk[i - 3], rk[i - 2], rk[i - 1] };
+      if (i % 16 == 0)
+      {
+        const quint8 first = t[0];
+        t[0] = static_cast<quint8>(fs_aes_sbox[t[1]] ^ rcon);
+        t[1] = fs_aes_sbox[t[2]];
+        t[2] = fs_aes_sbox[t[3]];
+        t[3] = fs_aes_sbox[first];
+        rcon = fs_aes_xtime(rcon);
+      }
+      for (int j = 0; j < 4; j++)
+        rk[i + j] = static_cast<quint8>(rk[i - 16 + j] ^ t[j]);
+    }
+  }
+
+  void decryptBlock(quint8 *s) const
+  {
+    for (int i = 0; i < 16; i++)
+      s[i] ^= rk[160 + i];
+    for (int round = 9; round >= 0; round--)
+    {
+      /* Inverse ShiftRows (state is column-major: s[col * 4 + row]) */
+      quint8 t[16];
+      for (int c = 0; c < 4; c++)
+        for (int r = 0; r < 4; r++)
+          t[((c + r) % 4) * 4 + r] = s[c * 4 + r];
+      /* Inverse SubBytes, AddRoundKey */
+      for (int i = 0; i < 16; i++)
+        s[i] = static_cast<quint8>(inv[t[i]] ^ rk[round * 16 + i]);
+      /* Inverse MixColumns, except after the last round */
+      if (round > 0)
+        for (int c = 0; c < 4; c++)
+        {
+          const quint8 a0 = s[c * 4], a1 = s[c * 4 + 1], a2 = s[c * 4 + 2], a3 = s[c * 4 + 3];
+          s[c * 4]     = fs_aes_mul(a0, 14) ^ fs_aes_mul(a1, 11) ^ fs_aes_mul(a2, 13) ^ fs_aes_mul(a3, 9);
+          s[c * 4 + 1] = fs_aes_mul(a0, 9) ^ fs_aes_mul(a1, 14) ^ fs_aes_mul(a2, 11) ^ fs_aes_mul(a3, 13);
+          s[c * 4 + 2] = fs_aes_mul(a0, 13) ^ fs_aes_mul(a1, 9) ^ fs_aes_mul(a2, 14) ^ fs_aes_mul(a3, 11);
+          s[c * 4 + 3] = fs_aes_mul(a0, 11) ^ fs_aes_mul(a1, 13) ^ fs_aes_mul(a2, 9) ^ fs_aes_mul(a3, 14);
+        }
+    }
+  }
+
+  /* CBC: `data` is a whole number of 16-byte blocks */
+  QByteArray decryptCbc(const QByteArray &data, const quint8 *ivIn) const
+  {
+    QByteArray out = data;
+    quint8 iv[16];
+    std::memcpy(iv, ivIn, 16);
+    for (int o = 0; o + 16 <= out.size(); o += 16)
+    {
+      quint8 block[16], cipher[16];
+      std::memcpy(cipher, data.constData() + o, 16);
+      std::memcpy(block, cipher, 16);
+      decryptBlock(block);
+      for (int i = 0; i < 16; i++)
+        block[i] ^= iv[i];
+      std::memcpy(out.data() + o, block, 16);
+      std::memcpy(iv, cipher, 16);
+    }
+    return out;
+  }
+};
+
+static quint32 fs_u32be(const QByteArray &b, int o)
+{
+  return (static_cast<quint32>(static_cast<quint8>(b[o])) << 24) |
+         (static_cast<quint32>(static_cast<quint8>(b[o + 1])) << 16) |
+         (static_cast<quint32>(static_cast<quint8>(b[o + 2])) << 8) |
+         static_cast<quint32>(static_cast<quint8>(b[o + 3]));
+}
+
+/* A NAND file name as Dolphin keeps it on the PC (Common::EscapeFileName) */
+static QString fs_nand_name(const QByteArray &name)
+{
+  QString out;
+  for (char ch : name)
+  {
+    const quint8 c = static_cast<quint8>(ch);
+    if (c < 0x20 || c == 0x7f || std::strchr("\"*:<>?\\|", ch))
+      out += QString("__%1__").arg(c, 2, 16, QChar('0'));
+    else
+      out += QChar::fromLatin1(ch);
+  }
+  return out;
+}
+
+/* Unpacks a data.bin into a Wii save folder (<title>/data/...) under `tmpDir`.
+ * Returns the folder, or empty with `why` set. */
+static QString fs_unpack_wii_databin(const QString &path, const QString &tmpDir, QString *titleHi, QString *why)
+{
+  static const quint8 sdKey[16] = { 0xab, 0x01, 0xb9, 0xd8, 0xe1, 0x62, 0x2b, 0x08,
+                                    0xaf, 0xba, 0xd8, 0x4d, 0xbf, 0xc2, 0xa5, 0x5d };
+  static const quint8 sdIv[16] = { 0x21, 0x67, 0x12, 0xe6, 0xaa, 0x1f, 0x68, 0x9f,
+                                   0x95, 0xc5, 0xa2, 0x23, 0x24, 0xdc, 0x6a, 0x98 };
+  static const quint8 md5Blanker[16] = { 0x0e, 0x65, 0x37, 0x81, 0x99, 0xbe, 0x45, 0x17,
+                                         0xab, 0x06, 0xec, 0x22, 0x45, 0x1a, 0x57, 0x93 };
+  const int headerSize = 0xF0C0, bkSize = 0x80, fileHdrSize = 0x80;
+  const QByteArray file = fs_read(path);
+  const FsAes128 aes(sdKey);
+
+  if (file.size() < headerSize + bkSize)
+    return *why = "too small to be a Wii save", QString();
+
+  /* The header: title ID, banner size, MD5, then the banner itself */
+  QByteArray header = aes.decryptCbc(file.left(headerSize), sdIv);
+  const quint32 bannerSize = fs_u32be(header, 8);
+  const QByteArray md5 = header.mid(14, 16);
+  header.replace(14, 16, QByteArray(reinterpret_cast<const char *>(md5Blanker), 16));
+  if (bannerSize < 0x72A0 || bannerSize > 0xF0A0 || (bannerSize - 0x60A0) % 0x1200 != 0 ||
+      QCryptographicHash::hash(header, QCryptographicHash::Md5) != md5)
+    return *why = "not a Wii save, or it's damaged (its check doesn't match)", QString();
+  const QString hi = QString::fromLatin1(header.mid(0, 4).toHex());
+  const QString title = QString::fromLatin1(header.mid(4, 4).toHex());
+  const QByteArray banner = header.mid(0x20, static_cast<int>(bannerSize));
+
+  /* The "Bk" header, not encrypted */
+  const QByteArray bk = file.mid(headerSize, bkSize);
+  if (fs_u32be(bk, 0) != 0x70 || fs_u32be(bk, 4) != 0x426B0001)
+    return *why = "not a Wii save (no Bk header)", QString();
+  const quint32 files = fs_u32be(bk, 12);
+
+  const QString out = tmpDir + "/" + title;
+  QDir(out).removeRecursively();
+  if (!fs_write(out + "/data/banner.bin", banner))
+    return *why = "could not write to " + QDir::toNativeSeparators(tmpDir), QString();
+
+  qint64 pos = headerSize + bkSize;
+  for (quint32 i = 0; i < files; i++)
+  {
+    const QByteArray fh = file.mid(static_cast<int>(pos), fileHdrSize);
+    if (fh.size() != fileHdrSize || fs_u32be(fh, 0) != 0x03ADF17E)
+      return *why = QString("file %1 of %2 inside it is damaged").arg(i + 1).arg(files), QString();
+    const quint32 size = fs_u32be(fh, 4);
+    const int type = static_cast<quint8>(fh[10]);
+    QByteArray rawName = fh.mid(11, 0x40);
+    rawName.truncate(static_cast<int>(qstrnlen(rawName.constData(), 0x40)));
+    pos += fileHdrSize;
+
+    /* Path inside the save's data folder; never outside it */
+    QStringList parts;
+    for (const QByteArray &part : rawName.split('/'))
+    {
+      if (part.isEmpty() || part == "." || part == "..")
+        return *why = "a file name inside it isn't safe: " + QString::fromLatin1(rawName), QString();
+      parts << fs_nand_name(part);
+    }
+    if (parts.isEmpty())
+      return *why = "a file inside it has no name", QString();
+    const QString dst = out + "/data/" + parts.join('/');
+
+    if (type == 2)
+    {
+      QDir().mkpath(dst);
+      continue;
+    }
+    if (type != 1)
+      return *why = QString("file %1 of %2 inside it is damaged").arg(i + 1).arg(files), QString();
+    const qint64 rounded = (static_cast<qint64>(size) + 0x3F) & ~static_cast<qint64>(0x3F);
+    if (pos + rounded > file.size())
+      return *why = "it is cut short (copy it again)", QString();
+    QByteArray data = aes.decryptCbc(file.mid(static_cast<int>(pos), static_cast<int>(rounded)),
+                                     reinterpret_cast<const quint8 *>(fh.constData() + 0x50));
+    data.truncate(static_cast<int>(size));
+    pos += rounded;
+    if (!fs_write(dst, data))
+      return *why = "could not write " + QDir::toNativeSeparators(dst), QString();
+  }
+  *titleHi = hi;
+  return out;
 }
 
 /* ---------------------------------------------------------------- Dreamcast */
@@ -517,9 +743,13 @@ static const char *const fs_saves_readme =
   "saved since. applied.txt lists the saves already added.\n"
   "The Log page says what was added, or why a file was skipped.\n\n"
   "GameCube   .gci  .gcs  .sav\n"
-  "Wii        an unpacked save folder named with 8 letters/digits, e.g. 52534245\n"
-  "           (a data.bin from an SD card can't be read: import it with the\n"
-  "           Dolphin emulator first, then copy the folder it makes)\n"
+  "Wii        data.bin, the file the Wii's Data Management screen copies to an SD\n"
+  "           card (private\\wii\\title\\<code>\\data.bin). Each one is named\n"
+  "           data.bin, so put each in its own folder (or drop the whole\n"
+  "           <code> folder from the SD card), or rename it, e.g. Brawl.bin.\n"
+  "           A .wii file (a renamed data.bin) works the same way.\n"
+  "           An unpacked save folder named with 8 letters/digits, like\n"
+  "           52534245, works too.\n"
   "Dreamcast  .dci, .vmi with its .vms, or a whole memory card .vmu / .bin\n"
   "           (all Dreamcast games share one memory card)\n"
   "N64        .eep  .sra  .fla  .mpk  .srm\n"
@@ -752,11 +982,21 @@ QStringList fs_import_saves(const QString &baseDir, const QVector<FsRom> &roms)
       ok = fs_import_n64(baseDir, path, roms[game], restoreOnly, &skipped, &why);
       what = QString("N64 save %1 for %2").arg(f.fileName(), roms[game].name);
     }
-    else if (f.fileName().compare("data.bin", Qt::CaseInsensitive) == 0)
+    else if (f.fileName().compare("data.bin", Qt::CaseInsensitive) == 0 ||
+             ((ext == "bin" || ext == "wii" ||
+               QDir(savesDir).relativeFilePath(path).startsWith("Wii/", Qt::CaseInsensitive)) &&
+              f.size() >= 0xF0C0 + 0x80 + 0x80))
     {
-      log << QString("saves: %1 skipped: a Wii data.bin must be imported with the Dolphin "
-                     "emulator first (see saves\\README.txt)").arg(QDir::toNativeSeparators(path));
-      continue;
+      /* A Wii save straight off an SD card (data.bin): unpacked here the way
+       * Dolphin's "Import Wii Save" does it, then added like a save folder */
+      const QString tmp = baseDir + "/save/.mixup-wii-unpack";
+      QString hi;
+      const QString folder = fs_unpack_wii_databin(path, tmp, &hi, &why);
+      if (!folder.isEmpty())
+        ok = fs_import_wii(baseDir, folder, restoreOnly, &skipped, &code, &why, hi);
+      QDir(tmp).removeRecursively();
+      what = QString("Wii save %1 (%2)").arg(QDir(savesDir).relativeFilePath(path), code);
+      game = byCode.value(code, -1);
     }
     else if (ext == "zip" || ext == "rar" || ext == "7z")
     {
