@@ -1,0 +1,35 @@
+MIX-UP UPDATE: CONTROLS + POWER STONE
+=====================================
+
+This zip replaces MixUp-update-powerstone.zip (the Power Stone fix is in here too).
+
+1. Right-click this zip, choose "Extract All...", then Extract.
+2. On github.com, open your repository and click the "fightershift-source" folder.
+3. Click "Add file", then "Upload files".
+4. Open the extracted "upload-to-fightershift-source" folder, press Ctrl+A to
+   select everything (including the "QRetro" and "games" folders) and drag it
+   onto the GitHub page.
+5. Click "Commit changes". The build starts by itself.
+6. On the "Actions" tab, wait for the green check, open that run, and download
+   "MixUp-windows" from the bottom of the page.
+7. Extract it to a NEW folder. From your old Mix-Up folder, copy in:
+     folders: cores, system, save, saves, roms, profiles, game_lists, boxart
+     file:    mixup.ini
+   Run MixUp.exe.
+
+What's new
+----------
+ * GameCube buttons follow the labels on your controller: Xbox A / PlayStation
+   Cross = GameCube A, B / Circle = B, X / Square = X, Y / Triangle = Y.
+   Your recorded menu replays and checkpoints keep working as they are.
+ * Dreamcast: the left stick also works as the D-pad. Power Stone 1 and 2,
+   Soulcalibur and Virtual-On keep the stick as a real analog stick.
+ * Power Stone: rounds no longer end as soon as the fight starts (Player 1's
+   health was read from the wrong address).
+
+What to test
+------------
+ * One GameCube game: check A, B, X and Y on an Xbox and a PlayStation pad.
+ * One 2D Dreamcast game (Marvel vs. Capcom 2, 3rd Strike...): move and do a
+   special move with the stick.
+ * One Power Stone round.
