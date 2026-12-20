@@ -77,8 +77,56 @@ jobs:
           Copy-Item README.md dist\README.md -Force
           Copy-Item mixup_icon.png dist\mixup_icon.png -Force
 
+      # The newest Dolphin core from libretro's nightly builds, with the Sys
+      # folder from the same source (Dolphin reads its game settings, fonts
+      # and shaders from it, and a core expects its own version's files).
+      - name: Add the newest Dolphin core
+        shell: pwsh
+        run: |
+          $url = "https://buildbot.libretro.com/nightly/windows/x86_64/latest/dolphin_libretro.dll.zip"
+          $ok = $false
+          foreach ($try in 1..3) {
+            try { Invoke-WebRequest -Uri $url -OutFile dolphin_core.zip; $ok = $true; break }
+            catch { Write-Host "Download try $try failed: $_"; Start-Sleep -Seconds 10 }
+          }
+          if (-not $ok) { throw "Could not download the Dolphin core from $url" }
+          Expand-Archive dolphin_core.zip -DestinationPath dolphin_core -Force
+          $dll = Get-ChildItem -Recurse dolphin_core -Filter dolphin_libretro.dll | Select-Object -First 1
+          if (-not $dll) { throw "dolphin_libretro.dll was not in the download." }
+          Copy-Item $dll.FullName dist\cores\dolphin_libretro.dll -Force
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/libretro/dolphin.git dolphin_sys
+          git -C dolphin_sys sparse-checkout set Data/Sys
+          New-Item -ItemType Directory -Force -Path dist\system\dolphin-emu | Out-Null
+          Copy-Item dolphin_sys\Data\Sys dist\system\dolphin-emu\Sys -Recurse -Force
+          $rev = git -C dolphin_sys log -1 --format="%h %cs"
+          Set-Content dist\cores\DOLPHIN-CORE-VERSION.txt "dolphin_libretro.dll: libretro nightly build downloaded $(Get-Date -Format yyyy-MM-dd). Sys folder: libretro/dolphin $rev."
+          Get-Content dist\cores\DOLPHIN-CORE-VERSION.txt
+
+      # GitHub's artifact service sometimes drops the connection while it
+      # finishes an upload (ECONNRESET). Try again up to twice, replacing any
+      # half-saved copy, before the run is marked failed.
       - name: Upload
+        id: upload1
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: MixUp-windows
           path: fightershift-source/dist
+
+      - name: Upload (second try)
+        id: upload2
+        if: steps.upload1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: MixUp-windows
+          path: fightershift-source/dist
+          overwrite: true
+
+      - name: Upload (third try)
+        if: steps.upload1.outcome == 'failure' && steps.upload2.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: MixUp-windows
+          path: fightershift-source/dist
+          overwrite: true
