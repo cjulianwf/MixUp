@@ -1455,6 +1455,21 @@ void QRetro::timing()
   if (m_Core.hw_render.context_reset)
     m_Core.hw_render.context_reset();
 
+#if QRETRO_HAVE_OPENGL
+  /* Which GPU and driver the core is drawing with, for the log */
+  if (m_OpenGlContextCore && QOpenGLContext::currentContext() == m_OpenGlContextCore)
+  {
+    auto *f = m_OpenGlContextCore->functions();
+    auto str = [f](GLenum name) {
+      const GLubyte *s = f->glGetString(name);
+      return s ? QString::fromLatin1(reinterpret_cast<const char *>(s)) : QString("?");
+    };
+    emit onCoreLog(RETRO_LOG_INFO, QString("OpenGL: %1, %2, version %3%4")
+      .arg(str(GL_VENDOR), str(GL_RENDERER), str(GL_VERSION),
+           m_OpenGlContextCore->format().testOption(QSurfaceFormat::DebugContext) ? ", debug context" : ""));
+  }
+#endif
+
   emit onCoreStart();
 
   /* Sleep until the core has started running */

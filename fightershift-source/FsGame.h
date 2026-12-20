@@ -367,6 +367,7 @@ private:
   bool m_botReadsNoisy = false;
   const QVector<FsHealth> *m_botWriteOverride = nullptr;                // the game makes them by itself
   int m_popupCount = 0;
+  std::atomic<int> m_coreLogCount{0}; // messages from the core since the last speed line
   QElapsedTimer m_popupTimer;
   bool m_botDamage = false;
   int m_botStyle = 0;  // FsGameStyle from the catalog          // Smash-style: damage goes up, stocks are lost off the stage

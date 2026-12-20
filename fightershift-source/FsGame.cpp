@@ -151,7 +151,9 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   connect(m_core, &QRetro::onCoreLog, this, [this](int, const QString &msg) {
     /* Sound device messages, and QRetro's frame timing ones: whether frames
      * miss the display's refresh, and what the refresh is */
+    m_coreLogCount++;
     if (msg.startsWith("Audio") || msg.startsWith("Display refresh") || msg.startsWith("Slow frame") ||
+        msg.startsWith("OpenGL:") ||
         msg.startsWith("Last 10 s") || msg.startsWith("The core is overrunning") ||
         /* Dolphin's own warnings about its system files and fonts */
         msg.contains("System Directory") ||
@@ -295,15 +297,70 @@ bool FsGame::boot(QString *error)
      * with it (a load can hang). Setup is played at normal speed anyway. */
     const bool settingUp = !m_profile.hasRules &&
       !QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat).value("setup/bot_plays", false).toBool();
+    /* Dual core is standalone Dolphin's default and much faster: the CPU and
+     * the GPU each get a thread. Mix-Up kept it off so recorded menu presses
+     * replay frame-exactly, but a game with a checkpoint starts right at
+     * character select and replays nothing, so it can have it.
+     * mixup.ini [dolphin] dual_core=false turns this off again. */
+    const bool dualCoreForPlay = !settingUp && !m_skipRestore && m_profile.hasMacro &&
+      checkpointsEnabled() && QFile::exists(statePath()) &&
+      QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat).value("dolphin/dual_core", true).toBool();
     if (settingUp && (key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
                       m_profile.dualCore))
       emit logMessage("dolphin: dual core off while this game is set up (save states are more dependable)");
     else if ((key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
-         m_profile.dualCore))
+         m_profile.dualCore || dualCoreForPlay))
     {
       m_core->options()->setOptionValue("dolphin_main_cpu_thread", "enabled");
-      emit logMessage("dolphin: dual core on for this game");
+      emit logMessage(m_profile.dualCore || key.startsWith(QLatin1String("narutoclashofninja"))
+                        ? "dolphin: dual core on for this game"
+                        : "dolphin: dual core on (the game starts from its checkpoint, like standalone Dolphin)");
     }
+
+    /* Wii games: which controller each player holds. Every Wii fighting game
+     * in Mix-Up's list also takes the GameCube controller (Brawl, Tatsunoko
+     * vs. Capcom, Tenkaichi 2 and 3, Clash of Ninja Revolution 1-3, MK
+     * Armageddon, Castlevania Judgment, Guilty Gear, TMNT Smash-Up, SNK
+     * collections...), the closest thing to an Xbox / PlayStation pad, so
+     * that is the default rather than the core's upright Wii Remote.
+     * mixup.ini [controls] wii_<game key>=classic gives one game the Classic
+     * Controller instead (also: nunchuk, sideways, upright). */
+    {
+      const QString romDir = QFileInfo(m_rom.path).absolutePath();
+      const bool wiiGame = romDir.split('/').contains(QLatin1String("Wii"), Qt::CaseInsensitive) ||
+                           m_rom.path.endsWith(QLatin1String(".wbfs"), Qt::CaseInsensitive) ||
+                           m_rom.path.endsWith(QLatin1String(".wad"), Qt::CaseInsensitive);
+      QString device = QStringLiteral("frontend");
+      if (wiiGame)
+      {
+        device = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
+                   .value("controls/wii_" + key, "gamecube").toString().trimmed().toLower();
+        static const char *allowed[] = { "gamecube", "classic", "classic_pro", "nunchuk", "sideways", "upright" };
+        bool ok = false;
+        for (const char *a : allowed)
+          ok |= device == QLatin1String(a);
+        if (!ok)
+          device = QStringLiteral("gamecube");
+        /* GameCube controllers on Wii go in the Wii's own ports 1-4 */
+        m_core->options()->setOptionValue("dolphin_alt_gc_ports_on_wii", "disabled");
+        emit logMessage(QString("controls: Wii game, each player has a %1")
+          .arg(device == QLatin1String("gamecube") ? "GameCube controller" :
+               device.startsWith(QLatin1String("classic")) ? "Classic Controller" :
+               device == QLatin1String("nunchuk") ? "Wii Remote + Nunchuk" : "Wii Remote"));
+      }
+      m_core->options()->setOptionValue("dolphin_wiimote_default_device", device.toUtf8().constData());
+    }
+
+    /* Dolphin's own logging. At the core's default (Info, every category)
+     * Dolphin also turns on OpenGL's debug output (OGLGfx: GL_DEBUG_OUTPUT
+     * whenever HOST_GPU logging is on, which cores before June 2026 always
+     * had), and the driver then reports on every buffer and draw: slow.
+     * While playing, only notices; during setup Info stays on, since the
+     * setup counts Dolphin's "invalid read" warnings. */
+    m_core->options()->setOptionValue("dolphin_log_host_gpu_enabled", "disabled");
+    m_core->options()->setOptionValue("dolphin_log_memmap_enabled", "disabled");
+    m_core->options()->setOptionValue("dolphin_log_video_enabled", "disabled");
+    m_core->options()->setOptionValue("dolphin_log_level", settingUp ? "4" : "1");
 
     /* The core's own default (derailleur leaves it alone). Set every boot because
      * an earlier test build turned it on for Clash of Ninja and options persist. */
@@ -375,18 +432,16 @@ bool FsGame::boot(QString *error)
   emit logMessage(QString("boot %1: %2").arg(m_rom.name, m_restoreState ? "from checkpoint" : "full boot"));
 
   /* Controls for this game, set on every boot for all four ports:
-   * - GameCube: Dolphin gives the GameCube's A to the pad's right face button
-   *   (B on Xbox, Circle on PlayStation). Swap A/B and X/Y so each button
-   *   does what its label says (Xbox A = GameCube A, X = X...). Wii games keep
-   *   the core's own layout.
+   * - GameCube and Wii: Dolphin gives the GameCube's A to the pad's right face
+   *   button (B on Xbox, Circle on PlayStation), and the Classic Controller's
+   *   a too. Swap A/B and X/Y so each button does what its label says (Xbox
+   *   A = A, X = X...). Wii games get their controller in the Dolphin block.
    * - Dreamcast: most of these games only read the D-pad, so the left stick
    *   also presses the D-pad. Not for the games that move with the stick
    *   themselves (3D movement), where a light tilt must stay a light tilt. */
   {
     const QString key = fs_match_key(m_rom.name);
-    const bool wii = QFileInfo(m_rom.path).absolutePath().split('/').contains(QLatin1String("Wii"), Qt::CaseInsensitive) ||
-                     m_rom.path.endsWith(QLatin1String(".wbfs"), Qt::CaseInsensitive);
-    const bool swapFace = m_rom.core == QLatin1String("dolphin") && !wii &&
+    const bool swapFace = m_rom.core == QLatin1String("dolphin") &&
       !QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat).value("controls/gamecube_core_layout", false).toBool();
     static const char *analogGames[] = { "powerstone", "powerstone2", "soulcalibur",
                                          "cybertroopersvirtualonoratoriotangram" };
@@ -401,7 +456,7 @@ bool FsGame::boot(QString *error)
       pads[port].setAnalogStickToDigitalPad(stickToDpad);
     }
     if (swapFace)
-      emit logMessage("controls: GameCube buttons follow the pad's labels (A = A, B = B, X = X, Y = Y)");
+      emit logMessage("controls: buttons follow the pad's labels (A = A, B = B, X = X, Y = Y)");
     if (stickToDpad)
       emit logMessage("controls: the left stick also works as the D-pad");
   }
@@ -1718,8 +1773,10 @@ void FsGame::onFrame()
         double runMs = 0, presentMs = 0;
         unsigned frames = 0;
         m_core->takeFrameTimes(&runMs, &presentMs, &frames);
-        emit logMessage(QString("speed: %1 frames per second (per frame: emulator %2 ms, showing the picture %3 ms)")
-                          .arg(fps, 0, 'f', 1).arg(runMs, 0, 'f', 1).arg(presentMs, 0, 'f', 1));
+        const int coreLogs = m_coreLogCount.exchange(0);
+        emit logMessage(QString("speed: %1 frames per second (per frame: emulator %2 ms, showing the picture %3 ms)%4")
+                          .arg(fps, 0, 'f', 1).arg(runMs, 0, 'f', 1).arg(presentMs, 0, 'f', 1)
+                          .arg(coreLogs > 100 ? QString("; the emulator sent %1 log messages").arg(coreLogs) : QString()));
       }
 
       /* A Dolphin game that stays below full speed while it is played gets

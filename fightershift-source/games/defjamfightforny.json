@@ -31,7 +31,6 @@
    }
   ],
   "hold_seconds": 12,
-  "dual_core": true,
-  "fastmem": true
+  "dual_core": true
  }
 }

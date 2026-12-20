@@ -747,7 +747,8 @@ static const char *const fs_saves_readme =
   "           card (private\\wii\\title\\<code>\\data.bin). Each one is named\n"
   "           data.bin, so put each in its own folder (or drop the whole\n"
   "           <code> folder from the SD card), or rename it, e.g. Brawl.bin.\n"
-  "           A .wii file (a renamed data.bin) works the same way.\n"
+  "           (.wii files from Datel's Action Replay / PowerSaves can't be\n"
+  "           read: Datel encrypts them its own way.)\n"
   "           An unpacked save folder named with 8 letters/digits, like\n"
   "           52534245, works too.\n"
   "Dreamcast  .dci, .vmi with its .vms, or a whole memory card .vmu / .bin\n"
@@ -991,7 +992,14 @@ QStringList fs_import_saves(const QString &baseDir, const QVector<FsRom> &roms)
        * Dolphin's "Import Wii Save" does it, then added like a save folder */
       const QString tmp = baseDir + "/save/.mixup-wii-unpack";
       QString hi;
-      const QString folder = fs_unpack_wii_databin(path, tmp, &hi, &why);
+      QString folder;
+      /* Datel's Action Replay / PowerSaves .wii files start "....WIISAVE001"
+       * and the save inside is encrypted with Datel's own key */
+      if (fs_read(path).mid(4, 10) == "WIISAVE001")
+        why = "it's a Datel Action Replay / PowerSaves save, which Datel encrypts its "
+              "own way. Get the data.bin version of the save instead (GameFAQs has most)";
+      else
+        folder = fs_unpack_wii_databin(path, tmp, &hi, &why);
       if (!folder.isEmpty())
         ok = fs_import_wii(baseDir, folder, restoreOnly, &skipped, &code, &why, hi);
       QDir(tmp).removeRecursively();
