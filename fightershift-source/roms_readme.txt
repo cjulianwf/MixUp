@@ -2,13 +2,14 @@ MIX-UP - GAMES FOR THE ROMS FOLDER
 ==================================
 
 Copy your fighting games into the folder for their console (GameCube, Wii,
-Nintendo 64, Dreamcast) and start MixUp.exe. A game dropped right in this
-folder is moved into its console folder by itself. Every game Mix-Up finds
-goes into the rotation; to take a game out, delete its file from its console
-folder. You can name a file anything; Mix-Up shows the name without the
-"(USA)" style tags. Name it as in the list below to get its built-in rules.
-A .gdi game is left where it is, since its track files must stay next to it:
-put its whole folder inside the Dreamcast folder yourself.
+Nintendo 64, Dreamcast, PlayStation, PlayStation 2) and start MixUp.exe. A
+game dropped right in this folder is moved into its console folder by itself.
+Every game Mix-Up finds goes into the rotation; to take a game out, delete its
+file from its console folder. You can name a file anything; Mix-Up shows the
+name without the "(USA)" style tags. Name it as in the list below to get its
+built-in rules.
+A .gdi, .cue or .m3u game is left where it is, since its track files must
+stay next to it: put its whole folder inside its console folder yourself.
 
 The first time each game is played, Mix-Up runs a short one-time setup for it:
 you play to character select and press F9, start one fight and press F9 again,
@@ -21,6 +22,8 @@ Formats
  - Wii      : .rvz .iso .wbfs             (Dolphin core)
  - N64      : .z64 .n64 .v64              (mupen64plus core)
  - Dreamcast: .chd .cdi .gdi              (Flycast core)
+ - PS1      : .chd .cue/.bin .pbp .m3u .iso (SwanStation core)
+ - PS2      : .iso .chd .cso .zso .gz     (LRPS2 core)
 
 Legend
  [TESTED]  played with Mix-Up, round detection works
@@ -58,6 +61,9 @@ GameCube
 [ ] Gotcha Force (USA).rvz
 [ ] Zoids - Battle Legends (USA).rvz
 [ ] Beyblade VForce - Super Tournament Battle (USA).rvz
+[ ] Cubix Robots for Everyone - Showdown (USA).rvz
+[ ] Grim Adventures of Billy & Mandy, The (USA).rvz
+[ ] Tom and Jerry in War of the Whiskers (USA).rvz
 
 -------------------------------------------------------------------------------
 Nintendo 64
@@ -80,6 +86,9 @@ Nintendo 64
 [ ] Tom and Jerry in Fists of Furry (USA).z64
 [ ] Xena - Warrior Princess - The Talisman of Fate (USA).z64
 [ ] Transformers - Beast Wars Transmetals (USA).z64
+[ ] G.A.S.P!! Fighters' NEXTream (Europe).z64
+[ ] Rakugakids (Europe).z64
+[ ] Powerpuff Girls, The - Chemical X-Traction (USA).z64
 
 -------------------------------------------------------------------------------
 Wii  (not tried yet: Wii games may need their controller set up with F2)
@@ -130,6 +139,154 @@ Sonic Shuffle. .chd is the easiest format: one file per game)
 [ ] Heavy Metal - Geomatrix (USA).chd
 [ ] Cyber Troopers - Virtual-On - Oratorio Tangram (USA).chd
 [ ] Breakers (USA).chd
+[ ] Fighting Vipers 2 (Europe) (En,Ja,Fr,De,Es,It).chd
+
+-------------------------------------------------------------------------------
+PlayStation  (new: not tried yet. Uses SwanStation. Needs a PS1 BIOS file,
+e.g. scph5501.bin, in the "system" folder. .chd is the easiest format: one
+file per game)
+-------------------------------------------------------------------------------
+[ ] Battle Arena Toshinden (USA).chd
+[ ] Battle Arena Toshinden 2 (USA).chd
+[ ] Battle Arena Toshinden 3 (USA) (En,Ja).chd
+[ ] Bloody Roar (USA).chd
+[ ] Bloody Roar II (USA).chd
+[ ] Bushido Blade (USA).chd
+[ ] Bushido Blade 2 (USA).chd
+[ ] Cardinal Syn (USA).chd
+[ ] Criticom (USA).chd
+[ ] Darkstalkers - The Night Warriors (USA).chd
+[ ] Darkstalkers 3 (USA).chd
+[ ] Dead or Alive (USA).chd
+[ ] Destrega (USA).chd
+[ ] Digimon Rumble Arena (USA).chd
+[ ] Dragon Ball GT - Final Bout (USA).chd
+[ ] Dragon Ball Z - Ultimate Battle 22 (USA).chd
+[ ] Dynasty Warriors (USA).chd
+[ ] Ehrgeiz - God Bless the Ring (USA).chd
+[ ] Evil Zone (USA).chd
+[ ] Fatal Fury - Wild Ambition (USA).chd
+[ ] Galaxy Fight (Europe).chd
+[ ] Guilty Gear (USA).chd
+[ ] Gundam Battle Assault (USA).chd
+[ ] Gundam Battle Assault 2 (USA).chd
+[ ] Inuyasha - A Feudal Fairy Tale (USA).chd
+[ ] Kensei - Sacred Fist (USA).chd
+[ ] King of Fighters '95, The (USA).chd
+[ ] King of Fighters '99, The (USA).chd
+[ ] Marvel Super Heroes (USA).chd
+[ ] Marvel Super Heroes vs. Street Fighter (USA).chd
+[ ] Mortal Kombat 3 (USA).chd
+[ ] Pocket Fighter (USA).chd
+[ ] Primal Rage (USA).chd
+[ ] Psychic Force (USA).chd
+[ ] Real Bout Fatal Fury (Europe).chd
+[ ] Rival Schools - United by Fate (USA) (Disc 1) (Arcade Disc).chd
+[ ] Samurai Shodown III - Blades of Blood (USA).chd
+[ ] Samurai Shodown - Warriors Rage (USA).chd
+[ ] Shaolin (Europe).chd
+[ ] Soul Blade (USA).chd
+[ ] Star Gladiator - Episode I - Final Crusade (USA).chd
+[ ] Star Wars - Masters of Teras Kasi (USA).chd
+[ ] Street Fighter - The Movie (USA).chd
+[ ] Street Fighter Alpha - Warriors' Dreams (USA).chd
+[ ] Street Fighter Alpha 2 (USA).chd
+[ ] Street Fighter Collection (USA) (Disc 1).chd
+[ ] Street Fighter Collection 2 (USA).chd
+[ ] Street Fighter EX Plus Alpha (USA).chd
+[ ] Street Fighter EX2 Plus (USA).chd
+[ ] Tekken (USA).chd
+[ ] Tekken 2 (USA).chd
+[ ] Tekken 3 (USA).chd
+[ ] Tobal No. 1 (USA).chd
+[ ] Toshinden 4 (Europe).chd
+[ ] Wu-Tang - Shaolin Style (USA).chd
+[ ] X-Men - Children of the Atom (USA).chd
+[ ] X-Men - Mutant Academy (USA).chd
+[ ] X-Men - Mutant Academy 2 (USA).chd
+[ ] X-Men vs. Street Fighter (USA).chd
+[ ] Zero Divide (USA).chd
+[ ] Zero Divide 2 - The Secret Wish (Europe).chd
+[ ] Fighter Maker (USA).chd
+[ ] Killing Zone (USA).chd
+[ ] Rise 2 - Resurrection (USA) (En,Fr,De,Es,It).chd
+[ ] Robo Pit (USA).chd
+[ ] Robo Pit 2 (USA).chd
+[ ] Vs. (USA).chd
+[ ] Warpath - Jurassic Park (USA).chd
+[ ] Yusha - Heaven's Gate (Europe).chd
+[ ] International Karate + (Europe).chd
+[ ] Advanced Dungeons & Dragons - Iron & Blood - Warriors of Ravenloft (USA).chd
+[ ] BoomBots (USA).chd
+
+-------------------------------------------------------------------------------
+PlayStation 2  (new: not tried yet. Uses LRPS2, the libretro PCSX2. Needs a PS2
+BIOS file in the "system\pcsx2\bios" folder. .iso or .chd, one file per game)
+-------------------------------------------------------------------------------
+[ ] Arcana Heart (USA).iso
+[ ] Art of Fighting Anthology (USA).iso
+[ ] Battle Assault 3 featuring Gundam Seed (USA).iso
+[ ] Bloody Roar 4 (USA).iso
+[ ] Capcom Fighting Evolution (USA).iso
+[ ] Dragon Ball Z - Budokai 3 (USA).iso
+[ ] Dragon Ball Z - Budokai Tenkaichi (USA).iso
+[ ] Dragon Ball Z - Infinite World (USA).iso
+[ ] Fatal Fury - Battle Archives Volume 1 (USA).iso
+[ ] Fatal Fury - Battle Archives Volume 2 (USA, Canada).iso
+[ ] Fight Club (USA).iso
+[ ] Fighting Fury (Europe).iso
+[ ] Godzilla - Save the Earth (USA).iso
+[ ] Godzilla - Unleashed (USA).iso
+[ ] Guilty Gear Isuka (USA).iso
+[ ] Guilty Gear X (USA).iso
+[ ] Guilty Gear X2 (USA).iso
+[ ] Inuyasha - Feudal Combat (USA).iso
+[ ] King of Fighters '98, The - Ultimate Match (USA).iso
+[ ] King of Fighters 2000, The (USA).iso
+[ ] King of Fighters 2001, The (USA).iso
+[ ] King of Fighters 2002, The - Challenge to Ultimate Battle (USA).iso
+[ ] King of Fighters 2003, The (USA).iso
+[ ] King of Fighters 2006, The (USA).iso
+[ ] King of Fighters XI, The (USA, Canada).iso
+[ ] KOF - Maximum Impact (USA).iso
+[ ] King of Fighters, The - Neowave (Europe, Australia).iso
+[ ] Naruto - Ultimate Ninja (USA).iso
+[ ] Naruto - Ultimate Ninja 2 (USA).iso
+[ ] Naruto - Ultimate Ninja 3 (USA).iso
+[ ] Naruto Shippuden - Ultimate Ninja 4 (USA) (En,Fr).iso
+[ ] Naruto Shippuden - Ultimate Ninja 5 (Europe) (En,Fr,De,Es,It).iso
+[ ] NeoGeo Battle Coliseum (USA).iso
+[ ] Onimusha - Blade Warriors (USA).iso
+[ ] Saint Seiya - The Hades (Europe) (En,Fr,Es,It).iso
+[ ] Saint Seiya - The Sanctuary (Europe) (En,Fr,De,Es,It).iso
+[ ] Samurai Shodown V (Europe).iso
+[ ] Shonen Jump's Shaman King - Power of Spirit (USA).iso
+[ ] SNK vs. Capcom - SVC Chaos (Europe).iso
+[ ] Soulcalibur III (USA).iso
+[ ] Spectral vs. Generation (Europe).iso
+[ ] Street Fighter EX3 (USA).iso
+[ ] Super Dragon Ball Z (USA).iso
+[ ] Tekken 4 (USA).iso
+[ ] Tekken 5 (USA).iso
+[ ] Tekken Tag Tournament (USA) (v2.00).iso
+[ ] Virtua Fighter 4 (USA).iso
+[ ] Virtua Fighter 4 - Evolution (USA).iso
+[ ] World Fighting (Europe).iso
+[ ] Yu Yu Hakusho - Dark Tournament (USA).iso
+[ ] Barbarian (USA).iso
+[ ] Kengo - Master of Bushido (USA).iso
+[ ] Sword of the Samurai (Europe).iso
+[ ] Legend of the Dragon (USA) (En,Fr,Es).iso
+[ ] War of the Monsters (USA).iso
+[ ] World Heroes Anthology (USA, Canada).iso
+[ ] MTV Celebrity Deathmatch (USA).iso
+[ ] Fighter Maker 2 (USA).iso
+[ ] Mobile Suit Gundam - Federation vs. Zeon (USA).iso
+[ ] Mobile Suit Gundam - Gundam vs. Zeta Gundam (USA).iso
+[ ] Virtua Fighter - 10th Anniversary Edition (Europe) (En,Fr,De,Es,It).iso
+[ ] All-Star Fighters (Europe).iso
+[ ] Fighting Angels (Europe).iso
+[ ] Hyper Street Fighter II - The Anniversary Edition (Europe).iso
 
 Notes
  - A game can sit right in this folder or in its own folder inside it
@@ -139,7 +296,17 @@ Notes
    keep them next to the .gdi, or use a single .chd instead.
  - The emulator cores come from derailleur's "cores" folder. N64 needs
    mupen64plus_next_libretro.dll and Dreamcast needs flycast_libretro.dll
-   in "cores".
+   in "cores". PlayStation needs swanstation_libretro.dll and PlayStation 2
+   needs pcsx2_libretro.dll; the Mix-Up download already has both.
+ - BIOS files are not included, dump them from your own console.
+   PlayStation: put the BIOS (a 512 KB file such as scph5501.bin, any name
+   works) right in the "system" folder. PlayStation 2: put the BIOS (a 4 MB
+   file) in "system\pcsx2\bios". Mix-Up says so if one is missing.
+ - Two PS2 games in the list came on CD, so their copies are usually
+   .cue/.bin: SNK vs. Capcom - SVC Chaos and Samurai Shodown V. Keep the .bin
+   next to the .cue, or convert them to one .chd.
+ - PlayStation games on several discs: put the discs and an .m3u list in one
+   folder (only disc 1 is needed for the fights).
  - To redo a game's setup, delete its file in the "profiles" folder.
 
 How each game is won (for the automatic setup)

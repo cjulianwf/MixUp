@@ -27,7 +27,7 @@
 #define FS_PICKER_ICON_W 132
 #define FS_PICKER_ICON_H 176
 
-static const char *const fs_systems[] = { "GameCube", "Nintendo 64", "Wii", "Dreamcast" };
+static const char *const fs_systems[] = { "GameCube", "Nintendo 64", "Wii", "Dreamcast", "PlayStation", "PlayStation 2" };
 
 static QColor fs_system_color(const QString &system)
 {
@@ -39,18 +39,12 @@ static QColor fs_system_color(const QString &system)
     return QColor("#3A8DDE");
   if (system.contains("Dreamcast"))
     return QColor("#E8742A");
+  /* PlayStation's grey, and the PS2's deep blue */
+  if (system.contains("PlayStation 2"))
+    return QColor("#1F3FA8");
+  if (system.contains("PlayStation"))
+    return QColor("#7A7F8C");
   return QColor("#555566");
-}
-
-static QString fs_system_for_core(const QString &core)
-{
-  if (core == "dolphin")
-    return "GameCube / Wii";
-  if (core == "mupen64plus")
-    return "Nintendo 64";
-  if (core == "flycast")
-    return "Dreamcast";
-  return QString();
 }
 
 /* Without box art, a card: the game's name on its system's colour, with the
@@ -178,14 +172,15 @@ FsHostPicker::FsHostPicker(const QString &baseDir, const QList<FsGame *> &games,
     if (imageTypes.contains(f.suffix().toLower()))
       m_boxArt.insert(fs_match_key(f.completeBaseName()), f.absoluteFilePath());
 
-  /* Every game file in roms, by match key */
+  /* Every game file in roms, by match key and core: the same name can be on
+   * two consoles (a Dreamcast and a PlayStation version) */
   QHash<QString, FsGame *> byKey;
   for (FsGame *g : games)
-    byKey.insert(fs_match_key(QFileInfo(g->rom().path).completeBaseName()), g);
+    byKey.insert(fs_match_key(QFileInfo(g->rom().path).completeBaseName()) + "|" + g->rom().core, g);
   QHash<QString, QString> filesByKey;
   const QFileInfoList files = fs_rom_files(baseDir + "/roms");
   for (const QFileInfo &f : files)
-    filesByKey.insert(fs_match_key(f.completeBaseName()), f.absoluteFilePath());
+    filesByKey.insert(fs_match_key(f.completeBaseName()) + "|" + fs_core_for_file(f), f.absoluteFilePath());
 
   QList<Section> sections;
   for (const char *s : fs_systems)
@@ -195,12 +190,13 @@ FsHostPicker::FsHostPicker(const QString &baseDir, const QList<FsGame *> &games,
   /* The games in the roms list, in its order, under their system */
   for (const FsCatalogGame &c : fs_catalog())
   {
-    const QString key = fs_match_key(c.file);
+    const QString core = fs_core_for_system(c.system);
+    const QString key = fs_match_key(c.file) + "|" + core;
     Entry e;
     e.name = c.name;
     e.game = byKey.value(key);
     e.romPath = filesByKey.value(key, QDir(baseDir + "/roms").absoluteFilePath(c.file));
-    e.core = fs_core_for_extension(QFileInfo(e.romPath).suffix());
+    e.core = core.isEmpty() ? fs_core_for_extension(QFileInfo(e.romPath).suffix()) : core;
 
     Section *section = nullptr;
     for (Section &s : sections)

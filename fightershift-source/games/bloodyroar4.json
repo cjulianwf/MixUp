@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 19230 (Bloody Roar 4 (USA)): player pointers P1 0x3ffe28, P2 0x3ffe2c, +0x24 = rounds lost",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x3ffe28",
+    "type": "u32",
+    "op": "rises",
+    "value": 0,
+    "follow": [
+     "0x24"
+    ]
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x3ffe2c",
+    "type": "u32",
+    "op": "rises",
+    "value": 0,
+    "follow": [
+     "0x24"
+    ]
+   }
+  ],
+  "also_log": []
+ }
+}

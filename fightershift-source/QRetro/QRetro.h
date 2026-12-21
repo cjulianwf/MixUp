@@ -429,6 +429,18 @@ public:
 
   QRetroMemory &memory(void) { return m_Memory; }
 
+  /**
+   * Mix-Up: asks the core again where its system RAM is and how big it is.
+   * For cores that make their RAM after retro_load_game (LRPS2 on its CPU
+   * thread) or can resize it. Call it on the timing thread, between frames.
+   */
+  void refreshMemoryData(void)
+  {
+    if (m_Core.retro_get_memory_data && m_Core.retro_get_memory_size)
+      m_Memory.setMemoryData(m_Core.retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM),
+        m_Core.retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
+  }
+
   double targetRefreshRate(void) { return m_TargetRefreshRate; }
 
   bool getCurrentSoftwareFramebuffer(retro_framebuffer *);

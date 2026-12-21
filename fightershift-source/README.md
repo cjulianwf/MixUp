@@ -13,7 +13,11 @@ program notices who won, adds it to the score, and switches games by itself.
 1. Extract this folder anywhere.
 2. Copy your fighting games into the **roms** folder
    (GameCube/Wii: .rvz .iso .gcm .gcz .ciso .wbfs   N64: .z64 .n64 .v64
-   Dreamcast: .chd .cdi .gdi). `roms/README.txt` lists games to try.
+   Dreamcast: .chd .cdi .gdi   PlayStation: .chd .cue/.bin .pbp .m3u
+   PlayStation 2: .iso .chd .cso .zso). `roms/README.txt` lists games to try.
+   PlayStation needs a PS1 BIOS (a 512 KB file such as `scph5501.bin`) in
+   **system**; PlayStation 2 needs a PS2 BIOS (a 4 MB file) in
+   **system/pcsx2/bios**. Dump them from your own console.
 3. Run **MixUp.exe** and press Start.
 
 ### Saves / unlocks (optional)
@@ -40,30 +44,62 @@ character select, press F9); there is no who-wins setup. mixup.log shows
 "fixed:" line whenever a player is knocked out or back in. Now built in:
 
 * GameCube: Beyblade VForce - Super Tournament Battle, Bloody Roar - Primal
-  Fury, Capcom vs. SNK 2 EO, Custom Robo, Def Jam - Fight for NY, Dragon Ball
-  Z - Budokai, Dragon Ball Z - Budokai 2, Godzilla - Destroy All Monsters
-  Melee, Marvel Nemesis - Rise of the Imperfects, Mortal Kombat - Deadly
-  Alliance, Mortal Kombat - Deception, Naruto - Clash of Ninja, Naruto - Clash
-  of Ninja 2, Soulcalibur II, Super Smash Bros. Melee, Ultimate Muscle -
-  Legends vs. New Generation, X-Men - Next Dimension, Zatch Bell! Mamodo
-  Battles, Zatch Bell! Mamodo Fury, Zoids - Battle Legends.
+  Fury, Capcom vs. SNK 2 EO, Custom Robo, Def Jam - Fight for NY, Def Jam -
+  Vendetta, Dragon Ball Z - Budokai, Dragon Ball Z - Budokai 2, Godzilla -
+  Destroy All Monsters Melee, Marvel Nemesis - Rise of the Imperfects, Mortal
+  Kombat - Deadly Alliance, Mortal Kombat - Deception, Naruto - Clash of Ninja,
+  Naruto - Clash of Ninja 2, Soulcalibur II, Super Smash Bros. Melee, Ultimate
+  Muscle - Legends vs. New Generation, X-Men - Next Dimension, Zatch Bell!
+  Mamodo Battles, Zatch Bell! Mamodo Fury, Zoids - Battle Legends.
 * Wii: Castlevania Judgment, Dragon Ball Z - Budokai Tenkaichi 3, Guilty Gear
   XX Accent Core Plus, Mortal Kombat - Armageddon, Naruto - Clash of Ninja
-  Revolution, Naruto - Clash of Ninja Revolution 2, Naruto Shippuden - Clash
-  of Ninja Revolution 3, Super Smash Bros. Brawl, Tatsunoko vs. Capcom -
-  Ultimate All-Stars, Teenage Mutant Ninja Turtles - Smash-Up.
-* N64: Bio F.R.E.A.K.S., ClayFighter - Sculptor's Cut, ClayFighter 63 1-3,
-  Dark Rift, Deadly Arts, Dual Heroes, Fighters Destiny, Flying Dragon, Killer
-  Instinct Gold, Mace - The Dark Age, Mortal Kombat 4, Mortal Kombat Trilogy,
-  Super Smash Bros., Tom and Jerry in Fists of Furry, Transformers - Beast
+  Revolution, Naruto - Clash of Ninja Revolution 2, Naruto Shippuden - Clash of
+  Ninja Revolution 3, Super Smash Bros. Brawl, Tatsunoko vs. Capcom - Ultimate
+  All-Stars, Teenage Mutant Ninja Turtles - Smash-Up.
+* N64: Bio F.R.E.A.K.S., ClayFighter - Sculptor's Cut, ClayFighter 63 1-3, Dark
+  Rift, Deadly Arts, Dual Heroes, Fighters Destiny, Flying Dragon, G.A.S.P!!
+  Fighters' NEXTream, Killer Instinct Gold, Mace - The Dark Age, Mortal Kombat
+  4, Mortal Kombat Trilogy, Rakugakids, Super Smash Bros., The Powerpuff Girls
+  - Chemical X-Traction, Tom and Jerry in Fists of Furry, Transformers - Beast
   Wars Transmetals, Xena - Warrior Princess - The Talisman of Fate.
 * Dreamcast: Capcom vs. SNK, Cyber Troopers - Virtual-On - Oratorio Tangram,
-  Dead or Alive 2, Fatal Fury - Mark of the Wolves, JoJo's
+  Dead or Alive 2, Fatal Fury - Mark of the Wolves, Fighting Vipers 2, JoJo's
   Bizarre Adventure, Marvel vs. Capcom - Clash of Super Heroes, Marvel vs.
-  Capcom 2 - New Age of Heroes, Mortal Kombat Gold, Plasma Sword - Nightmare
-  of Bilstein, Power Stone, Power Stone 2, Project Justice, Psychic Force
-  2012, Soulcalibur, Street Fighter Alpha 3,
-  Street Fighter III - 3rd Strike, Street Fighter III - Double Impact, Tech Romancer, Virtua Fighter 3tb.
+  Capcom 2 - New Age of Heroes, Mortal Kombat Gold, Plasma Sword - Nightmare of
+  Bilstein, Power Stone, Power Stone 2, Project Justice, Psychic Force 2012,
+  Soulcalibur, Street Fighter Alpha 3, Street Fighter III - 3rd Strike, Street
+  Fighter III - Double Impact, Tech Romancer, The King of Fighters '99 -
+  Evolution, Virtua Fighter 3tb.
+* PlayStation (new, not tried yet): Battle Arena Toshinden, Bloody Roar, Bloody
+  Roar II, BoomBots, Bushido Blade 2, Cardinal Syn, Darkstalkers - The Night
+  Warriors, Darkstalkers 3, Dead or Alive, Destrega, Dragon Ball GT - Final
+  Bout, Dragon Ball Z - Ultimate Battle 22, Dynasty Warriors, Ehrgeiz - God
+  Bless the Ring, Evil Zone, Fatal Fury - Wild Ambition, Fighter Maker, Guilty
+  Gear, Gundam Battle Assault, Inuyasha - A Feudal Fairy Tale, Kensei - Sacred
+  Fist, Killing Zone, Marvel Super Heroes, Marvel Super Heroes vs. Street
+  Fighter, Mortal Kombat 3, Pocket Fighter, Psychic Force, Rise 2 -
+  Resurrection, Rival Schools - United by Fate, Robo Pit, Samurai Shodown -
+  Warriors Rage, Samurai Shodown III - Blades of Blood, Shaolin, Soul Blade,
+  Star Gladiator - Episode I - Final Crusade, Star Wars - Masters of Teras
+  Kasi, Street Fighter - The Movie, Street Fighter Alpha - Warriors' Dreams,
+  Street Fighter Alpha 2, Street Fighter Collection 2, Street Fighter EX Plus
+  Alpha, Street Fighter EX2 Plus, Tekken, Tekken 2, Tekken 3, The King of
+  Fighters '95, The King of Fighters '99, Tobal No. 1, Toshinden 4, Vs.,
+  Wu-Tang - Shaolin Style, X-Men - Children of the Atom, X-Men - Mutant
+  Academy, X-Men - Mutant Academy 2, Zero Divide, Zero Divide 2 - The Secret
+  Wish.
+* PlayStation 2 (new, not tried yet): All-Star Fighters, Arcana Heart, Bloody
+  Roar 4, Capcom Fighting Evolution, Dragon Ball Z - Budokai 3, Dragon Ball Z -
+  Infinite World, Fight Club, Fighting Fury, Godzilla - Save the Earth, Hyper
+  Street Fighter II - The Anniversary Edition, MTV Celebrity Deathmatch, Naruto
+  - Ultimate Ninja 3, Naruto Shippuden - Ultimate Ninja 4, Naruto Shippuden -
+  Ultimate Ninja 5, NeoGeo Battle Coliseum, Saint Seiya - The Sanctuary, SNK
+  vs. Capcom - SVC Chaos, Soulcalibur III, Super Dragon Ball Z, Tekken 4,
+  Tekken 5, Tekken Tag Tournament, The King of Fighters '98 - Ultimate Match,
+  The King of Fighters - Neowave, The King of Fighters 2000, The King of
+  Fighters 2001, The King of Fighters 2002 - Challenge to Ultimate Battle, The
+  King of Fighters 2003, The King of Fighters 2006, The King of Fighters XI,
+  Virtua Fighter 4, Virtua Fighter 4 - Evolution, War of the Monsters.
 
 Games without a built-in game file keep memory snapshots while you set them
 up: each time F5 or F6 is pressed after a fight of at least 15 seconds, Mix-Up
@@ -129,6 +165,14 @@ built into Mix-Up for everyone.
 - **Dreamcast:** the left stick also works as the D-pad, for the many games that
   only read the D-pad. Power Stone 1 and 2, Soulcalibur and Virtual-On keep the
   stick as a real analog stick.
+- **PlayStation and PlayStation 2:** buttons go by position, like a real
+  PlayStation pad: the bottom face button is Cross, right is Circle, left is
+  Square and top is Triangle (Xbox A / B / X / Y), the shoulders are L1 / R1
+  and the triggers L2 / R2. The left stick also works as the D-pad. On PS2 a
+  face button press counts as a full press (the PS2's buttons are pressure
+  sensitive). Godzilla - Save the Earth / Unleashed, DBZ Budokai Tenkaichi
+  and Super Dragon Ball Z and the Saint Seiya games keep the stick as a real
+  analog stick.
 
 ## If something is off
 - **Switched in the middle of a fight:** press F10 right away, then keep playing.
@@ -139,7 +183,10 @@ built into Mix-Up for everyone.
 - **Menu replay lands on the wrong screen:** redo the menu part of setup (delete
   the profile). Don't touch the controller while a game is booting.
 - **Game window black / won't start:** check that `cores` has the emulator files
-  (`flycast_libretro.dll` for Dreamcast).
+  (`flycast_libretro.dll` for Dreamcast, `swanstation_libretro.dll` for
+  PlayStation, `pcsx2_libretro.dll` for PlayStation 2) and, for the two
+  PlayStations, that the BIOS is in place: Mix-Up says which folder it
+  looked in.
 - **GameCube menu text shows only the first letter of each line:** the console
   font files were missing from `system/dolphin-emu/Sys/GC`. Mix-Up now puts
   Dolphin's free copies there by itself at each GameCube boot, and `mixup.log`
@@ -167,7 +214,7 @@ If a game is set up by hand (F5 / F6), pick **different characters, sides and st
 
 ## Fast loading
 
-The first time a GameCube game loads, the program has to boot it and press through the menus (about a minute and a half). When it reaches character select it saves a checkpoint next to the game's profile (`profiles/<game>.state`). Every later load restores that checkpoint in a few seconds, then runs a random half second to 3 seconds of idle frames so each start plays out differently.
+The first time a GameCube, Dreamcast, PlayStation or PlayStation 2 game loads, the program has to boot it and press through the menus (about a minute and a half). When it reaches character select it saves a checkpoint next to the game's profile (`profiles/<game>.state`). Every later load restores that checkpoint in a few seconds, then runs a random half second to 3 seconds of idle frames so each start plays out differently.
 
 If a checkpoint ever misbehaves, delete its `.state` file (it is made again), or create a file called `NO-QUICK-LOAD.txt` next to the program to switch the feature off.
 

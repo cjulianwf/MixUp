@@ -1,0 +1,32 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 37996 (BoomBots): versus mode score P1 0x09f7ae, P2 0x09f7af (goes up with each win); health P1 0x09f7a0, P2 0x09f7a2",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x09f7af",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x09f7ae",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x09f7a0",
+    "type": "u16",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x09f7a2",
+    "type": "u16",
+    "name": "P2 health"
+   }
+  ]
+ }
+}

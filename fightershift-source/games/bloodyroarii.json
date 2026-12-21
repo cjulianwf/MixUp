@@ -1,0 +1,35 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 11350 (Bloody Roar II (USA)): live fight data is in the scratchpad, which the core does not expose, so the round-start replay record is used: header 0x1caf7c (0 = recorded), P1 wins 0x1cc834, P2 wins 0x1cc72c (counted at the start of the next round)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1caf7c",
+    "type": "u16",
+    "op": "==",
+    "value": 0
+   },
+   {
+    "addr": "0x1cc72c",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1caf7c",
+    "type": "u16",
+    "op": "==",
+    "value": 0
+   },
+   {
+    "addr": "0x1cc834",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

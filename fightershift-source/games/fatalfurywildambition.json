@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 15378 (Fatal Fury - Wild Ambition (USA)): health P1 0x0ace9a, P2 0x0ae6ba (0xFFFF = KO)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x0ace9a",
+    "type": "u16",
+    "op": "==",
+    "value": 65535
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x0ae6ba",
+    "type": "u16",
+    "op": "==",
+    "value": 65535
+   }
+  ],
+  "also_log": []
+ }
+}

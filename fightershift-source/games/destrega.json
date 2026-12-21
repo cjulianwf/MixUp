@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 18841 (Destrega (USA)): HP P1 0x0c9944, P2 0x0c9b20 (0 = KO)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x0c9944",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x0c9b20",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

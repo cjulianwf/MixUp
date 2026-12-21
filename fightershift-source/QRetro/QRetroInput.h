@@ -88,6 +88,11 @@ public:
   bool analogStickToDigitalPad(void);
   void setAnalogStickToDigitalPad(bool on);
 
+  /* Mix-Up: a button that is only "on" (the keyboard, a forced button) reads
+   * as fully pressed to a core that asks how hard it is pressed (PS2) */
+  bool digitalFullPress(void) const { return m_DigitalFullPress; }
+  void setDigitalFullPress(bool on) { m_DigitalFullPress = on; }
+
   /// Mix-Up: swaps the controller's A/B and X/Y before anything else reads
   /// them, so a button press matches the label on the pad (GameCube games).
   /// QRetroInput::poll swaps only a controller's fresh reading; the keyboard,
@@ -208,6 +213,7 @@ private:
   float m_AnalogSensitivity = 1.0f; // multiplier applied to analog stick reads
   float m_AnalogDigitalThreshold = QRETRO_INPUT_DEFAULT_ANALOG_DIGITAL_THRESHOLD;
   bool m_AnalogStickToDigitalPad = false;
+  bool m_DigitalFullPress = false;
   bool m_FaceButtonSwap = false;
   int16_t m_Bitmask = 0;
   int16_t m_Buttons[RETRO_DEVICE_ID_JOYPAD_R3 + 1] = {};

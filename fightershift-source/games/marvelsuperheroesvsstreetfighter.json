@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 16340 (Marvel Super Heroes vs. Street Fighter (USA)): rounds won P1 0x07077a, P2 0x07077b",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x07077b",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x07077a",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

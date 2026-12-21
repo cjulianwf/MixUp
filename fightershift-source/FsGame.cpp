@@ -1,6 +1,7 @@
 #include "FsGame.h"
 
 #include "FsCatalog.h"
+#include "FsLibrary.h"
 
 #include <QFile>
 #include <QJsonDocument>
@@ -15,6 +16,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QDateTime>
 #include <QRetroAudio.h>
 #include <QRetroOptions.h>
 #include <QWidget>
@@ -39,6 +41,8 @@
 #define FS_STICK_TO_DPAD 16000
 #define FS_FLYCAST_BOOT_FRAMES 32    // derailleur SonicShuffle::bootFrames(): Flycast loads its state after this many frames
 #define FS_DOLPHIN_BOOT_FRAMES 120   // derailleur: Dolphin runs this many frames before a state is loaded
+#define FS_SWANSTATION_BOOT_FRAMES 32 // PS1: SwanStation's system is running once retro_load_game returns
+#define FS_LRPS2_BOOT_FRAMES 120     // PS2: LRPS2 opens its GS on the first frames; the state loads after
 #define FS_WARMUP_MIN 30             // idle frames after a state load (so the RNG differs)
 #define FS_WARMUP_RANGE 150
 
@@ -51,7 +55,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
 
   /* N64 games read their saves (unlocks) from save/<ROM name>.sav, which the
    * saves folder fills in. The other cores keep their own memory cards. */
-  m_core->setSavingEnabled(m_rom.core == "mupen64plus");
+  /* PlayStation games keep theirs on SwanStation's "Libretro" memory card,
+   * which QRetro saves the same way (save/<game name>.srm). PS2 games use
+   * LRPS2's shared memory cards (system/pcsx2/memcards). */
+  m_core->setSavingEnabled(m_rom.core == "mupen64plus" || m_rom.core == "swanstation");
   m_core->options()->setConfigAccess(QRetroOptions::NoRead);
 
   if (m_rom.core == "dolphin")
@@ -62,6 +69,13 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
      * for the same reason): the picture only fills a corner of the window. */
     m_core->setPreferredRenderer(RETRO_HW_CONTEXT_OPENGL);
   }
+  /* PS2 (LRPS2): OpenGL too. LRPS2's own order on Windows is D3D12, D3D11,
+   * then OpenGL; QRetro only has OpenGL and Vulkan, and its Vulkan path is
+   * the one that only filled a corner of the window for Dolphin. LRPS2 asks
+   * for the frontend's preferred context first (libretro_select_hw_render),
+   * and its "OpenGL" renderer option is set in boot(). */
+  if (m_rom.core == "pcsx2")
+    m_core->setPreferredRenderer(RETRO_HW_CONTEXT_OPENGL_CORE);
 
   m_profile.load(m_rom.profilePath);
 
@@ -257,6 +271,24 @@ bool FsGame::boot(QString *error)
   if (!m_core->loadCore(m_corePath.toUtf8().constData()))
     return fail("Could not load the emulator core: " + m_corePath);
 
+  /* A checkpoint written by a different core file is thrown away (see coreStamp) */
+  if (checkpointsEnabled() && QFile::exists(statePath()))
+  {
+    QFile stamp(statePath() + ".core");
+    if (stamp.open(QIODevice::ReadOnly))
+    {
+      const QString made = QString::fromUtf8(stamp.readAll()).trimmed();
+      stamp.close();
+      if (made != coreStamp())
+      {
+        QFile::remove(statePath());
+        QFile::remove(statePath() + ".core");
+        emit logMessage("checkpoint was made with a different emulator core: booting the long way, "
+                        "and a new checkpoint is saved at character select");
+      }
+    }
+  }
+
   if (m_rom.core == "dolphin")
   {
     /* One CPU thread keeps emulation frame-exact, so recorded button
@@ -349,6 +381,22 @@ bool FsGame::boot(QString *error)
                device == QLatin1String("nunchuk") ? "Wii Remote + Nunchuk" : "Wii Remote"));
       }
       m_core->options()->setOptionValue("dolphin_wiimote_default_device", device.toUtf8().constData());
+      /* The same choice as a controller type on ports 1-4 (what RetroArch's
+       * Controls > Port N > Device Type sets). Every Dolphin core since 2025
+       * takes this, including the one in derailleur; the option above only
+       * exists in cores from late October 2026 on. Applied in onFrame. */
+      m_wiiPortDevice = 0;
+      m_wiiPortLogged = false;
+      if (wiiGame)
+      {
+        /* Device ids from DolphinLibretro/Input.cpp: (n << 8) | RETRO_DEVICE_JOYPAD */
+        m_wiiPortDevice = device == QLatin1String("gamecube")    ? ((6u << 8) | RETRO_DEVICE_JOYPAD) :
+                          device == QLatin1String("classic")     ? ((4u << 8) | RETRO_DEVICE_JOYPAD) :
+                          device == QLatin1String("classic_pro") ? ((5u << 8) | RETRO_DEVICE_JOYPAD) :
+                          device == QLatin1String("nunchuk")     ? ((3u << 8) | RETRO_DEVICE_JOYPAD) :
+                          device == QLatin1String("sideways")    ? ((2u << 8) | RETRO_DEVICE_JOYPAD) :
+                                                                   RETRO_DEVICE_JOYPAD;
+      }
     }
 
     /* Dolphin's own logging. At the core's default (Info, every category)
@@ -411,6 +459,80 @@ bool FsGame::boot(QString *error)
         .arg(failed.join(", "), gc.path()));
   }
 
+  /* PlayStation (SwanStation) and PlayStation 2 (LRPS2) */
+  if (m_rom.core == QLatin1String("swanstation") || m_rom.core == QLatin1String("pcsx2"))
+  {
+    const QString key = fs_match_key(m_rom.name);
+    const QString systemDir = QString::fromUtf8(m_core->directories()->get(QRetroDirectories::System));
+    QSettings ini(QDir::current().filePath("mixup.ini"), QSettings::IniFormat);
+
+    if (m_rom.core == QLatin1String("swanstation"))
+    {
+      /* The BIOS: SwanStation looks at every file in the system folder (not
+       * its subfolders) and picks a PS1 BIOS by its checksum, whatever its
+       * name (HostInterface::FindBIOSImageInDirectory). 512 KB is a PS1 BIOS. */
+      bool bios = false;
+      for (const QFileInfo &f : QDir(systemDir).entryInfoList(QDir::Files))
+        bios |= f.size() == 512 * 1024;
+      if (!bios)
+      {
+        m_core->unloadCore();
+        return fail(QString("%1 needs a PlayStation BIOS: copy a PS1 BIOS file (for example scph5501.bin, "
+                            "512 KB, dumped from your own console) into %2 and start the game again")
+                      .arg(m_rom.name, QDir::toNativeSeparators(systemDir)));
+      }
+      /* Software drawing at the PS1's own resolution, like the GameCube games'
+       * native resolution: no OpenGL / Vulkan context to share with Qt, and
+       * a PS1 frame costs the CPU next to nothing. mixup.ini
+       * [swanstation-<game>] swanstation_GPU_Renderer=OpenGL to change it. */
+      m_core->options()->setOptionValue("swanstation_GPU_Renderer", "Software");
+      /* Skip the Sony / PlayStation logos: straight to the game */
+      m_core->options()->setOptionValue("swanstation_BIOS_PatchFastBoot", "true");
+      /* Unlocks on a memory card QRetro keeps (setSavingEnabled above) */
+      m_core->options()->setOptionValue("swanstation_MemoryCards_Card1Type", "Libretro");
+      m_core->options()->setOptionValue("swanstation_Display_ShowOSDMessages", "false");
+    }
+    else
+    {
+      /* The BIOS: LRPS2 reads system/pcsx2/bios and offers every BIOS it
+       * finds there (4 to 8 MB files), the first one by default */
+      const QDir biosDir(systemDir + "/pcsx2/bios");
+      QDir().mkpath(biosDir.path());
+      bool bios = false;
+      for (const QFileInfo &f : biosDir.entryInfoList(QDir::Files))
+        bios |= f.size() >= 4 * 1024 * 1024 && f.size() <= 8 * 1024 * 1024;
+      if (!bios)
+      {
+        m_core->unloadCore();
+        return fail(QString("%1 needs a PlayStation 2 BIOS: copy a PS2 BIOS file (for example "
+                            "SCPH-70012.bin, 4 MB, dumped from your own console) into %2 and start the game again")
+                      .arg(m_rom.name, QDir::toNativeSeparators(biosDir.path())));
+      }
+      m_core->options()->setOptionValue("pcsx2_renderer", "OpenGL");
+      m_core->options()->setOptionValue("pcsx2_fastboot", "enabled");
+      /* MTVU (VU1 on its own thread): standalone PCSX2's default, and its
+       * game database turns it off for the games it breaks. LRPS2 leaves
+       * it off on PCs. mixup.ini [pcsx2-<game>] pcsx2_mtvu=disabled. */
+      m_core->options()->setOptionValue("pcsx2_mtvu", "enabled");
+      /* One memory card for every PS2 game, like a real console */
+      m_core->options()->setOptionValue("pcsx2_shared_memory_cards", "enabled");
+      m_core->options()->setOptionValue("pcsx2_upscale_multiplier", "1x (Native)");
+      m_core->options()->setOptionValue("pcsx2_enable_cheats", "disabled");
+    }
+
+    /* For testing: mixup.ini [swanstation-<game key>] / [pcsx2-<game key>]
+     * sets any of the core's options for that game */
+    ini.beginGroup(m_rom.core + "-" + key);
+    for (const QString &option : ini.childKeys())
+      if (option.startsWith(m_rom.core + "_"))
+      {
+        const QByteArray value = ini.value(option).toString().toUtf8();
+        m_core->options()->setOptionValue(option.toUtf8().constData(), value.constData());
+        emit logMessage(QString("%1: mixup.ini sets %2 = %3").arg(m_rom.core, option, QString::fromUtf8(value)));
+      }
+    ini.endGroup();
+  }
+
   /* derailleur (SonicShuffleHost): Flycast crashes if its content loads before
    * the game window has a native surface, so make sure it has one. */
   if (m_rom.core == "flycast")
@@ -427,7 +549,9 @@ bool FsGame::boot(QString *error)
   m_skipRestore = false;
   m_stateResult = 0;
   m_restoreTries = 0;
-  m_restoreAt = m_rom.core == "flycast" ? FS_FLYCAST_BOOT_FRAMES : FS_DOLPHIN_BOOT_FRAMES;
+  m_restoreAt = m_rom.core == "flycast"     ? FS_FLYCAST_BOOT_FRAMES :
+                m_rom.core == "swanstation" ? FS_SWANSTATION_BOOT_FRAMES :
+                m_rom.core == "pcsx2"       ? FS_LRPS2_BOOT_FRAMES : FS_DOLPHIN_BOOT_FRAMES;
   m_bootTimer.start();
   emit logMessage(QString("boot %1: %2").arg(m_rom.name, m_restoreState ? "from checkpoint" : "full boot"));
 
@@ -443,18 +567,39 @@ bool FsGame::boot(QString *error)
     const QString key = fs_match_key(m_rom.name);
     const bool swapFace = m_rom.core == QLatin1String("dolphin") &&
       !QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat).value("controls/gamecube_core_layout", false).toBool();
+    /* Games that move with the stick themselves (3D arenas), where a light
+     * tilt must stay a light tilt. PS1 games get no such list: Mix-Up gives
+     * them the Digital Controller, which has no stick at all. */
     static const char *analogGames[] = { "powerstone", "powerstone2", "soulcalibur",
-                                         "cybertroopersvirtualonoratoriotangram" };
-    bool stickToDpad = m_rom.core == QLatin1String("flycast");
+                                         "cybertroopersvirtualonoratoriotangram",
+                                         /* PS2 */
+                                         "godzillasavetheearth", "godzillaunleashed",
+                                         "dragonballzbudokaitenkaichi", "superdragonballz",
+                                         "saintseiyathesanctuary", "saintseiyathehades",
+                                         "warofthemonsters", "mobilesuitgundamfederationvszeon",
+                                         "mobilesuitgundamgundamvszetagundam" };
+    bool stickToDpad = m_rom.core == QLatin1String("flycast") || m_rom.core == QLatin1String("swanstation") ||
+                       m_rom.core == QLatin1String("pcsx2");
     for (const char *g : analogGames)
       if (key == QLatin1String(g))
         stickToDpad = false;
     QRetroInputJoypad *pads = m_core->input()->joypads();
+    /* PS2 buttons are pressure sensitive: LRPS2 reads how hard each one is
+     * pressed, and takes a press from the keyboard, a recorded replay or the
+     * setup bot (which say "1", meaning on) as barely touched. */
+    const bool fullPress = m_rom.core == QLatin1String("pcsx2");
     for (unsigned port = 0; port < 4; port++)
     {
       pads[port].setFaceButtonSwap(swapFace);
       pads[port].setAnalogStickToDigitalPad(stickToDpad);
+      pads[port].setDigitalFullPress(fullPress);
     }
+    /* PlayStation pads by position, the way every PC game does it: Xbox A /
+     * Nintendo B (the bottom button) is Cross, the right one Circle, the left
+     * one Square, the top one Triangle */
+    if (m_rom.core == QLatin1String("swanstation") || m_rom.core == QLatin1String("pcsx2"))
+      emit logMessage("controls: PlayStation buttons by position (bottom = Cross, right = Circle, "
+                      "left = Square, top = Triangle)");
     if (swapFace)
       emit logMessage("controls: buttons follow the pad's labels (A = A, B = B, X = X, Y = Y)");
     if (stickToDpad)
@@ -475,10 +620,16 @@ bool FsGame::boot(QString *error)
    * trusted to stop at character select, so it is set up once more (F9 at
    * character select), which saves the checkpoint */
   bool replay = m_profile.hasMacro;
-  if (replay && m_rom.core == "flycast" && checkpointsEnabled() && !m_restoreState)
+  if (replay && (m_rom.core == "flycast" || m_rom.core == "swanstation" || m_rom.core == "pcsx2") &&
+      checkpointsEnabled() && !m_restoreState)
   {
+    /* PlayStation games too: they load their discs on threads of their own
+     * (SwanStation's read-ahead, LRPS2's CDVD), so fast-forwarded presses
+     * don't land the same way every boot either. They only ever start from
+     * the checkpoint. */
     replay = false;
-    emit logMessage("Dreamcast game without a checkpoint: set it up once more (F9 at character select)");
+    emit logMessage(QString("%1 game without a checkpoint: set it up once more (F9 at character select)")
+                      .arg(fs_system_for_core(m_rom.core)));
   }
   m_phase = replay ? ReplayMacro : Recording;
   m_core->startCore();
@@ -514,7 +665,8 @@ bool FsGame::checkpointsEnabled() const
    * does not land the same way on Flycast, so a Dreamcast game could start
    * mid-fight. Creating a file called NO-QUICK-LOAD.txt next to the program
    * switches it off. */
-  return (m_rom.core == "dolphin" || m_rom.core == "flycast") && !QFile::exists("NO-QUICK-LOAD.txt");
+  return (m_rom.core == "dolphin" || m_rom.core == "flycast" || m_rom.core == "swanstation" ||
+          m_rom.core == "pcsx2") && !QFile::exists("NO-QUICK-LOAD.txt");
 }
 
 void FsGame::restoreState()
@@ -522,6 +674,51 @@ void FsGame::restoreState()
   if (!m_core || !m_booted || m_phase.load() != Restoring)
     return;
   m_stateResult = m_core->unserializeFromFile(statePath()) ? 1 : -1;
+}
+
+/* Runs on the emulation thread between frames, where calling the core is
+ * safe. The core lists its controller types once the game has loaded and
+ * QRetro then picks the first one (the Wii Remote), so this checks every
+ * frame and switches a port back whenever it isn't the chosen type. */
+void FsGame::applyWiiPorts()
+{
+  QRetroInput *input = m_core->input();
+  const std::vector<QRetroControllerPort> &ports = input->controllerPorts();
+  int applied = 0, offered = 0;
+
+  for (unsigned p = 0; p < 4 && p < ports.size(); p++)
+  {
+    bool has = false;
+    for (const QRetroControllerType &t : ports[p].types)
+      has |= t.id == m_wiiPortDevice;
+    if (!has)
+      continue;
+    offered++;
+    if (ports[p].selectedId != m_wiiPortDevice)
+    {
+      input->setSelectedControllerType(p, m_wiiPortDevice);
+      applied++;
+    }
+  }
+  if (applied && !m_wiiPortLogged)
+  {
+    m_wiiPortLogged = true;
+    emit logMessage(QString("controls: Wii ports 1-%1 set to the chosen controller").arg(offered));
+  }
+  else if (!m_wiiPortLogged && !ports.empty() && !offered && m_frame > 120)
+  {
+    m_wiiPortLogged = true;
+    emit logMessage("controls: this Dolphin core does not offer the chosen Wii controller");
+  }
+}
+
+/* Which core made a checkpoint: a save state only loads in the core version
+ * that wrote it (a newer Dolphin reads an older state as garbage and the game
+ * hangs), so a checkpoint is thrown away when the core file changes. */
+QString FsGame::coreStamp() const
+{
+  const QFileInfo info(m_corePath);
+  return QString("%1 %2").arg(info.size()).arg(info.lastModified().toSecsSinceEpoch());
 }
 
 void FsGame::saveCheckpoint()
@@ -544,6 +741,9 @@ void FsGame::saveCheckpoint()
     const qint64 bytes = QFileInfo(tmp).size();
     QFile::remove(path);
     QFile::rename(tmp, path);
+    QFile stamp(path + ".core");
+    if (stamp.open(QIODevice::WriteOnly | QIODevice::Truncate))
+      stamp.write(coreStamp().toUtf8());
     emit logMessage(QString("checkpoint saved (%1 MB, %2 ms)").arg(bytes / 1048576).arg(timer.elapsed()));
   }
   else
@@ -556,6 +756,7 @@ void FsGame::fallbackBoot()
     return;
   emit logMessage("checkpoint could not be loaded: booting the long way");
   QFile::remove(statePath());
+  QFile::remove(statePath() + ".core");
   m_skipRestore = true;
   boot();
 }
@@ -1213,6 +1414,15 @@ quint32 FsGame::fixedAddress(quint32 addr) const
     return addr & 0x1FFFFFFFu;
   if (m_rom.core == QLatin1String("flycast"))
     return addr & 0x00FFFFFFu;
+  /* PS1 (SwanStation): its 2 MB of RAM from 0. RetroAchievements writes
+   * 0x000000-0x1FFFFF; the console's own addresses (GameShark) add the
+   * 0x80000000 / 0xA0000000 segment bits. */
+  if (m_rom.core == QLatin1String("swanstation"))
+    return (addr & 0x1F000000u) == 0 ? (addr & 0x001FFFFFu) : addr;
+  /* PS2 (LRPS2): the EE's 32 MB of RAM from 0, as RetroAchievements writes
+   * it. PCSX2 patches and cheat codes use 0x20000000 / 0x30000000 too. */
+  if (m_rom.core == QLatin1String("pcsx2"))
+    return (addr & 0x0E000000u) == 0 ? (addr & 0x01FFFFFFu) : addr;
   return addr;
 }
 
@@ -1718,6 +1928,15 @@ void FsGame::onFrame()
 
   const quint32 frame = m_frame++;
   QRetroInputJoypad *pads = m_core->input()->joypads();
+
+  if (m_wiiPortDevice)
+    applyWiiPorts();
+
+  /* LRPS2 and SwanStation make their RAM while the game boots (LRPS2 on its
+   * own thread), after QRetro first asks where it is: ask again */
+  if ((m_rom.core == QLatin1String("pcsx2") || m_rom.core == QLatin1String("swanstation")) &&
+      (frame < 600 || frame % 60 == 0))
+    m_core->refreshMemoryData();
 
   if (!m_fixed.patches.isEmpty())
     applyPatches(frame);

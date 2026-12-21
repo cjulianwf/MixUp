@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "libretro-database Game Buster codes, Toshinden 4 (Europe): vitality damage P1 801D66CE, P2 801D688E (0 = full, 10000 = empty)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1d66ce",
+    "type": "u16",
+    "op": ">=",
+    "value": 10000
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1d688e",
+    "type": "u16",
+    "op": ">=",
+    "value": 10000
+   }
+  ],
+  "also_log": []
+ }
+}

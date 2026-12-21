@@ -91,8 +91,10 @@ int16_t QRetroInputJoypad::analogButton(unsigned id)
 {
   if (id > RETRO_DEVICE_ID_JOYPAD_R3)
     return 0;
-  else
-    return m_Buttons[id];
+  /* setDigitalButton and forced buttons store 1 for "on" */
+  if (m_DigitalFullPress && m_Buttons[id] == 1)
+    return 32767;
+  return m_Buttons[id];
 }
 
 void QRetroInputJoypad::setAnalogButton(unsigned id, int16_t value)

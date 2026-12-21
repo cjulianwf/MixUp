@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 11367 (Street Fighter EX Plus Alpha (USA)): rounds won (US addresses) P1 0x1d39c6, P2 0x1d39c7",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1d39c7",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1d39c6",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

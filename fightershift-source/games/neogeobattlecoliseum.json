@@ -1,0 +1,43 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 20678 (NeoGeo Battle Coliseum (USA)): each slot's HP, P1 0x439ae8 / 0x439b04, P2 0x439c9c / 0x439cb8 (0 or below = KO)",
+  "core": "pcsx2",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x439ae8",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x439b04",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x439c9c",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x439cb8",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ]
+  ],
+  "also_log": []
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 3878 (Star Wars - Masters of Teras Kasi (USA)): HP P1 0x0ac275, P2 0x0ac28d with character state P1 0x0803b1 / P2 0x080651 (bit1 = fight over, bit5 = ring out)",
+  "core": "swanstation",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x0ac275",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x0803b1",
+     "type": "u8",
+     "op": "==",
+     "value": 2,
+     "mask": 2
+    }
+   ],
+   [
+    {
+     "addr": "0x0803b1",
+     "type": "u8",
+     "op": "==",
+     "value": 32,
+     "mask": 32
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x0ac28d",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x080651",
+     "type": "u8",
+     "op": "==",
+     "value": 2,
+     "mask": 2
+    }
+   ],
+   [
+    {
+     "addr": "0x080651",
+     "type": "u8",
+     "op": "==",
+     "value": 32,
+     "mask": 32
+    }
+   ]
+  ],
+  "also_log": []
+ }
+}

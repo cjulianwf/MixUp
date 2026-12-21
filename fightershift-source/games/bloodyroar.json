@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 11386 (Bloody Roar (USA)): rounds won P1 0x1c1b4e, P2 0x1c1b4f",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1c1b4f",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1c1b4e",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

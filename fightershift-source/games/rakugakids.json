@@ -1,0 +1,22 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 14721 (Rakugakids): crowns (rounds won) P1 0x0acbf8, P2 0x0acce8",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x800acce8",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x800acbf8",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [],
+  "n64_addresses": "retroachievements"
+ }
+}

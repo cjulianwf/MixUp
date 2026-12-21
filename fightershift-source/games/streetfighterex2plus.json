@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 16124 (Street Fighter EX2 Plus (USA)): rounds won (US addresses) P1 0x1e667e, P2 0x1e667f",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1e667f",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1e667e",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 17162 (Star Gladiator - Episode I - Final Crusade (USA)): rounds won P1 0x1d78c9, P2 0x1d78ca",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1d78ca",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1d78c9",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

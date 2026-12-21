@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 7111 (Evil Zone (USA)): life bars left P1 0x093888, P2 0x093889 (0xFF = none left)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x093888",
+    "type": "u8",
+    "op": "==",
+    "value": 255
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x093889",
+    "type": "u8",
+    "op": "==",
+    "value": 255
+   }
+  ],
+  "also_log": []
+ }
+}

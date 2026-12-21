@@ -1,0 +1,43 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 3060 (Soulcalibur III (USA)): health P1 0x4b5f24, P2 0x4d36a4 (floats, 240 full; 0 or below = KO); rounds won P1 0x4b5efc, P2 0x4d367c",
+  "core": "pcsx2",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x4b5f24",
+     "type": "f32",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x4d367c",
+     "type": "u8",
+     "op": "rises",
+     "value": 0
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x4d36a4",
+     "type": "f32",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x4b5efc",
+     "type": "u8",
+     "op": "rises",
+     "value": 0
+    }
+   ]
+  ],
+  "also_log": []
+ }
+}

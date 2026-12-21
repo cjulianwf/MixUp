@@ -6,70 +6,165 @@
     <file>blank_vmu.bin</file>
     <file>font_western.bin</file>
     <file>font_japanese.bin</file>
+    <file>games/allstarfighters.json</file>
+    <file>games/arcanaheart.json</file>
+    <file>games/battlearenatoshinden.json</file>
     <file>games/beybladevforcesupertournamentbattle.json</file>
     <file>games/biofreaks.json</file>
+    <file>games/bloodyroar.json</file>
+    <file>games/bloodyroar4.json</file>
+    <file>games/bloodyroarii.json</file>
     <file>games/bloodyroarprimalfury.json</file>
-    <file>games/capcomvssnk2eo.json</file>
+    <file>games/boombots.json</file>
+    <file>games/bushidoblade2.json</file>
+    <file>games/capcomfightingevolution.json</file>
     <file>games/capcomvssnk.json</file>
+    <file>games/capcomvssnk2eo.json</file>
+    <file>games/cardinalsyn.json</file>
     <file>games/castlevaniajudgment.json</file>
     <file>games/clayfighter6313.json</file>
     <file>games/clayfightersculptorscut.json</file>
     <file>games/customrobo.json</file>
     <file>games/cybertroopersvirtualonoratoriotangram.json</file>
     <file>games/darkrift.json</file>
+    <file>games/darkstalkers3.json</file>
+    <file>games/darkstalkersthenightwarriors.json</file>
     <file>games/deadlyarts.json</file>
+    <file>games/deadoralive.json</file>
     <file>games/deadoralive2.json</file>
     <file>games/defjamfightforny.json</file>
+    <file>games/defjamvendetta.json</file>
+    <file>games/destrega.json</file>
+    <file>games/dragonballgtfinalbout.json</file>
     <file>games/dragonballzbudokai.json</file>
     <file>games/dragonballzbudokai2.json</file>
+    <file>games/dragonballzbudokai3.json</file>
     <file>games/dragonballzbudokaitenkaichi3.json</file>
+    <file>games/dragonballzinfiniteworld.json</file>
+    <file>games/dragonballzultimatebattle22.json</file>
     <file>games/dualheroes.json</file>
+    <file>games/dynastywarriors.json</file>
+    <file>games/ehrgeizgodblessthering.json</file>
+    <file>games/evilzone.json</file>
     <file>games/fatalfurymarkofthewolves.json</file>
+    <file>games/fatalfurywildambition.json</file>
+    <file>games/fightclub.json</file>
+    <file>games/fightermaker.json</file>
     <file>games/fightersdestiny.json</file>
+    <file>games/fightingfury.json</file>
+    <file>games/fightingvipers2.json</file>
     <file>games/flyingdragon.json</file>
+    <file>games/gaspfightersnextream.json</file>
     <file>games/godzilladestroyallmonstersmelee.json</file>
+    <file>games/godzillasavetheearth.json</file>
+    <file>games/guiltygear.json</file>
     <file>games/guiltygearxxaccentcoreplus.json</file>
+    <file>games/gundambattleassault.json</file>
+    <file>games/hyperstreetfighteriitheanniversaryedition.json</file>
+    <file>games/inuyashaafeudalfairytale.json</file>
     <file>games/jojosbizarreadventure.json</file>
+    <file>games/kenseisacredfist.json</file>
     <file>games/killerinstinctgold.json</file>
+    <file>games/killingzone.json</file>
+    <file>games/kingoffighters2000the.json</file>
+    <file>games/kingoffighters2001the.json</file>
+    <file>games/kingoffighters2002thechallengetoultimatebattle.json</file>
+    <file>games/kingoffighters2003the.json</file>
+    <file>games/kingoffighters2006the.json</file>
+    <file>games/kingoffighters95the.json</file>
+    <file>games/kingoffighters98theultimatematch.json</file>
+    <file>games/kingoffighters99the.json</file>
+    <file>games/kingoffighterstheneowave.json</file>
+    <file>games/kingoffightersxithe.json</file>
     <file>games/macethedarkage.json</file>
     <file>games/marvelnemesisriseoftheimperfects.json</file>
+    <file>games/marvelsuperheroes.json</file>
+    <file>games/marvelsuperheroesvsstreetfighter.json</file>
     <file>games/marvelvscapcom2newageofheroes.json</file>
     <file>games/marvelvscapcomclashofsuperheroes.json</file>
+    <file>games/mortalkombat3.json</file>
     <file>games/mortalkombat4.json</file>
     <file>games/mortalkombatarmageddon.json</file>
     <file>games/mortalkombatdeadlyalliance.json</file>
     <file>games/mortalkombatdeception.json</file>
     <file>games/mortalkombatgold.json</file>
     <file>games/mortalkombattrilogy.json</file>
+    <file>games/mtvcelebritydeathmatch.json</file>
     <file>games/narutoclashofninja.json</file>
     <file>games/narutoclashofninja2.json</file>
     <file>games/narutoclashofninjarevolution.json</file>
     <file>games/narutoclashofninjarevolution2.json</file>
     <file>games/narutoshippudenclashofninjarevolution3.json</file>
+    <file>games/narutoshippudenultimateninja4.json</file>
+    <file>games/narutoshippudenultimateninja5.json</file>
+    <file>games/narutoultimateninja3.json</file>
+    <file>games/neogeobattlecoliseum.json</file>
     <file>games/plasmaswordnightmareofbilstein.json</file>
+    <file>games/pocketfighter.json</file>
+    <file>games/powerpuffgirlsthechemicalxtraction.json</file>
     <file>games/powerstone.json</file>
     <file>games/powerstone2.json</file>
     <file>games/projectjustice.json</file>
+    <file>games/psychicforce.json</file>
     <file>games/psychicforce2012.json</file>
+    <file>games/rakugakids.json</file>
+    <file>games/rise2resurrection.json</file>
+    <file>games/rivalschoolsunitedbyfate.json</file>
+    <file>games/robopit.json</file>
+    <file>games/saintseiyathesanctuary.json</file>
+    <file>games/samuraishodowniiibladesofblood.json</file>
+    <file>games/samuraishodownwarriorsrage.json</file>
+    <file>games/shaolin.json</file>
+    <file>games/snkvscapcomsvcchaos.json</file>
+    <file>games/soulblade.json</file>
     <file>games/soulcalibur.json</file>
     <file>games/soulcaliburii.json</file>
+    <file>games/soulcaliburiii.json</file>
+    <file>games/stargladiatorepisodeifinalcrusade.json</file>
+    <file>games/starwarsmastersofteraskasi.json</file>
+    <file>games/streetfighteralpha2.json</file>
     <file>games/streetfighteralpha3.json</file>
+    <file>games/streetfighteralphawarriorsdreams.json</file>
+    <file>games/streetfightercollection2.json</file>
+    <file>games/streetfighterex2plus.json</file>
+    <file>games/streetfighterexplusalpha.json</file>
     <file>games/streetfighteriii3rdstrike.json</file>
     <file>games/streetfighteriiidoubleimpact.json</file>
+    <file>games/streetfighterthemovie.json</file>
+    <file>games/superdragonballz.json</file>
     <file>games/supersmashbros.json</file>
     <file>games/supersmashbrosbrawl.json</file>
     <file>games/supersmashbrosmelee.json</file>
     <file>games/tatsunokovscapcomultimateallstars.json</file>
     <file>games/techromancer.json</file>
     <file>games/teenagemutantninjaturtlessmashup.json</file>
+    <file>games/tekken.json</file>
+    <file>games/tekken2.json</file>
+    <file>games/tekken3.json</file>
+    <file>games/tekken4.json</file>
+    <file>games/tekken5.json</file>
+    <file>games/tekkentagtournament.json</file>
+    <file>games/thekingoffighters99evolution.json</file>
+    <file>games/tobalno1.json</file>
     <file>games/tomandjerryinfistsoffurry.json</file>
+    <file>games/toshinden4.json</file>
     <file>games/transformersbeastwarstransmetals.json</file>
     <file>games/ultimatemusclelegendsvsnewgeneration.json</file>
     <file>games/virtuafighter3tb.json</file>
+    <file>games/virtuafighter4.json</file>
+    <file>games/virtuafighter4evolution.json</file>
+    <file>games/vs.json</file>
+    <file>games/warofthemonsters.json</file>
+    <file>games/wutangshaolinstyle.json</file>
     <file>games/xenawarriorprincessthetalismanoffate.json</file>
+    <file>games/xmenchildrenoftheatom.json</file>
+    <file>games/xmenmutantacademy.json</file>
+    <file>games/xmenmutantacademy2.json</file>
     <file>games/xmennextdimension.json</file>
     <file>games/zatchbellmamodobattles.json</file>
     <file>games/zatchbellmamodofury.json</file>
+    <file>games/zerodivide.json</file>
+    <file>games/zerodivide2thesecretwish.json</file>
     <file>games/zoidsbattlelegends.json</file>
   </qresource>
 </RCC>

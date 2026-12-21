@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "PCSX2 cheats collection (xs1l3n7x/pcsx2_cheats_collection) SCUS-97197, War of the Monsters (USA): health floats P1 0x2B456C, P2 0x2C56FC",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x2b456c",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x2c56fc",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

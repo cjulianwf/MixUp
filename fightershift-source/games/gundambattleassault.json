@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 18105 (Gundam Battle Assault (USA)): life bars P1 0x157f3a, P2 0x185ed6 (0xFF = none left)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x157f3a",
+    "type": "u8",
+    "op": "==",
+    "value": 255
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x185ed6",
+    "type": "u8",
+    "op": "==",
+    "value": 255
+   }
+  ],
+  "also_log": []
+ }
+}

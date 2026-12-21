@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 16989 (Darkstalkers - The Night Warriors (USA)): health P1 0x0cd1a0, P2 0x0cd514 (0x90 full, 0 = KO)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x0cd1a0",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x0cd514",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

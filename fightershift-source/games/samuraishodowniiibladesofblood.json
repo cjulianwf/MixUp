@@ -1,0 +1,21 @@
+{
+ "fixed": {
+  "source": "libretro-database GameShark codes, Samurai Shodown III (USA): \"Never Wins\" codes: wins P1 800185D4, P2 800186D4",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x0186d4",
+    "type": "u16",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x0185d4",
+    "type": "u16",
+    "op": "rises"
+   }
+  ],
+  "also_log": []
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 21484 (Naruto Shippuden - Ultimate Ninja 4 (USA) (En,Fr)): game data pointer 0x609794, +0x104 = P1 battle data, +0x108 = P2, then +0x6C = health (float)",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x609794",
+    "type": "f32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0x104",
+     "0x6c"
+    ]
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x609794",
+    "type": "f32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0x108",
+     "0x6c"
+    ]
+   }
+  ],
+  "also_log": []
+ }
+}

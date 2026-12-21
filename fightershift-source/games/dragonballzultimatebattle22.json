@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 11163 (Dragon Ball Z - Ultimate Battle 22 (USA)): dead flag P1 0x0a9ef9, P2 0x0aa269 (0xFF = dead)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x0a9ef9",
+    "type": "u8",
+    "op": "==",
+    "value": 255
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x0aa269",
+    "type": "u8",
+    "op": "==",
+    "value": 255
+   }
+  ],
+  "also_log": []
+ }
+}

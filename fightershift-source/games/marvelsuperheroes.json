@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "libretro-database GameShark codes, Marvel Super Heroes (USA): health P1 800921E4, P2 80092414",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x0921e4",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x092414",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

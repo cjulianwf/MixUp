@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 11405 (Ehrgeiz - God Bless the Ring (USA)): HP P1 0x11eade, P2 0x1228f2 (0 or below = KO)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x11eade",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1228f2",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x0f6c6c",
+    "type": "u8",
+    "name": "P2 rounds"
+   }
+  ]
+ }
+}

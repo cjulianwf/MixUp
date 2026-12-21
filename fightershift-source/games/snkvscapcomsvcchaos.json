@@ -1,0 +1,39 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 20826 (SNK vs. Capcom - SVC Chaos (Europe)): rounds lost P1 0x8d0c03, P2 0x8d0bd3",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x8d0c03",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8d0bd3",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x8d0c58",
+    "type": "u8",
+    "name": "round state"
+   },
+   {
+    "addr": "0x8dffd8",
+    "type": "u16",
+    "name": "P1 HP"
+   },
+   {
+    "addr": "0x8e0258",
+    "type": "u16",
+    "name": "P2 HP"
+   }
+  ]
+ }
+}

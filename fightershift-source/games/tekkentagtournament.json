@@ -1,0 +1,43 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 3150 (Tekken Tag Tournament (USA) (v2.00)): green health of each team's two characters, P1 0x44094c / 0x44097c, P2 0x4409ac / 0x4409dc (0 = KO, either one ends the round). Tag matches only.",
+  "core": "pcsx2",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x44094c",
+     "type": "u32",
+     "op": "==",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x44097c",
+     "type": "u32",
+     "op": "==",
+     "value": 0
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x4409ac",
+     "type": "u32",
+     "op": "==",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x4409dc",
+     "type": "u32",
+     "op": "==",
+     "value": 0
+    }
+   ]
+  ],
+  "also_log": []
+ }
+}

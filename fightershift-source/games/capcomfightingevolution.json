@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 19496 (Capcom Fighting Evolution (USA)): HP P1 0x340d94, P2 0x341354 (0 or below = KO)",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x340d94",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x341354",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

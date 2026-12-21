@@ -1,0 +1,34 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 19193 (Dragon Ball Z - Budokai 3 (USA)): wins in Duel P1 0x44af00, P2 0x44af04",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x44af04",
+    "type": "u32",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x44af00",
+    "type": "u32",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x44cf00",
+    "type": "f32",
+    "name": "P1 HP"
+   },
+   {
+    "addr": "0x44ef30",
+    "type": "f32",
+    "name": "P2 HP"
+   }
+  ]
+ }
+}

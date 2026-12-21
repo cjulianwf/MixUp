@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 7514 (Tekken 4 (USA)): rounds won P1 0x2a963e, P2 0x2a9640",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x2a9640",
+    "type": "u16",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x2a963e",
+    "type": "u16",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

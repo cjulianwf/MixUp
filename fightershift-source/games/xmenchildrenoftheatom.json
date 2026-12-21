@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 17834 (X-Men - Children of the Atom (USA)): rounds won P1 0x03bd5a, P2 0x03bd5b",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x03bd5b",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x03bd5a",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

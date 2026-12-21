@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "libretro-database GameShark codes, Rise 2 - Resurrection (USA): health P1 8007D3C6, P2 8007D462",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x07d3c6",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x07d462",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

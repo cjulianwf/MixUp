@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 19390 (Fighting Fury (Europe)): health 1P 0x3544e8, 2P 0x3558fc (0 or below = KO)",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x3544e8",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x3558fc",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

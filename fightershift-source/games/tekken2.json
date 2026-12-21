@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 11316 (Tekken 2 (USA)): health P1 0x0d0aae, P2 0x0d1cb6 (0 or below = KO)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x0d0aae",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x0d1cb6",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

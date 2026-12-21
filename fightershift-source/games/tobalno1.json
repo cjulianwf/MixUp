@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 17000 (Tobal No. 1 (USA)): sets won P1 0x1f0b45, P2 0x1f298d",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1f298d",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1f0b45",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

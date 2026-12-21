@@ -1,0 +1,59 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 20531 (King of Fighters XI, The (USA, Canada)): each slot's HP, P1 0x8a97e4 / 0x8a9804 / 0x8a9824, P2 0x8a9a2c / 0x8a9a4c / 0x8a9a6c (0 or below = KO)",
+  "core": "pcsx2",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x8a97e4",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x8a9804",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x8a9824",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x8a9a2c",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x8a9a4c",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x8a9a6c",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ]
+  ],
+  "also_log": []
+ }
+}

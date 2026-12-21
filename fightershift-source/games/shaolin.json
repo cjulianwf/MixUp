@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "libretro-database Game Buster codes, Shaolin (Europe): health P1 8016DF04, P2 8016EE88",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x16df04",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x16ee88",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

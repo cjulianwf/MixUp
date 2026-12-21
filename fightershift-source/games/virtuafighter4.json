@@ -1,0 +1,32 @@
+{
+ "fixed": {
+  "source": "PCSX2 cheats collection (xs1l3n7x/pcsx2_cheats_collection) SLUS-20323, Virtua Fighter 4 (USA): wins P1 0x315E68, P2 0x315E69 (\"Never Wins\"); health P1 0x879C20, P2 0x87A3C8",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x315e69",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x315e68",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x879c20",
+    "type": "u16",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x87a3c8",
+    "type": "u16",
+    "name": "P2 health"
+   }
+  ]
+ }
+}

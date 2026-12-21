@@ -1,0 +1,32 @@
+{
+ "fixed": {
+  "source": "libretro-database GameShark codes, The Powerpuff Girls - Chemical X-Traction (USA): \"Never Win\" codes: wins P1 800BAD0F, P2 800BB04F; health floats P1 810BACDC, P2 810BB01C",
+  "core": "mupen64plus",
+  "p1_lost": [
+   {
+    "addr": "0x800bb04f",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x800bad0f",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x800bacdc",
+    "type": "f32",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x800bb01c",
+    "type": "f32",
+    "name": "P2 health"
+   }
+  ]
+ }
+}

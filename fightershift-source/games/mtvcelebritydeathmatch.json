@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 21049 (MTV Celebrity Deathmatch): HP P1 0x432c4a, opponent 0x432d9e (0 = KILL! activated)",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x432c4a",
+    "type": "u16",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x432d9e",
+    "type": "u16",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

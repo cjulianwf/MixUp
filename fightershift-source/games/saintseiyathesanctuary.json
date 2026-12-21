@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 22610 (Saint Seiya - The Sanctuary (Europe) (En,Fr,De,Es,It)): EU pointers 1P 0x5e9a4c, 2P 0x5e9a6c, -0x2284 = life bar (float; not in Demon Pope mode)",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x5e9a4c",
+    "type": "f32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0xffffdd7c"
+    ]
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x5e9a6c",
+    "type": "f32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0xffffdd7c"
+    ]
+   }
+  ],
+  "also_log": []
+ }
+}

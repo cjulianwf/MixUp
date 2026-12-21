@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 16676 (X-Men - Mutant Academy (USA)): rounds won P1 0x0a1f28, P2 0x0a24fc",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x0a24fc",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x0a1f28",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

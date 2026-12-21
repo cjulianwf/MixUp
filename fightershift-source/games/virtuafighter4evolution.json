@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 21569 (Virtua Fighter 4 - Evolution (USA)): health 1P 0x732910, 2P 0x733140 (0 or below = KO)",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x732910",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x733140",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x737750",
+    "type": "u8",
+    "name": "P1 rounds won"
+   }
+  ]
+ }
+}

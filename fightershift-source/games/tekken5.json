@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 9419 (Tekken 5 (USA)): HP 1P 0x3a916c, 2P 0x3a9a3c (0 or below = KO)",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x3a916c",
+    "type": "s32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x3a9a3c",
+    "type": "s32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

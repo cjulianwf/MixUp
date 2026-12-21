@@ -368,6 +368,12 @@ private:
   const QVector<FsHealth> *m_botWriteOverride = nullptr;                // the game makes them by itself
   int m_popupCount = 0;
   std::atomic<int> m_coreLogCount{0}; // messages from the core since the last speed line
+  /* Wii games: the controller type each of ports 1-4 gets (a libretro device
+   * id such as the GameCube controller on Wii), 0 for other games */
+  unsigned m_wiiPortDevice = 0;
+  bool m_wiiPortLogged = false;
+  void applyWiiPorts();
+  QString coreStamp() const;
   QElapsedTimer m_popupTimer;
   bool m_botDamage = false;
   int m_botStyle = 0;  // FsGameStyle from the catalog          // Smash-style: damage goes up, stocks are lost off the stage

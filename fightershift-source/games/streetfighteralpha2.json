@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 11315 (Street Fighter Alpha 2 (USA)): rounds won P1 0x198262, P2 0x1985f6",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1985f6",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x198262",
+    "type": "u8",
+    "op": "rises",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

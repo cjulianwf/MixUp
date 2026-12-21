@@ -1,0 +1,39 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 11259 (Tekken 3 (USA)): victory flag 0x0a926e (0x01 = P1 wins the round, 0xFF = P1 loses)",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x0a926e",
+    "type": "u8",
+    "op": "==",
+    "value": 255
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x0a926e",
+    "type": "u8",
+    "op": "==",
+    "value": 1
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x0a926c",
+    "type": "u8",
+    "name": "P1 rounds"
+   },
+   {
+    "addr": "0x0a961e",
+    "type": "u16",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x0aaeaa",
+    "type": "u16",
+    "name": "P2 health"
+   }
+  ]
+ }
+}

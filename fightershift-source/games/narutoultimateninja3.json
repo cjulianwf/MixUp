@@ -1,0 +1,31 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 20548 (Naruto - Ultimate Ninja 3 (USA)): game data pointer 0x6a31cc, +0x9C8 = P1 battle data, +0x9CC = P2, then +0x68 = health (float)",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x6a31cc",
+    "type": "f32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0x9c8",
+     "0x68"
+    ]
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x6a31cc",
+    "type": "f32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0x9cc",
+     "0x68"
+    ]
+   }
+  ],
+  "also_log": []
+ }
+}

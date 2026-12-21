@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 21485 (Naruto Shippuden - Ultimate Ninja 5 (Europe) (En,Fr,De,Es,It)): player pointer 0x8ed410, enemy pointer 0x8ed40c, +0x6C = HP (float)",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x8ed410",
+    "type": "f32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0x6c"
+    ]
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x8ed40c",
+    "type": "f32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0x6c"
+    ]
+   }
+  ],
+  "also_log": []
+ }
+}
