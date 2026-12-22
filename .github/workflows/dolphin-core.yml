@@ -61,13 +61,28 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          cmake --build build --config Release --parallel
+          New-Item -ItemType Directory -Force -Path logs | Out-Null
+          cmd /c "cmake --build build --config Release --parallel > logs\build-log.txt 2>&1"
+          $code = $LASTEXITCODE
+          Get-Content logs\build-log.txt -Tail 150
+          if ($code -ne 0) { throw "The build failed (exit code $code); see build-log.txt in the dolphin-core-logs download" }
 
       - name: Collect the core
         shell: pwsh
         run: |
-          $dll = Get-ChildItem -Recurse build -Filter dolphin_libretro.dll | Select-Object -First 1
-          if (-not $dll) { throw "dolphin_libretro.dll was not built" }
+          # On Windows, Dolphin's CMakeLists.txt sends built programs and DLLs
+          # to Binary\x64 in the SOURCE folder (CMAKE_RUNTIME_OUTPUT_DIRECTORY =
+          # ${CMAKE_SOURCE_DIR}/Binary/x64), not to the build folder, and a
+          # Visual Studio build may add a Release subfolder. So look everywhere.
+          $dll = Get-ChildItem -Recurse -File -Path dolphin, build -Filter dolphin_libretro.dll -ErrorAction SilentlyContinue |
+                 Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          New-Item -ItemType Directory -Force -Path logs | Out-Null
+          Get-ChildItem -Recurse -File -Path dolphin, build -Include *.dll -ErrorAction SilentlyContinue |
+            Select-Object LastWriteTime, Length, FullName | Format-Table -AutoSize | Out-String -Width 400 |
+            Set-Content logs\dlls-found.txt
+          Get-Content logs\dlls-found.txt
+          if (-not $dll) { throw "dolphin_libretro.dll was not found anywhere; see dlls-found.txt in the dolphin-core-logs download" }
+          Write-Host "Found: $($dll.FullName)"
           New-Item -ItemType Directory -Force -Path out | Out-Null
           Copy-Item $dll.FullName out\dolphin_libretro.dll
           Set-Content out\MIXUP-DOLPHIN-CORE.txt @"
@@ -82,3 +97,15 @@ jobs:
         with:
           name: dolphin-core-msvc
           path: out
+
+      # Whatever happens, keep the logs and the list of DLLs that were built,
+      # so a failed run shows why
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dolphin-core-logs
+          path: |
+            logs
+            build/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
