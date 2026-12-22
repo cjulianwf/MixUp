@@ -1,0 +1,84 @@
+# Builds Mix-Up's own Dolphin core (dolphin_libretro.dll) from libretro's
+# Dolphin source with Microsoft's compiler, the one official Dolphin uses.
+# (libretro's buildbot builds its Windows core with MinGW GCC instead.)
+#
+# It runs on its own, separately from the Mix-Up build: when this file is
+# committed, or from the Actions tab ("Build Mix-Up's Dolphin core" > "Run
+# workflow"). It takes about 30-60 minutes. The result is the artifact
+# "dolphin-core-msvc" at the bottom of the finished run.
+
+name: Build Mix-Up's Dolphin core
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/dolphin-core.yml
+
+env:
+  # libretro/dolphin on 2026-06-26 ("Fix save state crash in dual-core
+  # mode" merged), close to the derailleur core Mix-Up has run without
+  # trouble. Later builds froze GameCube games in Mix-Up.
+  DOLPHIN_COMMIT: fec5e8e106489e0d00e69dd4afaabc3d95688047
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - name: Get the Dolphin source
+        uses: actions/checkout@v4
+        with:
+          repository: libretro/dolphin
+          ref: ${{ env.DOLPHIN_COMMIT }}
+          path: dolphin
+          submodules: recursive
+
+      # Every Mix-Up game launch loads a fresh copy of the core into the same
+      # program (QRetro doesn't unload cores on Windows), and every copy named
+      # its emulated memory "dolphin-emu.<process id>", so the copies shared
+      # one name. This adds the copy's own address to the name.
+      - name: Give each loaded copy its own memory name
+        shell: pwsh
+        run: |
+          $file = "dolphin\Source\Core\Common\MemArenaWin.cpp"
+          $text = Get-Content $file -Raw
+          $old = 'fmt::format("{}.{}", base_name, GetCurrentProcessId())'
+          $new = 'fmt::format("{}.{}.{:x}", base_name, GetCurrentProcessId(), reinterpret_cast<uintptr_t>(&s_mixup_instance_anchor))'
+          $fn  = 'void MemArena::GrabSHMSegment('
+          if (([regex]::Matches($text, [regex]::Escape($old))).Count -ne 1) { throw "Memory name line not found in $file" }
+          if (([regex]::Matches($text, [regex]::Escape($fn))).Count -ne 1) { throw "GrabSHMSegment not found in $file" }
+          $text = $text.Replace($old, $new)
+          $text = $text.Replace($fn, "// Mix-Up: one per loaded copy of the core`nstatic const char s_mixup_instance_anchor = 0;`n`n" + $fn)
+          Set-Content $file $text -NoNewline
+          Select-String -Path $file -Pattern "s_mixup_instance_anchor"
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake -S dolphin -B build -A x64 -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel
+
+      - name: Collect the core
+        shell: pwsh
+        run: |
+          $dll = Get-ChildItem -Recurse build -Filter dolphin_libretro.dll | Select-Object -First 1
+          if (-not $dll) { throw "dolphin_libretro.dll was not built" }
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item $dll.FullName out\dolphin_libretro.dll
+          Set-Content out\MIXUP-DOLPHIN-CORE.txt @"
+          Mix-Up's own Dolphin core, built $(Get-Date -Format yyyy-MM-dd) with Microsoft Visual C++.
+          Source: https://github.com/libretro/dolphin/commit/$env:DOLPHIN_COMMIT
+          Change: each loaded copy gives its emulated memory its own name.
+          "@
+          Get-ChildItem out
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: dolphin-core-msvc
+          path: out
