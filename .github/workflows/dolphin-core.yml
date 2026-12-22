@@ -53,6 +53,22 @@ jobs:
           Set-Content $file $text -NoNewline
           Select-String -Path $file -Pattern "s_mixup_instance_anchor"
 
+      # Dolphin's CMakeLists.txt replaces CMake's Release flags for Microsoft's
+      # compiler with just "/MT" (static runtime), which drops "/O2 /Ob2
+      # /DNDEBUG", so a CMake build of the core came out unoptimized. (Official
+      # Dolphin builds on Windows use its Visual Studio solution, not CMake.)
+      # Put the optimization back.
+      - name: Turn the compiler's optimization on
+        shell: pwsh
+        run: |
+          $file = "dolphin\CMakeLists.txt"
+          $text = Get-Content $file -Raw
+          $old = 'set(CMAKE_CXX_FLAGS_RELEASE "/MT")'
+          if (([regex]::Matches($text, [regex]::Escape($old))).Count -ne 1) { throw "Release flags line not found in $file" }
+          $text = $text.Replace($old, 'set(CMAKE_CXX_FLAGS_RELEASE "/MT /O2 /Ob2 /DNDEBUG")')
+          Set-Content $file $text -NoNewline
+          Select-String -Path $file -Pattern 'CMAKE_CXX_FLAGS_RELEASE'
+
       - name: Configure
         shell: pwsh
         run: |
@@ -82,13 +98,21 @@ jobs:
             Set-Content logs\dlls-found.txt
           Get-Content logs\dlls-found.txt
           if (-not $dll) { throw "dolphin_libretro.dll was not found anywhere; see dlls-found.txt in the dolphin-core-logs download" }
+          # Proof in the log that the core's own code was optimized
+          $proj = Get-ChildItem -Recurse -File -Path build -Filter dolphin_libretro.vcxproj | Select-Object -First 1
+          if ($proj) {
+            $opt = Select-String -Path $proj.FullName -Pattern '<Optimization>' | ForEach-Object { $_.Line.Trim() }
+            $opt | Set-Content logs\optimization.txt
+            Write-Host "Optimization settings: $opt"
+            if ($opt -match 'Disabled') { throw "The core was built without optimization; see optimization.txt" }
+          }
           Write-Host "Found: $($dll.FullName)"
           New-Item -ItemType Directory -Force -Path out | Out-Null
           Copy-Item $dll.FullName out\dolphin_libretro.dll
           Set-Content out\MIXUP-DOLPHIN-CORE.txt @"
           Mix-Up's own Dolphin core, built $(Get-Date -Format yyyy-MM-dd) with Microsoft Visual C++.
           Source: https://github.com/libretro/dolphin/commit/$env:DOLPHIN_COMMIT
-          Change: each loaded copy gives its emulated memory its own name.
+          Changes: each loaded copy gives its emulated memory its own name; built with /O2 (optimized).
           "@
           Get-ChildItem out
 
