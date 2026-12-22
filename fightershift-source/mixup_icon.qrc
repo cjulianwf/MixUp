@@ -4,8 +4,23 @@
     <file>mixup_emblem.png</file>
     <file>roms_readme.txt</file>
     <file>blank_vmu.bin</file>
+    <file>controls.json</file>
+    <file>art/pad_xbox.png</file>
+    <file>art/pad_dualsense.png</file>
+    <file>art/pad_switchpro.png</file>
     <file>font_western.bin</file>
     <file>font_japanese.bin</file>
+    <file>fonts/BarlowCondensed-ExtraBoldItalic.ttf</file>
+    <file>fonts/BarlowCondensed-BoldItalic.ttf</file>
+    <file>fonts/Inter-Regular.ttf</file>
+    <file>fonts/Inter-Medium.ttf</file>
+    <file>fonts/Inter-SemiBold.ttf</file>
+    <file>fonts/Inter-Bold.ttf</file>
+    <file>fonts/Inter-ExtraBold.ttf</file>
+    <file>fonts/PressStart2P-Regular.ttf</file>
+    <file>fonts/ChakraPetch-Medium.ttf</file>
+    <file>fonts/ChakraPetch-SemiBold.ttf</file>
+    <file>fonts/ChakraPetch-Bold.ttf</file>
     <file>games/allstarfighters.json</file>
     <file>games/arcanaheart.json</file>
     <file>games/battlearenatoshinden.json</file>

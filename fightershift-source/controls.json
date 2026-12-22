@@ -1,0 +1,252 @@
+{
+ "Super Smash Bros.": {
+  "core": "mupen64plus",
+  "source": "N64 instruction booklet (archive.org: super-smash-bros-n64-manual, nale-e)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Tap to dash"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Attack",
+    "tip": "Add the stick for stronger hits"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Special",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Grab",
+    "tip": "Also drops an item"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Item throw",
+    "tip": "{Z} + {A} drops or throws"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   }
+  ]
+ },
+ "Super Smash Bros. Melee": {
+  "core": "dolphin",
+  "source": "GameCube instruction booklet (archive.org: super-smash-bros.-melee-usa)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Tap to dash or jump"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Attack",
+    "tip": "Add the stick for other attacks"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Special",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X",
+     "Y"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Smash",
+    "tip": "Smash attacks in VS"
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Shield",
+    "tip": "Stick shifts the shield"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Grab",
+    "tip": "Or {L} + {A}"
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   }
+  ]
+ },
+ "Soulcalibur II": {
+  "core": "dolphin",
+  "source": "GameCube instruction booklet (archive.org: soulcalibur-ii-usa_202110)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK",
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Horizontal",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Vertical",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Guard",
+    "tip": "Hold with up to jump"
+   }
+  ]
+ },
+ "Tekken 3": {
+  "core": "swanstation",
+  "source": "PlayStation instruction booklet (archive.org: tekken-3-manual)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Left punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Right punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Left kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Right kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Power Stone 2": {
+  "core": "flycast",
+  "source": "Dreamcast instruction booklet (archive.org: manual-power-stone-2-dreamcast)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Action",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Drop item",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Power Fusion 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Power Fusion 2",
+    "tip": ""
+   }
+  ]
+ }
+}

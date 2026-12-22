@@ -209,6 +209,24 @@ QWidget *FsGame::createWidget(QWidget *parent)
   return m_container;
 }
 
+bool FsGame::usesAnalogStick(const QString &key)
+{
+  /* PS1 games get no such list: Mix-Up gives them the Digital Controller,
+   * which has no stick at all. */
+  static const char *analogGames[] = { "powerstone", "powerstone2", "soulcalibur",
+                                         "cybertroopersvirtualonoratoriotangram",
+                                         /* PS2 */
+                                         "godzillasavetheearth", "godzillaunleashed",
+                                         "dragonballzbudokaitenkaichi", "superdragonballz",
+                                         "saintseiyathesanctuary", "saintseiyathehades",
+                                         "warofthemonsters", "mobilesuitgundamfederationvszeon",
+                                         "mobilesuitgundamgundamvszetagundam" };
+  for (const char *g : analogGames)
+    if (key == QLatin1String(g))
+      return true;
+  return false;
+}
+
 bool FsGame::needsSetup() const
 {
   return !m_profile.complete();
@@ -570,19 +588,8 @@ bool FsGame::boot(QString *error)
     /* Games that move with the stick themselves (3D arenas), where a light
      * tilt must stay a light tilt. PS1 games get no such list: Mix-Up gives
      * them the Digital Controller, which has no stick at all. */
-    static const char *analogGames[] = { "powerstone", "powerstone2", "soulcalibur",
-                                         "cybertroopersvirtualonoratoriotangram",
-                                         /* PS2 */
-                                         "godzillasavetheearth", "godzillaunleashed",
-                                         "dragonballzbudokaitenkaichi", "superdragonballz",
-                                         "saintseiyathesanctuary", "saintseiyathehades",
-                                         "warofthemonsters", "mobilesuitgundamfederationvszeon",
-                                         "mobilesuitgundamgundamvszetagundam" };
-    bool stickToDpad = m_rom.core == QLatin1String("flycast") || m_rom.core == QLatin1String("swanstation") ||
-                       m_rom.core == QLatin1String("pcsx2");
-    for (const char *g : analogGames)
-      if (key == QLatin1String(g))
-        stickToDpad = false;
+    bool stickToDpad = (m_rom.core == QLatin1String("flycast") || m_rom.core == QLatin1String("swanstation") ||
+                        m_rom.core == QLatin1String("pcsx2")) && !usesAnalogStick(key);
     QRetroInputJoypad *pads = m_core->input()->joypads();
     /* PS2 buttons are pressure sensitive: LRPS2 reads how hard each one is
      * pressed, and takes a press from the keyboard, a recorded replay or the
@@ -616,11 +623,15 @@ bool FsGame::boot(QString *error)
   }
 
   m_booted = true;
-  /* A Dreamcast game set up before it had checkpoints: its replay can't be
-   * trusted to stop at character select, so it is set up once more (F9 at
-   * character select), which saves the checkpoint */
+  /* A game with no checkpoint it can load: the recorded menu presses are not
+   * fast-forwarded to make a new one, because they can't be trusted to stop
+   * at character select. Instead it is set up once more (F9 at character
+   * select), which saves the checkpoint. Dreamcast games from the start; GameCube
+   * and Wii games too, since a replay recorded on a different Dolphin core
+   * stopped in Budokai's options menu and was saved as its checkpoint. */
   bool replay = m_profile.hasMacro;
-  if (replay && (m_rom.core == "flycast" || m_rom.core == "swanstation" || m_rom.core == "pcsx2") &&
+  if (replay && (m_rom.core == "flycast" || m_rom.core == "swanstation" || m_rom.core == "pcsx2" ||
+                 m_rom.core == "dolphin") &&
       checkpointsEnabled() && !m_restoreState)
   {
     /* PlayStation games too: they load their discs on threads of their own
@@ -755,6 +766,22 @@ void FsGame::fallbackBoot()
   if (!m_booted)
     return;
   emit logMessage("checkpoint could not be loaded: booting the long way");
+  QFile::remove(statePath());
+  QFile::remove(statePath() + ".core");
+  m_skipRestore = true;
+  boot();
+}
+
+/* F8: the game's checkpoint starts it in the wrong place (a menu, not
+ * character select). The checkpoint is deleted and the game boots from the
+ * start, to be set up once more with F9 at character select. Who-wins rules
+ * are kept. */
+void FsGame::redoMenuSteps()
+{
+  if (!m_booted)
+    return;
+  emit logMessage("F8: checkpoint deleted; go to character select and press F9 to save a new one");
+  m_phase = Idle;
   QFile::remove(statePath());
   QFile::remove(statePath() + ".core");
   m_skipRestore = true;
@@ -1948,6 +1975,12 @@ void FsGame::onFrame()
   {
     if (phase == Recording)
     {
+      if (m_profile.hasMacro && m_profile.hasRules)
+        setStage(FsStageRecord,
+          QString("QUICK START - %1 needs its quick start saved again.  Get through the "
+                  "menus to the CHARACTER SELECT screen of a 2-player Versus match, then "
+                  "press F9 (or click the button).  It starts right there from now on.").arg(m_rom.name));
+      else
       setStage(FsStageRecord,
         QString("SETUP 1 of 2 - First time with %1.  Play it by hand: get through the "
                 "menus to the CHARACTER SELECT screen of a 2-player Versus match.  "

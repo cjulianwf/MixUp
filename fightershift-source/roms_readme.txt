@@ -4,8 +4,8 @@ MIX-UP - GAMES FOR THE ROMS FOLDER
 Copy your fighting games into the folder for their console (GameCube, Wii,
 Nintendo 64, Dreamcast, PlayStation, PlayStation 2) and start MixUp.exe. A
 game dropped right in this folder is moved into its console folder by itself.
-Every game Mix-Up finds goes into the rotation; to take a game out, delete its
-file from its console folder. You can name a file anything; Mix-Up shows the
+Every game Mix-Up finds can be picked for a match; to take a game out, delete
+its file from its console folder. You can name a file anything; Mix-Up shows the
 name without the "(USA)" style tags. Name it as in the list below to get its
 built-in rules.
 A .gdi, .cue or .m3u game is left where it is, since its track files must
@@ -299,9 +299,9 @@ Notes
    in "cores". PlayStation needs swanstation_libretro.dll and PlayStation 2
    needs pcsx2_libretro.dll; the Mix-Up download already has both.
  - BIOS files are not included, dump them from your own console.
-   PlayStation: put the BIOS (a 512 KB file such as scph5501.bin, any name
-   works) right in the "system" folder. PlayStation 2: put the BIOS (a 4 MB
-   file) in "system\pcsx2\bios". Mix-Up says so if one is missing.
+   Drop them in the "bios" folder and start Mix-Up: PlayStation needs a
+   512 KB file such as scph5501.bin, PlayStation 2 a 4 MB file. Mix-Up
+   says so if one is missing.
  - Two PS2 games in the list came on CD, so their copies are usually
    .cue/.bin: SNK vs. Capcom - SVC Chaos and Samurai Shodown V. Keep the .bin
    next to the .cue, or convert them to one .chd.

@@ -2,6 +2,7 @@
 #define FS_WINDOW_H
 
 #include "FsGame.h"
+#include "FsMatch.h"
 
 #include <QList>
 #include <QVector>
@@ -15,6 +16,9 @@
 
 class QLabel;
 class FsLoading;
+class FsReady;
+class FsScoreBar;
+class FsWinner;
 class QPushButton;
 class QStackedWidget;
 class QWidget;
@@ -33,12 +37,29 @@ public:
   /// Start a match with `host` as round 1 (derailleur's "Choose Host")
   void startWithHost(FsGame *host);
 
+  /// Plays a match: the picked games in random order until someone
+  /// reaches the target. `match` may be one picked up again (resume).
+  void playMatch(const FsMatch &match);
+  const FsMatch &match() const { return m_match; }
+
+  /// A press on Mix-Up's own screens in this window (ready up, match over).
+  /// `player` is the controller's FsPad number. False if none is showing.
+  bool padPressed(int player, int button);
+  bool wantsPad() const;
+
   /// Games left out of the pool by the game filter, by name
   void setDisabledGames(const QSet<QString> &names) { m_disabled = names; }
 
 signals:
   void logLine(const QString &line);
   void sessionEnded();
+  /// True while Mix-Up's screens are up and no game is running (controllers
+  /// can drive the menus); false while a game runs or loads
+  void menusActive(bool active);
+  void rematchRequested();
+  void newPicksRequested();
+  void changeTargetRequested();
+  void menuRequested();
 
 protected:
   bool eventFilter(QObject *watched, QEvent *event) override;
@@ -62,6 +83,11 @@ private:
   void updateLabels();
   void setStatus(const QString &text);
   void applyPadOrder(FsGame *game);
+  void roundWon(int player);
+  void endMatch();
+  void startGame(); // from the ready-up screen
+  void startWhenReleased(int token, int tries);
+  int portForPad(int player) const;
 
   QString m_baseDir;
   QList<FsGame *> m_games;
@@ -75,6 +101,15 @@ private:
   FsGame *m_host = nullptr;
   QSet<QString> m_disabled;
   bool m_inSetup = false;
+
+  /* The match being played: its picks are the pool */
+  FsMatch m_match;
+  QList<FsGame *> m_pool;
+  bool m_matchMode = false;
+  int m_readyToken = -1;
+  FsReady *m_ready = nullptr;
+  FsWinner *m_winner = nullptr;
+  FsScoreBar *m_scoreBar = nullptr;
 
   /* Which controller is on each port, kept the same in every game */
   QVector<unsigned> m_padOrder;

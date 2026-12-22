@@ -22,6 +22,9 @@ public:
   void addTool(const QString &name, QWidget *page);
   void selectTool(QWidget *page);
   void setToolEnabled(QWidget *page, bool enabled);
+  QWidget *currentTool() const;
+  /// Moves to the next (+1) or previous (-1) page in the sidebar
+  void cycleTool(int step);
 
   /// While `window` is visible, attempts to close this window are ignored
   void setCloseBlocker(QWidget *window) { m_closeBlocker = window; }

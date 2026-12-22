@@ -15,10 +15,32 @@ program notices who won, adds it to the score, and switches games by itself.
    (GameCube/Wii: .rvz .iso .gcm .gcz .ciso .wbfs   N64: .z64 .n64 .v64
    Dreamcast: .chd .cdi .gdi   PlayStation: .chd .cue/.bin .pbp .m3u
    PlayStation 2: .iso .chd .cso .zso). `roms/README.txt` lists games to try.
-   PlayStation needs a PS1 BIOS (a 512 KB file such as `scph5501.bin`) in
-   **system**; PlayStation 2 needs a PS2 BIOS (a 4 MB file) in
-   **system/pcsx2/bios**. Dump them from your own console.
-3. Run **MixUp.exe** and press Start.
+   PlayStation needs a PS1 BIOS (a 512 KB file such as `scph5501.bin`) and
+   PlayStation 2 needs a PS2 BIOS (a 4 MB file). Drop them in the **bios**
+   folder and Mix-Up puts them in the right place. Dump them from your own
+   console.
+3. Run **MixUp.exe**, set up a **New match** and pick your games.
+
+### Playing a match
+* **New match**: choose *First to* (5 to 100), how many games go in the pool
+  (an even number, so each player picks half), and how you pick: *Take turns*
+  (P1 picks, then P2; a taken game is off the board) or *Blind picks* (both
+  pick at once, hidden until the reveal; a game both picked goes to one player
+  on a coin flip and the other picks again).
+* **Game picks**: box art for every game, search, console tabs, and *Ready to
+  play only*, which hides games that still need their one-time setup.
+* **Ready up**: each game waits, paused at character select, until both
+  players press A (or starts after 5 seconds; see Settings). Each side shows
+  that player's controller with the buttons the game uses lit up.
+* The score shows for a few seconds as each game starts, then gets out of the
+  way. When someone reaches the target: the match winner, match wins,
+  every game of the match, and Rematch / New picks / Change target / Menu.
+* The match is saved after every game (`match.json`): if Mix-Up closes
+  mid-match, **New match** offers to pick it up where it left off.
+* **Settings**: the look (Midnight or Arcade, same screens and options in
+  both), controllers and a button test, Swap P1 and P2, the button guide
+  (every time or never), how games start, button pictures, and defaults for a
+  new match. Everything works with a controller, the keyboard or the mouse.
 
 ### Saves / unlocks (optional)
 Drop save files in the **saves** folder and start Mix-Up: they're put in the
@@ -29,7 +51,7 @@ game). The Log page lists what was added. `saves/README.txt` has the details.
 ### Box art (optional)
 Put a picture of each game's box in the **boxart** folder, named like the game
 (for example `Soulcalibur II.png` or `Soulcalibur II (USA).jpg`; .png .jpg .jpeg
-.bmp .webp). The Start Game page shows it on that game's button. Games with no
+.bmp .webp). The game picks screen shows it on that game's tile. Games with no
 picture show a card with their name. `boxart/README.txt` explains the naming.
 
 ### First time with each game (one-time setup)
@@ -153,6 +175,7 @@ built into Mix-Up for everyone.
 | F5 / F6 | setup | Player 1 / Player 2 won the round |
 | F7 | setup | Undo my last F5 / F6 (pressed the wrong one) |
 | F10 | playing | It switched too early (teaches it not to) |
+| F8 | playing | This game starts in the wrong place (a menu): delete its quick start and set it again with F9 at character select |
 | F5 / F6 | playing | Score the round by hand and switch. Also corrects the game's learned result: use it when a round end was missed, or right after it credited the wrong player |
 | F11 | any | Fullscreen |
 | F1 / F2 | any | Emulator options / controller setup (QRetro's own menus) |
@@ -175,6 +198,8 @@ built into Mix-Up for everyone.
   analog stick.
 
 ## If something is off
+- **A game starts in a menu instead of character select:** press F8. It
+  restarts from the beginning; get to character select and press F9.
 - **Switched in the middle of a fight:** press F10 right away, then keep playing.
   It forgets what fooled it. If it keeps happening, delete that game's file in
   `profiles` and run the setup again.

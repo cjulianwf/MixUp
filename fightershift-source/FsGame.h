@@ -43,6 +43,10 @@ class FsGame : public QObject
   Q_OBJECT
 
 public:
+  /// Games that move with the stick themselves (3D arenas): there the left
+  /// stick stays analog instead of also pressing the D-pad
+  static bool usesAnalogStick(const QString &matchKey);
+
   FsGame(const FsRom &rom, const QString &corePath, QObject *parent = nullptr);
   ~FsGame() override;
 
@@ -58,6 +62,7 @@ public:
   void shutdown();                     // GUI thread
 
   /* Requests from the GUI thread; handled at the next frame boundary */
+  void redoMenuSteps();
   void requestMacroDone();
   void requestLabel(int player);
   /// F9 during the guided setup steps: "done with this step"

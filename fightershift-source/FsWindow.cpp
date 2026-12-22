@@ -4,6 +4,9 @@
 
 #include "FsLibrary.h"
 #include "FsLoading.h"
+#include "FsMatchScreens.h"
+#include "FsPad.h"
+#include "FsTheme.h"
 
 #include <QRetro.h>
 
@@ -118,6 +121,16 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   m_stack->addWidget(m_status);
   for (FsGame *g : m_games)
     m_stack->addWidget(g->createWidget(m_stack));
+  m_ready = new FsReady();
+  m_winner = new FsWinner();
+  m_stack->addWidget(m_ready);
+  m_stack->addWidget(m_winner);
+  m_scoreBar = new FsScoreBar(this);
+  connect(m_ready, &FsReady::go, this, &FsWindow::startGame);
+  connect(m_winner, &FsWinner::rematch, this, &FsWindow::rematchRequested);
+  connect(m_winner, &FsWinner::newPicks, this, &FsWindow::newPicksRequested);
+  connect(m_winner, &FsWinner::changeTarget, this, &FsWindow::changeTargetRequested);
+  connect(m_winner, &FsWinner::backToMenu, this, &FsWindow::menuRequested);
 
   m_banner = new QLabel();
   m_banner->setWordWrap(true);
@@ -143,14 +156,32 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   m_startButton->setStyleSheet("font-size: 18px; padding: 8px;");
   m_startButton->setFocusPolicy(Qt::NoFocus);
 
-  layout->addLayout(top);
+  /* The round and score are on the score bar and the ready-up screen now;
+   * the old labels across the top are kept out of the way */
+  for (QLabel *l : { m_roundLabel, m_gameLabel, m_scoreLabel })
+  {
+    l->setParent(central);
+    l->hide();
+  }
+  delete top;
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->setSpacing(0);
   layout->addWidget(m_stack, 1);
   layout->addWidget(m_banner);
   layout->addWidget(m_setupBar);
   layout->addWidget(m_startButton);
   setCentralWidget(central);
 
-  connect(m_startButton, &QPushButton::clicked, this, &FsWindow::startMatch);
+  connect(m_startButton, &QPushButton::clicked, this, [this]() {
+    /* In a match: try the game that failed to start again, score kept */
+    if (m_matchMode)
+    {
+      m_startButton->hide();
+      advance();
+    }
+    else
+      startMatch();
+  });
   connect(m_macroButton, &QPushButton::clicked, this, [this]() {
     if (m_current && m_current->stage() == FsStageRecord)
       m_current->requestMacroDone();
@@ -164,14 +195,6 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
       m_current->requestUndo();
   });
 
-  auto addKey = [this](const QKeySequence &key, auto slot) {
-    auto *action = new QAction(this);
-
-    action->setShortcut(key);
-    action->setShortcutContext(Qt::ApplicationShortcut);
-    connect(action, &QAction::triggered, this, slot);
-    addAction(action);
-  };
   /* derailleur (DrNetplay) catches keyboard events app-wide "regardless of
    * which core window has focus": a shortcut alone can miss a key pressed
    * while the game's own window has it */
@@ -180,6 +203,12 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
       m_current->requestMacroDone();
     else if (m_current && (m_current->stage() == FsStageLearn || m_current->stage() == FsStageAuto))
       m_current->requestGuideStep(); /* guided setup: done with this step; the bot: the fight started */
+  };
+  /* F8: this game's checkpoint is wrong (it starts in a menu): delete it and
+   * boot the game from the start, to press F9 at character select */
+  m_hotkeys[Qt::Key_F8] = [this]() {
+    if (m_current && m_current->stage() != FsStageRecord)
+      m_current->redoMenuSteps();
   };
   m_hotkeys[Qt::Key_F5] = [this]() { manualWinner(1); };
   m_hotkeys[Qt::Key_F6] = [this]() { manualWinner(2); };
@@ -190,10 +219,9 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   m_hotkeys[Qt::Key_F10] = [this]() { tooEarly(); };
   m_hotkeys[Qt::Key_F11] = [this]() { toggleFullscreen(); };
   qApp->installEventFilter(this);
-  addKey(Qt::Key_Return, [this]() {
-    if (m_startButton->isVisible() && m_startButton->isEnabled())
-      startMatch();
-  });
+  /* Enter on the window's own Start / Try again button. Not an app-wide
+   * shortcut: that would take Enter from every other screen */
+  m_startButton->setDefault(true);
 
   QString text;
   if (m_games.isEmpty())
@@ -247,10 +275,14 @@ FsGame *FsWindow::pickNext()
 {
   QList<FsGame *> choices;
 
-  /* The game filter: only games left ticked go in the pool */
-  for (FsGame *g : m_games)
-    if (!m_disabled.contains(g->rom().name))
-      choices << g;
+  /* A match: the games the players picked. Otherwise the game filter: only
+   * games left ticked go in the pool */
+  if (m_matchMode && !m_pool.isEmpty())
+    choices = m_pool;
+  else
+    for (FsGame *g : m_games)
+      if (!m_disabled.contains(g->rom().name))
+        choices << g;
   if (choices.isEmpty())
     choices << (m_current ? m_current : m_games.first());
 
@@ -304,7 +336,14 @@ void FsWindow::advance()
     }
   }
   if (previous)
+  {
+    /* A paused game (ready-up screen) is let go first so it can stop */
+    previous->core()->unpause();
     previous->shutdown();
+  }
+  m_scoreBar->dismiss();
+  /* The game reads the controllers from here on */
+  emit menusActive(false);
 
   m_inSetup = !m_setupQueue.isEmpty();
   if (m_inSetup)
@@ -325,6 +364,9 @@ void FsWindow::advance()
   updateLabels();
   if (m_inSetup)
     setStatus(QString("Setting up %1\nOne-time setup").arg(next->rom().name));
+  else if (m_matchMode)
+    setStatus(QString("Game %1: %2\nP1  %3  -  %4  P2   (first to %5)")
+      .arg(m_match.gamesPlayed + 1).arg(next->rom().name).arg(m_score[0]).arg(m_score[1]).arg(m_match.target));
   else
     setStatus(QString("Round %1: %2\nP1  %3  -  %4  P2")
       .arg(m_round).arg(next->rom().name).arg(m_score[0]).arg(m_score[1]));
@@ -365,9 +407,167 @@ void FsWindow::onPlayable()
   if (!game || game != m_current)
     return;
 
+  /* A match game: pause it at character select and show ready up first */
+  if (m_matchMode && !m_inSetup)
+  {
+    if (m_readyToken != m_token)
+    {
+      m_readyToken = m_token;
+      game->core()->pause();
+      int pads[2] = { -1, -1 };
+      for (int port = 0; port < 2 && port < m_padOrder.size(); port++)
+        for (int i = 0; i < FsPad::instance()->count(); i++)
+          if (FsPad::instance()->deviceId(i) == m_padOrder[port])
+            pads[port] = i;
+      m_ready->setGame(game, m_match.gamesPlayed + 1, m_match, pads);
+      m_stack->setCurrentWidget(m_ready);
+      m_ready->setFocus();
+      emit menusActive(true);
+      return;
+    }
+    if (m_stack->currentWidget() == m_ready)
+      return; /* still on ready up */
+  }
+
   m_stack->setCurrentWidget(game->widget());
   game->widget()->setFocus();
   QTimer::singleShot(0, this, &FsWindow::fitCore);
+}
+
+void FsWindow::startGame()
+{
+  startWhenReleased(m_token, 0);
+}
+
+void FsWindow::startWhenReleased(int token, int tries)
+{
+  if (!m_current || token != m_token)
+    return;
+  /* The A that readied a player is still held: let go of it first, or the
+   * game would take it as a press at character select. Up to a second. */
+  if (tries < 60 && FsPad::instance()->anyHeld())
+  {
+    QTimer::singleShot(16, this, [this, token, tries]() { startWhenReleased(token, tries + 1); });
+    return;
+  }
+  emit menusActive(false);
+  m_current->core()->unpause();
+  m_stack->setCurrentWidget(m_current->widget());
+  m_current->widget()->setFocus();
+  QTimer::singleShot(0, this, &FsWindow::fitCore);
+  /* The score for a few seconds as the game starts, then out of the way */
+  m_scoreBar->flash(this, m_match, m_current->rom().name, m_match.gamesPlayed + 1);
+}
+
+void FsWindow::playMatch(const FsMatch &match)
+{
+  m_match = match;
+  m_matchMode = true;
+  m_pool.clear();
+  const QStringList picks = match.allPicks();
+  for (FsGame *g : m_games)
+    if (picks.contains(g->rom().path))
+      m_pool << g;
+  if (m_pool.isEmpty())
+  {
+    QMessageBox::warning(this, "Mix-Up", "None of the picked games are in the roms folder any more.");
+    m_matchMode = false;
+    return;
+  }
+  m_host = nullptr;
+  m_round = match.gamesPlayed;
+  m_score[0] = match.score[0];
+  m_score[1] = match.score[1];
+  m_current = nullptr;
+  m_setupQueue.clear();
+  m_setupTotal = 0;
+  m_readyToken = -1;
+
+  /* The controller order from the menus (Swap P1 and P2 included), then any
+   * other controller the games had */
+  const QVector<unsigned> menuOrder = FsPad::instance()->order();
+  if (!menuOrder.isEmpty())
+  {
+    QVector<unsigned> order = menuOrder;
+    for (unsigned id : m_padOrder)
+      if (id != QRETRO_NO_DEVICE && !order.contains(id))
+        order << id;
+    m_padOrder = order;
+  }
+
+  m_match.save(m_baseDir);
+  m_startButton->hide();
+  advance();
+}
+
+bool FsWindow::wantsPad() const
+{
+  return isVisible() && (m_stack->currentWidget() == m_ready || m_stack->currentWidget() == m_winner);
+}
+
+int FsWindow::portForPad(int player) const
+{
+  const int i = m_padOrder.indexOf(FsPad::instance()->deviceId(player));
+  return i >= 0 ? i : player;
+}
+
+bool FsWindow::padPressed(int player, int button)
+{
+  if (!wantsPad())
+    return false;
+  if (m_stack->currentWidget() == m_ready)
+    return m_ready->padPressed(portForPad(player), button);
+  return m_winner->padPressed(player, button);
+}
+
+void FsWindow::roundWon(int player)
+{
+  m_score[player - 1]++;
+  if (!m_matchMode)
+  {
+    advance();
+    return;
+  }
+  m_match.score[0] = m_score[0];
+  m_match.score[1] = m_score[1];
+  m_match.gamesPlayed++;
+  m_match.history.append(FsMatch::Result{ m_current ? m_current->rom().name : QString(), player });
+  if (m_match.over())
+    endMatch();
+  else
+  {
+    /* Saved after every game: a match cut short can be picked up again */
+    m_match.save(m_baseDir);
+    advance();
+  }
+}
+
+void FsWindow::endMatch()
+{
+  const int winner = m_match.winner();
+  FsMatch::addMatchWin(winner);
+  FsMatch::clearSaved(m_baseDir);
+  m_token++;
+  m_scoreBar->dismiss();
+  m_banner->hide();
+  m_setupBar->hide();
+  if (m_current)
+  {
+    m_current->core()->unpause();
+    m_current->shutdown();
+    m_current = nullptr;
+  }
+  const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") +
+    QString("match over: P%1 wins %2-%3 (first to %4, %5 games)")
+      .arg(winner).arg(m_match.score[0]).arg(m_match.score[1]).arg(m_match.target).arg(m_match.gamesPlayed);
+  QFile log("mixup.log");
+  if (log.open(QIODevice::Append | QIODevice::Text))
+    log.write((line + "\n").toUtf8());
+  emit logLine(line);
+  m_winner->setMatch(m_match);
+  m_stack->setCurrentWidget(m_winner);
+  m_winner->setFocus();
+  emit menusActive(true);
 }
 
 void FsWindow::onStageChanged(int stage, const QString &text)
@@ -419,8 +619,7 @@ void FsWindow::onWinnerDetected(int player)
   QTimer::singleShot(FS_WINNER_DELAY_MS, this, [this, player, token]() {
     if (token != m_token)
       return;
-    m_score[player - 1]++;
-    advance();
+    roundWon(player);
   });
 }
 
@@ -446,25 +645,14 @@ void FsWindow::manualWinner(int player)
     const int token = ++m_token;
 
     m_manualToken = token;
-    m_score[player - 1]++;
     if (m_current->stage() == FsStagePlay)
-    {
       m_current->requestTeach(player);
-      updateLabels();
-      QTimer::singleShot(300, this, [this, token]() {
-        if (token == m_token)
-          advance();
-      });
-    }
-    else
-    {
-      /* A moment for the snapshot to be taken before the game closes */
-      updateLabels();
-      QTimer::singleShot(300, this, [this, token]() {
-        if (token == m_token)
-          advance();
-      });
-    }
+    /* A moment for the game to read its memory (or take the snapshot)
+     * before it closes */
+    QTimer::singleShot(300, this, [this, token, player]() {
+      if (token == m_token)
+        roundWon(player);
+    });
   }
 }
 
@@ -500,9 +688,13 @@ void FsWindow::closeEvent(QCloseEvent *event)
 {
   /* Closing the game window ends the session; the Start Game page is still open */
   m_token++;
+  if (m_current)
+    m_current->core()->unpause();
   for (FsGame *g : m_games)
     g->shutdown();
   m_current = nullptr;
+  m_matchMode = false;
+  m_scoreBar->dismiss();
   m_host = nullptr;
   m_inSetup = false;
   m_setupQueue.clear();
@@ -510,6 +702,7 @@ void FsWindow::closeEvent(QCloseEvent *event)
   m_setupBar->hide();
   m_stack->setCurrentWidget(m_status);
   QMainWindow::closeEvent(event);
+  emit menusActive(true);
   emit sessionEnded();
 }
 

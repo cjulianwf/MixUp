@@ -1,5 +1,11 @@
 #include "FsToolWindow.h"
 
+#include "FsTheme.h"
+#include "FsUi.h"
+
+#include <QPainter>
+#include <QVBoxLayout>
+
 #include <QCloseEvent>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -10,12 +16,46 @@ FsToolWindow::FsToolWindow(QWidget *parent)
   : QWidget(parent)
 {
   setWindowTitle("Mix-Up");
-  resize(1000, 640);
+  resize(1320, 860);
+  setMinimumSize(1000, 700);
 
-  m_sidebar = new QListWidget(this);
+  m_sidebar = new QListWidget();
+  m_sidebar->setObjectName("fsSidebar");
   m_sidebar->setFrameShape(QFrame::NoFrame);
-  m_sidebar->setStyleSheet("QListWidget::item { padding: 6px 10px; }");
-  m_sidebar->setFixedWidth(160);
+  m_sidebar->setFocusPolicy(Qt::NoFocus);
+  m_sidebar->setFixedWidth(200);
+
+  /* The Mix-Up name above the sidebar */
+  class Head : public QWidget
+  {
+  public:
+    Head()
+    {
+      setObjectName("fsSidebarHead");
+      setFixedSize(200, 92);
+      setAttribute(Qt::WA_StyledBackground);
+      connect(FsThemeNotifier::instance(), &FsThemeNotifier::changed, this, qOverload<>(&QWidget::update));
+    }
+
+  protected:
+    void paintEvent(QPaintEvent *e) override
+    {
+      QWidget::paintEvent(e);
+      QPainter p(this);
+      p.setRenderHint(QPainter::Antialiasing);
+      p.setRenderHint(QPainter::SmoothPixmapTransform);
+      p.drawPixmap(18, 26, fs_logo(40));
+      fs_draw_wordmark(p, QPointF(68, 58), fs_theme().id == "arcade" ? 30 : 34);
+      p.setPen(fs_theme().line);
+      p.drawLine(16, height() - 1, width() - 16, height() - 1);
+    }
+  };
+  auto *side = new QWidget(this);
+  auto *sideLayout = new QVBoxLayout(side);
+  sideLayout->setContentsMargins(0, 0, 0, 0);
+  sideLayout->setSpacing(0);
+  sideLayout->addWidget(new Head());
+  sideLayout->addWidget(m_sidebar, 1);
 
   m_stack = new QStackedWidget(this);
 
@@ -28,7 +68,7 @@ FsToolWindow::FsToolWindow(QWidget *parent)
   auto *layout = new QHBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
-  layout->addWidget(m_sidebar);
+  layout->addWidget(side);
   layout->addWidget(m_stack, 1);
 }
 
@@ -67,6 +107,28 @@ void FsToolWindow::setToolEnabled(QWidget *page, bool enabled)
     return;
   row->setFlags(enabled ? (row->flags() | Qt::ItemIsEnabled) : (row->flags() & ~Qt::ItemIsEnabled));
   page->setEnabled(enabled);
+}
+
+QWidget *FsToolWindow::currentTool() const
+{
+  return m_stack->currentWidget();
+}
+
+void FsToolWindow::cycleTool(int step)
+{
+  const int n = m_sidebar->count();
+  if (n == 0)
+    return;
+  int row = m_sidebar->currentRow();
+  for (int k = 0; k < n; k++)
+  {
+    row = (row + step + n) % n;
+    if (m_sidebar->item(row)->flags() & Qt::ItemIsEnabled)
+    {
+      m_sidebar->setCurrentRow(row);
+      return;
+    }
+  }
 }
 
 void FsToolWindow::closeEvent(QCloseEvent *e)
