@@ -70,10 +70,11 @@ jobs:
           Copy-Item $exe.FullName dist\ -Force
           windeployqt --release --no-translations --no-compiler-runtime dist\MixUp.exe
           Copy-Item "$env:SDL3_PATH\lib\SDL3.dll" dist\ -Force
-          New-Item -ItemType Directory -Force -Path dist\roms, dist\profiles, dist\cores, dist\system | Out-Null
+          New-Item -ItemType Directory -Force -Path dist\roms, dist\profiles, dist\cores, dist\system, dist\bios | Out-Null
+          Set-Content dist\bios\PUT-BIOS-FILES-HERE.txt "Drop your BIOS files in this folder and start Mix-Up: it puts each one in the right place. PlayStation: a 512 KB .bin such as scph5501.bin. PlayStation 2: a 4 MB .bin. Optional: dc_boot.bin (Dreamcast), IPL.bin (GameCube, US). BIOS files are not included, dump them from your own consoles."
           Set-Content dist\roms\PUT-YOUR-GAMES-HERE.txt "Copy your GameCube/Wii (.rvz .iso .gcm .gcz .ciso .wbfs), N64 (.z64 .n64 .v64), Dreamcast (.chd .cdi .gdi), PlayStation (.chd .cue/.bin .pbp .m3u) or PlayStation 2 (.iso .chd .cso .zso) fighting games into this folder. See README.md for the game list."
           Set-Content dist\cores\PUT-CORES-HERE.txt "Copy the emulator core files (the *_libretro.dll files) from your derailleur folder into this folder. swanstation_libretro.dll (PlayStation) and pcsx2_libretro.dll (PlayStation 2) come with Mix-Up; if one is missing, get it from https://buildbot.libretro.com/nightly/windows/x86_64/latest/"
-          Set-Content dist\system\PUT-SYSTEM-FILES-HERE.txt "Copy the contents of the system folder from your derailleur folder into this folder. PlayStation needs a PS1 BIOS (a 512 KB file such as scph5501.bin) right in this folder; PlayStation 2 needs a PS2 BIOS (a 4 MB file) in pcsx2\bios."
+          Set-Content dist\system\PUT-SYSTEM-FILES-HERE.txt "Copy the contents of the system folder from your derailleur folder into this folder. BIOS files can simply go in the bios folder next to MixUp.exe."
           New-Item -ItemType Directory -Force -Path dist\system\pcsx2\bios | Out-Null
           Set-Content dist\system\pcsx2\bios\PUT-PS2-BIOS-HERE.txt "Put your PlayStation 2 BIOS file here (a 4 MB .bin dumped from your own console). Mix-Up uses the first one it finds."
           Copy-Item README.md dist\README.md -Force
