@@ -312,9 +312,9 @@ void FsReady::paintEvent(QPaintEvent *)
   const qreal w = width();
 
   /* Game N · system */
-  QFont small = t.body(13, QFont::Bold);
-  small.setLetterSpacing(QFont::AbsoluteSpacing, 2);
-  p.setFont(small);
+  QFont captionFont = t.body(13, QFont::Bold);
+  captionFont.setLetterSpacing(QFont::AbsoluteSpacing, 2);
+  p.setFont(captionFont);
   p.setPen(t.muted);
   p.drawText(QRectF(0, 22, w, 22), Qt::AlignCenter,
              QString("GAME %1  ·  %2").arg(m_number).arg(fs_game_system(m_game).toUpper()));
@@ -567,9 +567,9 @@ void FsWinner::paintPage(QPainter &p)
     g.setColorAt(1, a);
     p.fillRect(QRectF(0, 0, w, height() + scrollY()), g);
   }
-  QFont small = t.body(13, QFont::Bold);
-  small.setLetterSpacing(QFont::AbsoluteSpacing, 3);
-  p.setFont(small);
+  QFont captionFont = t.body(13, QFont::Bold);
+  captionFont.setLetterSpacing(QFont::AbsoluteSpacing, 3);
+  p.setFont(captionFont);
   p.setPen(t.muted);
   p.drawText(QRectF(0, 30, w, 22), Qt::AlignCenter, "MATCH OVER");
   fs_draw_display(p, QRectF(0, 52, w, 110), Qt::AlignCenter, QString("P%1 wins").arg(win ? win : 1), 108, c);
