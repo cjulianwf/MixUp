@@ -248,5 +248,7776 @@
     "tip": ""
    }
   ]
+ },
+ "Marvel vs. Capcom 2 - New Age of Heroes": {
+  "core": "flycast",
+  "source": "GameFAQs DC guide, default controls",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Assist 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Assist 2",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Marvel vs. Capcom - Clash of Super Heroes": {
+  "core": "flycast",
+  "source": "GameFAQs DC guide, button mapping",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Hard punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Capcom vs. SNK": {
+  "core": "flycast",
+  "source": "GameFAQs DC move list",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Fierce punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Short kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Roundhouse kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Street Fighter III - 3rd Strike": {
+  "core": "flycast",
+  "source": "GameFAQs DC button mapping",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Hard punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Street Fighter III - Double Impact": {
+  "core": "flycast",
+  "source": "GameFAQs DC guide",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Hard punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Street Fighter Alpha 3": {
+  "core": "flycast",
+  "source": "Instruction booklet (archive.org SEGADreamcastManuals_201812)",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Soulcalibur": {
+  "core": "flycast",
+  "source": "GameFAQs DC move list",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Horizontal attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Vertical attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Dead or Alive 2": {
+  "core": "flycast",
+  "source": "GameFAQs DC move list, Controls",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Free",
+    "tip": "Hold to guard and counter"
+   },
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Free step",
+    "tip": "L trigger also free steps"
+   }
+  ]
+ },
+ "Power Stone": {
+  "core": "flycast",
+  "source": "GameFAQs DC strategy guide",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Super move 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Super move 2",
+    "tip": ""
+   }
+  ]
+ },
+ "Project Justice": {
+  "core": "flycast",
+  "source": "GameFAQs DC guide, button layout",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Hard punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Mortal Kombat Gold": {
+  "core": "flycast",
+  "source": "GameFAQs DC move list, default buttons",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "High punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "High kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Low punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Low kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Run",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Block",
+    "tip": ""
+   }
+  ]
+ },
+ "Plasma Sword - Nightmare of Bilstein": {
+  "core": "flycast",
+  "source": "Instruction booklet (archive.org SEGADreamcastManuals_201812)",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Vertical slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Horizontal slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Sidestep",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Slash + kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Tech Romancer": {
+  "core": "flycast",
+  "source": "Instruction booklet and almarsguides.com DC controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Attack A",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Attack B",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Counterstrike",
+    "tip": "Attack B + guard"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Change items",
+    "tip": ""
+   }
+  ]
+ },
+ "JoJo's Bizarre Adventure": {
+  "core": "flycast",
+  "source": "almarsguides.com DC controls; instruction booklet",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Medium attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Heavy attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Stand on / off",
+    "tip": ""
+   }
+  ]
+ },
+ "Virtua Fighter 3tb": {
+  "core": "flycast",
+  "source": "almarsguides.com DC controls; instruction booklet",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Evade",
+    "tip": ""
+   }
+  ]
+ },
+ "Fatal Fury - Mark of the Wolves": {
+  "core": "flycast",
+  "source": "GameFAQs DC move list",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Hard punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "The King of Fighters '99 - Evolution": {
+  "core": "flycast",
+  "source": "Instruction booklet and almarsguides.com DC controls",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Summon the Striker",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Cyber Troopers - Virtual-On - Oratorio Tangram": {
+  "core": "flycast",
+  "source": "almarsguides.com DC controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Left weapon",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Right weapon",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Left turbo",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Right turbo",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Crouch / guard",
+    "tip": ""
+   }
+  ]
+ },
+ "Psychic Force 2012": {
+  "core": "flycast",
+  "source": "Instruction booklet (archive.org SEGADreamcastManuals_201812)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Light attack",
+    "tip": "Shoots from range"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Strong attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Guard",
+    "tip": "{X} + {Y} throws"
+   }
+  ]
+ },
+ "Fighting Vipers 2": {
+  "core": "flycast",
+  "source": "Japanese Dreamcast instruction manual (archive.org)",
+  "rows": [
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Punch",
+    "tip": "Hold back for a power punch"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Kick",
+    "tip": "Hold back for a power kick"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "The stick is not used"
+   }
+  ]
+ },
+ "Naruto - Clash of Ninja": {
+  "core": "dolphin",
+  "source": "almarsguides.com GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Up jumps, back guards"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Taijutsu attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Ninjutsu attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Special jutsu",
+    "tip": "Needs a full chakra gauge"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Side step",
+    "tip": ""
+   }
+  ]
+ },
+ "Naruto - Clash of Ninja 2": {
+  "core": "dolphin",
+  "source": "GameFAQs guide (GameCube), Controls section",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Up jumps, back guards, tap twice to dash"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Taijutsu attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Ninjutsu",
+    "tip": "Projectile or powerful attack"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Special jutsu",
+    "tip": "Needs full chakra"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Side step",
+    "tip": "Press when hit to substitute"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Change target",
+    "tip": "Multiplayer only"
+   }
+  ]
+ },
+ "Capcom vs. SNK 2 EO": {
+  "core": "dolphin",
+  "source": "almarsguides.com GameCube controls (GC-ISM style)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Back guards automatically"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Punch",
+    "tip": "Press harder for stronger"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Kick",
+    "tip": "Press harder for stronger"
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Special moves",
+    "tip": "Direction picks the move"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   }
+  ]
+ },
+ "Dragon Ball Z - Budokai": {
+  "core": "dolphin",
+  "source": "almarsguides.com GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Ki blast",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Punch + kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Punch + guard",
+    "tip": ""
+   }
+  ]
+ },
+ "Dragon Ball Z - Budokai 2": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube guide by SSJ2_Dark",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Tap twice to dash"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Punch",
+    "tip": "{A} + {B} throws"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Kick",
+    "tip": "{A} + {Y} power punch"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Guard",
+    "tip": "{B} + up or down dodges"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Ki blast",
+    "tip": ""
+   }
+  ]
+ },
+ "Mortal Kombat - Deadly Alliance": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube controls list",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Up or down side steps"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Attack 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Attack 2",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Attack 3",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Attack 4",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Special attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Change style",
+    "tip": ""
+   }
+  ]
+ },
+ "Mortal Kombat - Deception": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube controls list",
+  "rows": [
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Attack 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Attack 2",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Attack 3",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Attack 4",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Change style",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Stage weapon",
+    "tip": "Picks it up"
+   }
+  ]
+ },
+ "Bloody Roar - Primal Fury": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube guide, Controls section",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Beast transform",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Hyper beast",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Side step",
+    "tip": "L out of the screen, R in"
+   }
+  ]
+ },
+ "Def Jam - Vendetta": {
+  "core": "dolphin",
+  "source": "almarsguides.com GameCube controls; Prima guide",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Punch or kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Grapple",
+    "tip": "Ground submission on a downed foe"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Run",
+    "tip": "Also climbs the turnbuckle"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Block",
+    "tip": "Also lifts a downed opponent"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Dodge / pin",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Taunt / special",
+    "tip": "Special when Blazin' is full"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "In or out of ring",
+    "tip": "Hold toward the ropes"
+   }
+  ]
+ },
+ "Def Jam - Fight for NY": {
+  "core": "dolphin",
+  "source": "almarsguides.com GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Grapple",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Run",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Strong modifier",
+    "tip": "{L} + {Y} or {B} hits hard"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Block",
+    "tip": "{R} + toward them counters"
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Blazin' moves",
+    "tip": "Also taunts"
+   }
+  ]
+ },
+ "Godzilla - Destroy All Monsters Melee": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube move lists",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Fierce attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Projectile",
+    "tip": "Hold for breath attack"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Duck / run",
+    "tip": "Run with the stick"
+   }
+  ]
+ },
+ "X-Men - Next Dimension": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube guide button key",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Counter",
+    "tip": ""
+   }
+  ]
+ },
+ "Ultimate Muscle - Legends vs. New Generation": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube guide, Basic Controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Tap to dash"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Attack",
+    "tip": "Hold for a power attack"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Grapple / throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Guard",
+    "tip": "Time it to counter"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Special attack",
+    "tip": "{L} + {A} is level 1"
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Tag / change target",
+    "tip": ""
+   }
+  ]
+ },
+ "Marvel Nemesis - Rise of the Imperfects": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube guide by loganan64",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Punch / kick",
+    "tip": "Tap 3 times to combo"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Grapple",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Mobility",
+    "tip": "Hold while moving: run, swing or fly"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Super / rage",
+    "tip": "{R} + {A} super attack"
+   }
+  ]
+ },
+ "Custom Robo": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube guide, Battle Controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move robo",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Fire gun",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Charge attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Bombs",
+    "tip": "Hold to aim"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Pods",
+    "tip": "Aim with the stick"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Switch target",
+    "tip": "Tag partner in tag battles"
+   }
+  ]
+ },
+ "Zoids - Battle Legends": {
+  "core": "dolphin",
+  "source": "GameFAQs GameCube guide, battle controls",
+  "rows": [
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Fire weapon",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Physical attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Change weapon",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Side jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Lock on",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Free view",
+    "tip": ""
+   }
+  ]
+ },
+ "Beyblade VForce - Super Tournament Battle": {
+  "core": "dolphin",
+  "source": "GameCube instruction booklet, page 5 (archive.org)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK",
+     "DPAD"
+    ],
+    "action": "Move your Beyblade",
+    "tip": "Also aims the launch"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Launch",
+    "tip": "In battle: builds power faster"
+   },
+   {
+    "buttons": [
+     "B",
+     "R"
+    ],
+    "action": "Bit Beast attack",
+    "tip": "Needs power; also dodges theirs"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Camera",
+    "tip": ""
+   }
+  ]
+ },
+ "Zatch Bell! Mamodo Fury": {
+  "core": "dolphin",
+  "source": "GameCube instruction booklet (archive.org: NintendoGameCubeManuals)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK",
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Cast spell",
+    "tip": "Hold, then release"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Direct attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Jump",
+    "tip": "Also cancels a charging spell"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Level 2 spell",
+    "tip": "Defensive"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Dash",
+    "tip": "Invincible mid-dash"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Target marker",
+    "tip": "Hold, then steer"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Switch character",
+    "tip": ""
+   }
+  ]
+ },
+ "Zatch Bell! Mamodo Battles": {
+  "core": "dolphin",
+  "source": "Nintendo World Report GameCube review, checked against the PS2 booklet (archive.org)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK",
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Double tap forward to dash"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Physical attack",
+    "tip": "Forward+B: partner attack"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Spell",
+    "tip": "Add a direction for others"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Counter",
+    "tip": "Time it against a spell"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Ultimate spell",
+    "tip": "Needs a full gauge"
+   }
+  ]
+ },
+ "Killer Instinct Gold": {
+  "core": "mupen64plus",
+  "source": "Instruction booklet (archive.org Nintendo64Manuals_201812)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Away blocks"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Quick punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Quick kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Medium and fierce",
+    "tip": "Punches and kicks"
+   }
+  ]
+ },
+ "Mortal Kombat Trilogy": {
+  "core": "mupen64plus",
+  "source": "GameFAQs N64 move list by iceout0002",
+  "rows": [
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "High punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Low punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "High / low kick",
+    "tip": "Right stick up = high, right = low"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Block / run",
+    "tip": "Right stick left = block, down = run"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Run",
+    "tip": ""
+   }
+  ]
+ },
+ "Mortal Kombat 4": {
+  "core": "mupen64plus",
+  "source": "GameFAQs N64 move list by MDuck9",
+  "rows": [
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Low punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "High punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "High / low kick",
+    "tip": "Right stick up = high, right = low"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Block / run",
+    "tip": "Right stick left = block, down = run"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Side step",
+    "tip": ""
+   }
+  ]
+ },
+ "ClayFighter 63 1-3": {
+  "core": "mupen64plus",
+  "source": "almarsguides.com N64 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Medium punch / kick",
+    "tip": "Right stick left = punch, down = kick"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Heavy punch / kick",
+    "tip": "Right stick up = punch, right = kick"
+   }
+  ]
+ },
+ "ClayFighter - Sculptor's Cut": {
+  "core": "mupen64plus",
+  "source": "GameFAQs N64 guide, controller layout",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Wobbly punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Wobbly kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Fair punch / kick",
+    "tip": "Right stick left = punch, down = kick"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Brutal punch / kick",
+    "tip": "Right stick up = punch, right = kick"
+   }
+  ]
+ },
+ "Mace - The Dark Age": {
+  "core": "mupen64plus",
+  "source": "GameFAQs N64 move list by CLandgraf",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A",
+     "B"
+    ],
+    "action": "Quick attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Strong / kick",
+    "tip": "Right stick left or down = strong, up or right = kick"
+   },
+   {
+    "buttons": [
+     "L",
+     "R",
+     "Z"
+    ],
+    "action": "Evade",
+    "tip": ""
+   }
+  ]
+ },
+ "Fighters Destiny": {
+  "core": "mupen64plus",
+  "source": "almarsguides.com N64 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Low attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Mid / high attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Defend",
+    "tip": "Add a direction to guard high, mid or low"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Auto-avoid",
+    "tip": "Dodges high and low attacks"
+   },
+   {
+    "buttons": [
+     "A",
+     "B"
+    ],
+    "action": "Throw",
+    "tip": "Press both close to the opponent"
+   }
+  ]
+ },
+ "Flying Dragon": {
+  "core": "mupen64plus",
+  "source": "GameFAQs N64 move list by _Aoi_",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Busters and throws",
+    "tip": "Right stick down or back"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Side step",
+    "tip": "2D mode option"
+   }
+  ]
+ },
+ "Bio F.R.E.A.K.S.": {
+  "core": "mupen64plus",
+  "source": "almarsguides.com N64 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Punches and kicks",
+    "tip": "Left/down = left, up/right = right"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Fire",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Hover",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Dodge left / right",
+    "tip": ""
+   }
+  ]
+ },
+ "Dual Heroes": {
+  "core": "mupen64plus",
+  "source": "GameFAQs N64 move list by theraven2d9",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Tap twice to hop"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Kick",
+    "tip": "Right stick down"
+   },
+   {
+    "buttons": [
+     "B",
+     "R"
+    ],
+    "action": "Guard",
+    "tip": "Guarding wins back some health"
+   }
+  ]
+ },
+ "Dark Rift": {
+  "core": "mupen64plus",
+  "source": "almarsguides.com N64 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Double-tap toward to run"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Attacks",
+    "tip": "Left = vertical, up = horizontal, down = kick"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Block",
+    "tip": "Right stick right"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Special",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Grab",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "Z"
+    ],
+    "action": "Side step in",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Side step out",
+    "tip": ""
+   }
+  ]
+ },
+ "Deadly Arts": {
+  "core": "mupen64plus",
+  "source": "almarsguides.com N64 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Sway / dodge",
+    "tip": "Right stick left or right"
+   }
+  ]
+ },
+ "G.A.S.P!! Fighters' NEXTream": {
+  "core": "mupen64plus",
+  "source": "almarsguides.com (same game as Deadly Arts)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Sway / dodge",
+    "tip": "Right stick left or right"
+   }
+  ]
+ },
+ "Tom and Jerry in Fists of Furry": {
+  "core": "mupen64plus",
+  "source": "Instruction booklet (archive.org Nintendo64Manuals_201812)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Attack",
+    "tip": "Uses your weapon; hold to charge it"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Jump",
+    "tip": "Press again to double jump"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Pick up / catch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Duck",
+    "tip": ""
+   }
+  ]
+ },
+ "Xena - Warrior Princess - The Talisman of Fate": {
+  "core": "mupen64plus",
+  "source": "almarsguides.com N64 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Punches",
+    "tip": "Right stick left = weak, up = strong"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Kicks",
+    "tip": "Right stick down = weak, right = strong"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Crouch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Target",
+    "tip": ""
+   }
+  ]
+ },
+ "Transformers - Beast Wars Transmetals": {
+  "core": "mupen64plus",
+  "source": "GameFAQs N64 FAQ, Controls section",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Weapons",
+    "tip": "Left = strongest, up = bomb, right = gun"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Energon blast",
+    "tip": "Costs energy"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A",
+     "B"
+    ],
+    "action": "Transform",
+    "tip": ""
+   }
+  ]
+ },
+ "Rakugakids": {
+  "core": "mupen64plus",
+  "source": "GameFAQs N64 move list by AdmiralSyrup",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Weak punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Weak kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Stronger attacks",
+    "tip": "Left/up = punch, down/right = kick"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Magic",
+    "tip": "Super combo"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   }
+  ]
+ },
+ "Powerpuff Girls, The - Chemical X-Traction": {
+  "core": "mupen64plus",
+  "source": "Instruction booklet (archive.org)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Punch / throw",
+    "tip": "Also uses weapons"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Jump / fly",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Special move",
+    "tip": "Needs 3 Chemical X vials"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Pick up / block",
+    "tip": "Right stick down = pick up, right = block"
+   }
+  ]
+ },
+ "Battle Arena Toshinden": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list, default controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Weak slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Hard slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Weak kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Roll out",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Roll in",
+    "tip": ""
+   }
+  ]
+ },
+ "Bushido Blade 2": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list, General Moves",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Vertical attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Horizontal attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Change stance",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Hop",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Duck / pick up",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Run",
+    "tip": ""
+   }
+  ]
+ },
+ "Cardinal Syn": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list by CooperTeam",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Horizontal attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Vertical attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Low attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Shove",
+    "tip": "Stand close"
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Run / free move",
+    "tip": "Hold and steer"
+   }
+  ]
+ },
+ "Dead or Alive": {
+  "core": "swanstation",
+  "source": "GameFAQs PS button layout",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Hold",
+    "tip": "{SQUARE} + {CROSS} throws"
+   },
+   {
+    "buttons": [
+     "TRIANGLE",
+     "CROSS"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Hold + punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Hold+punch+kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Punch + kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Hold + kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Destrega": {
+  "core": "swanstation",
+  "source": "GameFAQs PS guide, button assignments",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Quick attack",
+    "tip": "Far away: quick magic"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong attack",
+    "tip": "Far away: power magic"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Sidestep attack",
+    "tip": "Far away: wide magic"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Dash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Block",
+    "tip": ""
+   }
+  ]
+ },
+ "Dragon Ball GT - Final Bout": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list, basic controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Ki blast",
+    "tip": "Uses power bar"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Fly / dash away",
+    "tip": "With up or back"
+   }
+  ]
+ },
+ "Dragon Ball Z - Ultimate Battle 22": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": "Hold to charge ki"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Ki blast",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Fly",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Speed dash left",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Speed dash right",
+    "tip": ""
+   }
+  ]
+ },
+ "Dynasty Warriors": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list (US buttons)",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Horizontal slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Vertical slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Block slashes",
+    "tip": "US version"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Block thrusts",
+    "tip": "US version"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Side step",
+    "tip": "{CROSS} + {CIRCLE}"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Throw",
+    "tip": "{SQUARE} + {TRIANGLE}"
+   }
+  ]
+ },
+ "Ehrgeiz - God Bless the Ring": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list, Basic Controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Run",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "High attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Low attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Special",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Guard",
+    "tip": ""
+   }
+  ]
+ },
+ "Gundam Battle Assault": {
+  "core": "swanstation",
+  "source": "GameFAQs PS guide, basic controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Hard punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1",
+     "R2"
+    ],
+    "action": "Thrusters",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Inuyasha - A Feudal Fairy Tale": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list, Controls",
+  "rows": [
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Weak attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Special attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Counter / guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Dash attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Switch characters",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Team attack",
+    "tip": ""
+   }
+  ]
+ },
+ "King of Fighters '99, The": {
+  "core": "swanstation",
+  "source": "GameFAQs PS combo guide",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Striker",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Knockdown",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Evade",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Rival Schools - United by Fate": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Weak punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Hard punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Weak kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Sidestep",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "L2"
+    ],
+    "action": "Burning Vigor",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Samurai Shodown - Warriors Rage": {
+  "core": "swanstation",
+  "source": "GameFAQs PS character guide",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Weak slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Dodge",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Guard break",
+    "tip": "{SQUARE} + {TRIANGLE}"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Push throw",
+    "tip": "{SQUARE} + {CROSS}"
+   }
+  ]
+ },
+ "Street Fighter Alpha - Warriors' Dreams": {
+  "core": "swanstation",
+  "source": "GameFAQs move list, PlayStation versions",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Tekken": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list; Tekken button notation",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Left punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Right punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Left kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Right kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back guards"
+   }
+  ]
+ },
+ "Wu-Tang - Shaolin Style": {
+  "core": "swanstation",
+  "source": "GameFAQs PS guide, default 3 button setup",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Punch 2",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick 2",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Crouch",
+    "tip": ""
+   }
+  ]
+ },
+ "X-Men - Mutant Academy": {
+  "core": "swanstation",
+  "source": "GameFAQs PS character guide",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Hard punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Counter",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Throw",
+    "tip": ""
+   }
+  ]
+ },
+ "Zero Divide 2 - The Secret Wish": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list",
+  "rows": [
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Kensei - Sacred Fist": {
+  "core": "swanstation",
+  "source": "Instruction booklet (archive.org)",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Catch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Evil Zone": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Attack",
+    "tip": "Add a direction to step in; hold to charge"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Guard",
+    "tip": ""
+   }
+  ]
+ },
+ "Darkstalkers - The Night Warriors": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Darkstalkers 3": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Hard punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Short kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Hard kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Dark Force 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Dark Force 2",
+    "tip": ""
+   }
+  ]
+ },
+ "Soul Blade": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls (Type A)",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Horizontal slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Vertical slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Marvel Super Heroes vs. Street Fighter": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Fighter Maker": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Low attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Mid attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "High attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Guard",
+    "tip": "Hold down for low"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Throw",
+    "tip": "{R1} + {SQUARE}"
+   }
+  ]
+ },
+ "Tobal No. 1": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "High attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Mid attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Low attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Guard",
+    "tip": ""
+   }
+  ]
+ },
+ "Bloody Roar": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Beast transform",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Throw",
+    "tip": "{SQUARE} + {CROSS}"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Rave",
+    "tip": "In beast form"
+   }
+  ]
+ },
+ "Bloody Roar II": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list; almarsguides.com (Bloody Roar layout)",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Beast transform",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "L2"
+    ],
+    "action": "Slant move",
+    "tip": ""
+   }
+  ]
+ },
+ "Fatal Fury - Wild Ambition": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Power-up attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Dodge",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Fierce attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   }
+  ]
+ },
+ "Star Wars - Masters of Teras Kasi": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Left punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Right punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Left kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Right kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "L2"
+    ],
+    "action": "Sidestep",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Draw weapon",
+    "tip": ""
+   }
+  ]
+ },
+ "Zero Divide": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE",
+     "SQUARE"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "BoomBots": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Fire gun",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Homing rocket",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Guided missile",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump / booster",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Kick away missile",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Grab and pummel",
+    "tip": ""
+   }
+  ]
+ },
+ "Robo Pit": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Left arm attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Right arm attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Defend",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Slide",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Special attack",
+    "tip": ""
+   }
+  ]
+ },
+ "Killing Zone": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Jab punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Power punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jab kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Power kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Sidestep",
+    "tip": ""
+   }
+  ]
+ },
+ "Guilty Gear": {
+  "core": "swanstation",
+  "source": "GameFAQs PS FAQ and move list (default buttons)",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Hard slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Pocket Fighter": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list; Japanese booklet",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Special attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Taunt / item",
+    "tip": ""
+   }
+  ]
+ },
+ "Street Fighter EX Plus Alpha": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Street Fighter EX2 Plus": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Street Fighter Alpha 2": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Street Fighter - The Movie": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Street Fighter Collection 2": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Marvel Super Heroes": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Mortal Kombat 3": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "High punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Low punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "High kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Low kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Run",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Tekken 2": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Left punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Right punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Left kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Right kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Left blocks high"
+   }
+  ]
+ },
+ "Psychic Force": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Light attack",
+    "tip": "Blast from range"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Heavy attack",
+    "tip": "Homing blast from range"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Charge",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Dash",
+    "tip": "With a direction"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Grab",
+    "tip": "{SQUARE} + {TRIANGLE} up close"
+   }
+  ]
+ },
+ "King of Fighters '95, The": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list by JCulbert, default settings",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Weak punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Weak kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Samurai Shodown III - Blades of Blood": {
+  "core": "swanstation",
+  "source": "GameFAQs PS guide by JCulbert, default settings",
+  "rows": [
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Weak slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Strong slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Shaolin": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list by Rook",
+  "rows": [
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Guard",
+    "tip": "Add R2 for low attacks"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Multiple attackers",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Low attacks",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Change target",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Change stance",
+    "tip": ""
+   }
+  ]
+ },
+ "Star Gladiator - Episode I - Final Crusade": {
+  "core": "swanstation",
+  "source": "GameFAQs move list, PlayStation buttons",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Vertical slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Horizontal slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Guard",
+    "tip": ""
+   }
+  ]
+ },
+ "Toshinden 4": {
+  "core": "swanstation",
+  "source": "GameFAQs PS FAQ (Toshinden Subaru)",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Weak slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Weak kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Weak special",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Strong special",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "L2"
+    ],
+    "action": "Sidestep",
+    "tip": ""
+   }
+  ]
+ },
+ "X-Men - Children of the Atom": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Dash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Super jump",
+    "tip": ""
+   }
+  ]
+ },
+ "X-Men - Mutant Academy 2": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Counter",
+    "tip": ""
+   }
+  ]
+ },
+ "Vs.": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Special attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Evade",
+    "tip": "Left or right runs"
+   },
+   {
+    "buttons": [
+     "CROSS",
+     "SQUARE"
+    ],
+    "action": "Throw",
+    "tip": "{CROSS} + {SQUARE}"
+   }
+  ]
+ },
+ "Rise 2 - Resurrection": {
+  "core": "swanstation",
+  "source": "psxdatacenter.com PlayStation button list; strength names translated from _FrostByte_'s move list (GameFAQs archive)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Fast punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Mid punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R2"
+    ],
+    "action": "Turbo punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Fast kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Mid kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1",
+     "L2"
+    ],
+    "action": "Turbo kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Capcom Fighting Evolution": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 button mapping",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Hyper Street Fighter II - The Anniversary Edition": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 guide, default settings",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Dragon Ball Z - Budokai 3": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 character guide",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Ki blast",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Punch + guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Punch + kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Punch+kick+guard",
+    "tip": ""
+   }
+  ]
+ },
+ "Fight Club": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 FAQ, controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Lead punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Lead kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Power punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Power kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   }
+  ]
+ },
+ "Fighting Fury": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 move list, basics",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strike",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Throw",
+    "tip": "{SQUARE} + {CROSS}"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Taunt",
+    "tip": "Drains their super bar"
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Hold back to block"
+   }
+  ]
+ },
+ "King of Fighters 2000, The": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 FAQ, controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Striker",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "King of Fighters 2001, The": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Striker",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "King of Fighters '98, The - Ultimate Match": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Both strong",
+    "tip": "Strong punch + kick"
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Both light",
+    "tip": "Light punch + kick"
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "King of Fighters XI, The": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Blown off",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Naruto - Ultimate Ninja 3": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 guide, controls",
+  "rows": [
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Special (Ougi)",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Use items",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Switch items",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Block",
+    "tip": ""
+   }
+  ]
+ },
+ "Naruto Shippuden - Ultimate Ninja 4": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 move list by jygting",
+  "rows": [
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Attack",
+    "tip": "Tap for a combo"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Chakra release",
+    "tip": "Then again for the big jutsu"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Throw weapon",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Down charges chakra"
+   }
+  ]
+ },
+ "Naruto Shippuden - Ultimate Ninja 5": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 move list by jygting",
+  "rows": [
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Attack",
+    "tip": "Tap for a combo"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Chakra release",
+    "tip": "Then again for the big jutsu"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Throw weapon",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Down charges chakra"
+   }
+  ]
+ },
+ "Soulcalibur III": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 move list, battle controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Horizontal",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Vertical",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Both slashes",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Soul charge",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "8 directions"
+   }
+  ]
+ },
+ "Super Dragon Ball Z": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 guide, basic controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Heavy attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Jump / fly",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Dash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Light dash attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Heavy dash attack",
+    "tip": ""
+   }
+  ]
+ },
+ "Tekken 5": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 FAQ, Devil Within basic controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": "Devil Within mode"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Jump",
+    "tip": ""
+   }
+  ]
+ },
+ "Tekken Tag Tournament": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 controller configuration",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Left punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Right punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Left kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Right kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Tag",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Virtua Fighter 4": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 move list, action keys",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE",
+     "CROSS"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "War of the Monsters": {
+  "core": "pcsx2",
+  "source": "GameFAQs PS2 guide, configuration 1",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Weak attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Grab / climb",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Strafe / lock on",
+    "tip": "Both lock on"
+   }
+  ]
+ },
+ "Bloody Roar 4": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Beast",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Guard",
+    "tip": "Toward them throws"
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Step",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Virtua Fighter 4 - Evolution": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls (Type A)",
+  "rows": [
+   {
+    "buttons": [
+     "TRIANGLE",
+     "CROSS"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Punch + guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Punch + kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Kick + guard",
+    "tip": ""
+   }
+  ]
+ },
+ "NeoGeo Battle Coliseum": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Switch partner",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Tactical step",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   }
+  ]
+ },
+ "Godzilla - Save the Earth": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Fierce attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Beam / projectile",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Grab",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Duck / run",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Jump / fly",
+    "tip": ""
+   }
+  ]
+ },
+ "MTV Celebrity Deathmatch": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Alternate attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Special attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick / grapple",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Super move",
+    "tip": ""
+   }
+  ]
+ },
+ "Tekken 4": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Left punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Right punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Left kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Right kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "King of Fighters 2002, The - Challenge to Ultimate Battle": {
+  "core": "pcsx2",
+  "source": "PS2 instruction booklet, KOF 2002/2003",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Emergency evasion",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "MAX activation",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Knock back",
+    "tip": ""
+   }
+  ]
+ },
+ "King of Fighters 2003, The": {
+  "core": "pcsx2",
+  "source": "PS2 instruction booklet, KOF 2002/2003",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Emergency evasion",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "MAX activation",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Knock back",
+    "tip": ""
+   }
+  ]
+ },
+ "King of Fighters 2006, The": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Kick + punch",
+    "tip": "Light kick + strong punch"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Emergency evasion",
+    "tip": "Light punch + light kick"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Blow back",
+    "tip": "Strong punch + strong kick"
+   }
+  ]
+ },
+ "Arcana Heart": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "A attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "B attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "C attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "S attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "A + B",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "A + B + C",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Dragon Ball Z - Infinite World": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Ki blast",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Gather ki",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Rush attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Ki burst",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE",
+     "CROSS"
+    ],
+    "action": "Grab",
+    "tip": "{SQUARE} + {CROSS}"
+   }
+  ]
+ },
+ "Saint Seiya - The Sanctuary": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Low attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "High attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Special",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Dash",
+    "tip": "Hold with forward"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "King of Fighters, The - Neowave": {
+  "core": "pcsx2",
+  "source": "PS2 instruction booklet (PAL), page 3",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Weak punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Weak kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Both weak",
+    "tip": "Weak punch + weak kick"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Both strong",
+    "tip": "Strong punch + strong kick"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Heat mode",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "SNK vs. Capcom - SVC Chaos": {
+  "core": "pcsx2",
+  "source": "PS2 instruction booklet, Japanese release, pages 4 and 9 (archive.org)",
+  "rows": [
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Guard cancel step",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Forward throw",
+    "tip": "Also recovers on landing"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Back throw",
+    "tip": "While guarding: cancel attack"
+   }
+  ]
+ },
+ "All-Star Fighters": {
+  "core": "pcsx2",
+  "source": "Japanese reviews (simplelove.co, gcmatome wiki); which buttons attack is assumed",
+  "rows": [
+   {
+    "buttons": [
+     "STICK",
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE",
+     "TRIANGLE",
+     "CROSS",
+     "CIRCLE"
+    ],
+    "action": "Attacks",
+    "tip": "Four attack buttons"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Impact",
+    "tip": "Time it to boost or defend"
+   }
+  ]
+ },
+ "Guilty Gear XX Accent Core Plus": {
+  "core": "dolphin",
+  "source": "Wii Accent Core instruction booklet, GameCube controller page",
+  "rows": [
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Heavy slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Dust",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Taunt / respect",
+    "tip": "Left or right"
+   },
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Back guards"
+   }
+  ]
+ },
+ "Super Smash Bros. Brawl": {
+  "core": "dolphin",
+  "source": "GameFAQs Wii FAQ, default GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Flick for smash attacks"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Special",
+    "tip": "Add a direction"
+   },
+   {
+    "buttons": [
+     "X",
+     "Y"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Grab",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Shield",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Smash / quick attack",
+    "tip": ""
+   }
+  ]
+ },
+ "Naruto - Clash of Ninja Revolution": {
+  "core": "dolphin",
+  "source": "GameFAQs Wii guide by chaotix_0, GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Tap twice to dash"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Weak attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Strong attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Jutsu",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Sidestep",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Deflect projectiles",
+    "tip": ""
+   }
+  ]
+ },
+ "Naruto - Clash of Ninja Revolution 2": {
+  "core": "dolphin",
+  "source": "GameFAQs Wii guides, GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Taijutsu",
+    "tip": "Punches and kicks; add a direction"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Jutsu",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Throw",
+    "tip": "Also cancels a combo"
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Substitution",
+    "tip": ""
+   }
+  ]
+ },
+ "Naruto Shippuden - Clash of Ninja Revolution 3": {
+  "core": "dolphin",
+  "source": "GameFAQs Wii FAQ, GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Tap twice to dash"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Weak attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Strong attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Jutsu",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Sidestep",
+    "tip": "Also substitution"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Change target / tag",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Deflect kunai",
+    "tip": "Flick it"
+   }
+  ]
+ },
+ "Mortal Kombat - Armageddon": {
+  "core": "dolphin",
+  "source": "StrategyWiki, GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Attack 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Attack 2",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Attack 3",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Attack 4",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Change style",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Teenage Mutant Ninja Turtles - Smash-Up": {
+  "core": "dolphin",
+  "source": "GameFAQs Wii FAQ, default GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Light attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Strong attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Jump",
+    "tip": "Or up on the D-pad"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Ninja power",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Grab",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Tatsunoko vs. Capcom - Ultimate All-Stars": {
+  "core": "dolphin",
+  "source": "alteredgamer.com review and SuperCombo forum archive, GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Light attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X",
+     "A"
+    ],
+    "action": "Medium and heavy",
+    "tip": "Which is which varies by source"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Partner",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   }
+  ]
+ },
+ "Castlevania Judgment": {
+  "core": "dolphin",
+  "source": "Translated: Wii Classic Controller list (GameFAQs archive FAQ 56081) to GameCube buttons; A from Castlevania Wiki",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Normal attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Special / finisher",
+    "tip": "Hold, then attack to charge"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Sub-weapon",
+    "tip": "Hold to charge"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Jump",
+    "tip": "Twice to double jump"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Guard",
+    "tip": "With B: block breaker"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Hyper attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Evade",
+    "tip": ""
+   }
+  ]
+ },
+ "Dragon Ball Z - Budokai Tenkaichi 3": {
+  "core": "dolphin",
+  "source": "Translated: Tenkaichi 3 Classic Controller list (GameFAQs archive FAQs 54978, 55000) mapped with Tenkaichi 2's Classic and GameCube guide (FAQ 46333)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Melee",
+    "tip": "Hold to charge"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Ki blast",
+    "tip": "Hold to charge"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Dash",
+    "tip": "With L: dragon dash"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Charge ki",
+    "tip": "With X or Y: blast attacks"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Fly up",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Fly down",
+    "tip": ""
+   }
+  ]
  }
 }

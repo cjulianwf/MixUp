@@ -646,7 +646,9 @@ FsControls fs_controls_for(const FsGame *game)
   plain.console.rows = plain.rows;
   const FsConsoleTable &console = plain.console;
   const QString core = v.toObject().value("core").toString();
-  if (v.isObject() && (core.isEmpty() || core == game->rom().core))
+  /* A Wii game switched to a Wii controller keeps the plain list: the hints
+   * here are written for the GameCube controller. */
+  if (v.isObject() && (core.isEmpty() || core == game->rom().core) && plain.title != QLatin1String("Wii buttons"))
   {
     FsControls c;
     c.gameSpecific = true;

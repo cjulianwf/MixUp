@@ -364,6 +364,8 @@ void FsWindow::advance()
   updateLabels();
   if (m_inSetup)
     setStatus(QString("Setting up %1\nOne-time setup").arg(next->rom().name));
+  else if (m_testMode)
+    setStatus(QString("Test mode: %1").arg(next->rom().name));
   else if (m_matchMode)
     setStatus(QString("Game %1: %2\nP1  %3  -  %4  P2   (first to %5)")
       .arg(m_match.gamesPlayed + 1).arg(next->rom().name).arg(m_score[0]).arg(m_score[1]).arg(m_match.target));
@@ -456,13 +458,15 @@ void FsWindow::startWhenReleased(int token, int tries)
   m_current->widget()->setFocus();
   QTimer::singleShot(0, this, &FsWindow::fitCore);
   /* The score for a few seconds as the game starts, then out of the way */
-  m_scoreBar->flash(this, m_match, m_current->rom().name, m_match.gamesPlayed + 1);
+  if (!m_testMode)
+    m_scoreBar->flash(this, m_match, m_current->rom().name, m_match.gamesPlayed + 1);
 }
 
 void FsWindow::playMatch(const FsMatch &match)
 {
   m_match = match;
   m_matchMode = true;
+  m_testMode = false;
   m_pool.clear();
   const QStringList picks = match.allPicks();
   for (FsGame *g : m_games)
@@ -500,6 +504,27 @@ void FsWindow::playMatch(const FsMatch &match)
   advance();
 }
 
+void FsWindow::testGame(FsGame *game)
+{
+  m_match = FsMatch();
+  m_match.target = 0; // shown as "Test mode", and never reached
+  m_matchMode = true;
+  m_testMode = true;
+  m_pool = { game };
+  m_host = nullptr;
+  m_round = 0;
+  m_score[0] = m_score[1] = 0;
+  m_current = nullptr;
+  m_setupQueue.clear();
+  m_setupTotal = 0;
+  m_readyToken = -1;
+  const QVector<unsigned> menuOrder = FsPad::instance()->order();
+  if (!menuOrder.isEmpty())
+    m_padOrder = menuOrder;
+  m_startButton->hide();
+  advance();
+}
+
 bool FsWindow::wantsPad() const
 {
   return isVisible() && (m_stack->currentWidget() == m_ready || m_stack->currentWidget() == m_winner);
@@ -526,6 +551,11 @@ void FsWindow::roundWon(int player)
   if (!m_matchMode)
   {
     advance();
+    return;
+  }
+  if (m_testMode)
+  {
+    advance(); // the same game again, ready-up screen first
     return;
   }
   m_match.score[0] = m_score[0];

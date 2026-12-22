@@ -62,6 +62,12 @@ public:
   void refresh();
   /// True while any button on any controller is held down
   bool anyHeld();
+  /// True while `button` is down on `player`'s controller, as last read
+  bool isHeld(int player, int button) const
+  {
+    return player >= 0 && player < m_pads.size() && button >= 0 && button < PressableCount
+      && m_pads[player].held[button];
+  }
 
 signals:
   void pressed(int player, int button);

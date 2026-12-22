@@ -290,6 +290,21 @@ bool FsGame::boot(QString *error)
   if (!m_core->loadCore(m_corePath.toUtf8().constData()))
     return fail("Could not load the emulator core: " + m_corePath);
 
+  /* A checkpoint that froze the emulator last time (see restoreState) is set
+   * aside as <name>.state.froze, so it can't freeze Mix-Up again */
+  if (QFile::exists(statePath() + ".loading"))
+  {
+    QFile::remove(statePath() + ".loading");
+    if (QFile::exists(statePath()))
+    {
+      QFile::remove(statePath() + ".froze");
+      QFile::rename(statePath(), statePath() + ".froze");
+      QFile::remove(statePath() + ".core");
+      emit logMessage("checkpoint froze the emulator the last time it was loaded, so it is set aside "
+                      "(renamed to .state.froze)");
+    }
+  }
+
   /* A checkpoint written by a different core file is thrown away (see coreStamp) */
   if (checkpointsEnabled() && QFile::exists(statePath()))
   {
@@ -568,6 +583,14 @@ bool FsGame::boot(QString *error)
   m_skipRestore = false;
   m_stateResult = 0;
   m_restoreTries = 0;
+  /* From here until handOver, a freeze is blamed on the checkpoint (see
+   * restoreState), whether it comes while the state loads or just before */
+  if (m_restoreState)
+  {
+    QFile marker(statePath() + ".loading");
+    if (marker.open(QIODevice::WriteOnly | QIODevice::Truncate))
+      marker.write(QDateTime::currentDateTime().toString(Qt::ISODate).toUtf8());
+  }
   m_restoreAt = m_rom.core == "flycast"     ? FS_FLYCAST_BOOT_FRAMES :
                 m_rom.core == "swanstation" ? FS_SWANSTATION_BOOT_FRAMES :
                 m_rom.core == "pcsx2"       ? FS_LRPS2_BOOT_FRAMES : FS_DOLPHIN_BOOT_FRAMES;
@@ -661,6 +684,11 @@ void FsGame::shutdown()
   if (!m_core || !m_booted)
     return;
 
+  /* Mix-Up moving on (or closed) before the game was handed over: keep the
+   * checkpoint, unless it had loaded and the game then stopped running */
+  const bool stalledAfterLoad = m_stateResult.load() > 0 && m_frame <= m_warmupStart + 30;
+  if (!stalledAfterLoad)
+    QFile::remove(statePath() + ".loading");
   m_phase = Idle;
   m_core->unloadCore();
   m_booted = false;
@@ -693,7 +721,22 @@ void FsGame::restoreState()
 {
   if (!m_core || !m_booted || m_phase.load() != Restoring)
     return;
+  /* A marker that stays on disk while the checkpoint loads and until the
+   * game is handed over (handOver). If loading the checkpoint freezes the
+   * emulator, and with it Mix-Up, the marker is still there when Mix-Up is
+   * started again, and boot() sets that checkpoint aside instead of loading
+   * it a second time. */
+  {
+    QFile marker(statePath() + ".loading");
+    if (marker.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+      marker.write(QDateTime::currentDateTime().toString(Qt::ISODate).toUtf8());
+      marker.close();
+    }
+  }
   m_stateResult = m_core->unserializeFromFile(statePath()) ? 1 : -1;
+  if (m_stateResult.load() < 0)
+    QFile::remove(statePath() + ".loading");
 }
 
 /* Runs on the emulation thread between frames, where calling the core is
@@ -1670,6 +1713,7 @@ QVector<FsCandidate> FsGame::trueNow(int rule)
 /* Character select has been reached: hand the game over to the players */
 void FsGame::handOver(quint32 frame)
 {
+  QFile::remove(statePath() + ".loading"); /* the checkpoint loaded and the game runs */
   emit logMessage(QString("ready at frame %1 after %2 ms")
     .arg(frame).arg(m_bootTimer.elapsed()));
   releaseInput(m_core->input()->joypads());

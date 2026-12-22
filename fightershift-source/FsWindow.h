@@ -41,6 +41,10 @@ public:
   /// reaches the target. `match` may be one picked up again (resume).
   void playMatch(const FsMatch &match);
   const FsMatch &match() const { return m_match; }
+  /// Test mode: one game, straight to its ready-up screen. Nothing is scored
+  /// or saved, so a match waiting to be resumed stays as it was.
+  void testGame(FsGame *game);
+  bool testing() const { return m_testMode; }
 
   /// A press on Mix-Up's own screens in this window (ready up, match over).
   /// `player` is the controller's FsPad number. False if none is showing.
@@ -106,6 +110,7 @@ private:
   FsMatch m_match;
   QList<FsGame *> m_pool;
   bool m_matchMode = false;
+  bool m_testMode = false;
   int m_readyToken = -1;
   FsReady *m_ready = nullptr;
   FsWinner *m_winner = nullptr;

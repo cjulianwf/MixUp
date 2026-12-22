@@ -1,3 +1,10 @@
+#include <QLineEdit>
+#include <QListWidget>
+#include <QLabel>
+#include <QVBoxLayout>
+#include <QShortcut>
+#include <QKeyEvent>
+#include <functional>
 #include "FsDraft.h"
 #include "FsGameFilter.h"
 #include "FsLibrary.h"
@@ -109,6 +116,121 @@ static void fs_center_on(QWidget *w, QScreen *screen)
 
   w->move(area.center() - QPoint(size.width() / 2, size.height() / 2));
 }
+
+/* The hidden test mode's game list: type to search, Enter or A to open the
+ * game's ready-up screen, Esc or B to leave */
+class FsTestPicker : public QWidget, public FsPadTarget
+{
+public:
+  FsTestPicker(const QList<FsGame *> &games, std::function<void(FsGame *)> play, std::function<void()> leave)
+    : m_games(games), m_play(std::move(play)), m_leave(std::move(leave))
+  {
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(40, 32, 40, 24);
+    layout->setSpacing(12);
+    auto *title = new QLabel("TEST MODE: pick one game to see its ready-up screen and play it. "
+                             "Nothing is scored or saved.");
+    title->setWordWrap(true);
+    m_search = new QLineEdit();
+    m_search->setPlaceholderText("Search games");
+    m_search->setClearButtonEnabled(true);
+    m_list = new QListWidget();
+    for (int i = 0; i < m_games.size(); i++)
+    {
+      auto *item = new QListWidgetItem(QString("%1   (%2)").arg(m_games[i]->rom().name, fs_game_system(m_games[i])));
+      item->setData(Qt::UserRole, i);
+      m_list->addItem(item);
+    }
+    m_list->sortItems();
+    m_list->setCurrentRow(0);
+    auto *help = new QLabel("Enter or A: open    LB / RB: jump 10    Esc or B: back");
+    layout->addWidget(title);
+    layout->addWidget(m_search);
+    layout->addWidget(m_list, 1);
+    layout->addWidget(help);
+    setFocusProxy(m_search);
+    m_search->installEventFilter(this);
+
+    QObject::connect(m_search, &QLineEdit::textChanged, this, [this](const QString &text) {
+      int first = -1;
+      for (int i = 0; i < m_list->count(); i++)
+      {
+        const bool show = m_list->item(i)->text().contains(text.trimmed(), Qt::CaseInsensitive);
+        m_list->item(i)->setHidden(!show);
+        if (show && first < 0)
+          first = i;
+      }
+      m_list->setCurrentRow(first);
+    });
+    QObject::connect(m_list, &QListWidget::itemDoubleClicked, this, [this]() { open(); });
+  }
+
+  bool padPressed(int, int button) override
+  {
+    if (button == FsPad::Up)
+      step(-1);
+    else if (button == FsPad::Down)
+      step(1);
+    else if (button == FsPad::LB || button == FsPad::Left)
+      step(-10);
+    else if (button == FsPad::RB || button == FsPad::Right)
+      step(10);
+    else if (button == FsPad::A || button == FsPad::Start)
+      open();
+    else if (button == FsPad::B)
+      m_leave();
+    else
+      return false;
+    return true;
+  }
+
+protected:
+  bool eventFilter(QObject *watched, QEvent *event) override
+  {
+    if (watched == m_search && event->type() == QEvent::KeyPress)
+    {
+      const int key = static_cast<QKeyEvent *>(event)->key();
+      if (key == Qt::Key_Up || key == Qt::Key_Down)
+        step(key == Qt::Key_Up ? -1 : 1);
+      else if (key == Qt::Key_PageUp || key == Qt::Key_PageDown)
+        step(key == Qt::Key_PageUp ? -10 : 10);
+      else if (key == Qt::Key_Return || key == Qt::Key_Enter)
+        open();
+      else if (key == Qt::Key_Escape)
+        m_leave();
+      else
+        return false;
+      return true;
+    }
+    return QWidget::eventFilter(watched, event);
+  }
+
+private:
+  void step(int by)
+  {
+    QList<int> shown;
+    for (int i = 0; i < m_list->count(); i++)
+      if (!m_list->item(i)->isHidden())
+        shown << i;
+    if (shown.isEmpty())
+      return;
+    const int at = qBound(0, int(shown.indexOf(m_list->currentRow())) + by, int(shown.size()) - 1);
+    m_list->setCurrentRow(shown[at]);
+  }
+
+  void open()
+  {
+    QListWidgetItem *item = m_list->currentItem();
+    if (item && !item->isHidden())
+      m_play(m_games.at(item->data(Qt::UserRole).toInt()));
+  }
+
+  QList<FsGame *> m_games;
+  std::function<void(FsGame *)> m_play;
+  std::function<void()> m_leave;
+  QLineEdit *m_search = nullptr;
+  QListWidget *m_list = nullptr;
+};
 
 int main(int argc, char *argv[])
 {
@@ -277,6 +399,32 @@ int main(int argc, char *argv[])
     play(m);
   });
 
+  /* Hidden test mode: Ctrl+Shift+T, or click both sticks together */
+  auto *picker = new FsTestPicker(window.games(),
+    [&](FsGame *g) {
+      if (!window.isVisible())
+        fs_center_on(&window, tools.screen());
+      window.showMaximized();
+      window.raise();
+      window.activateWindow();
+      window.testGame(g);
+    },
+    [matchStack, newMatch]() {
+      matchStack->setCurrentWidget(newMatch);
+      newMatch->setFocus();
+    });
+  matchStack->addWidget(picker);
+  auto openTest = [&tools, matchStack, picker]() {
+    tools.selectTool(matchStack);
+    matchStack->setCurrentWidget(picker);
+    picker->setFocus();
+  };
+  auto *testKey = new QShortcut(QKeySequence("Ctrl+Shift+T"), &tools);
+  QObject::connect(testKey, &QShortcut::activated, &tools, [&window, openTest]() {
+    if (!window.isVisible())
+      openTest();
+  });
+
   /* Match over */
   QObject::connect(&window, &FsWindow::rematchRequested, &window, [&]() {
     FsMatch m = window.match();
@@ -304,7 +452,14 @@ int main(int argc, char *argv[])
     newMatch->setChoices(m.target, m.pool, m.blind);
   });
   QObject::connect(&window, &FsWindow::menuRequested, newMatch, [&, newMatch]() { backToTools(newMatch); });
-  QObject::connect(&window, &FsWindow::sessionEnded, newMatch, [matchStack, newMatch]() {
+
+  QObject::connect(&window, &FsWindow::sessionEnded, newMatch, [&window, matchStack, newMatch, picker]() {
+    if (window.testing())
+    {
+      matchStack->setCurrentWidget(picker);
+      picker->setFocus();
+      return;
+    }
     matchStack->setCurrentWidget(newMatch);
     newMatch->refresh();
   });
@@ -312,7 +467,7 @@ int main(int argc, char *argv[])
   /* Controllers on Mix-Up's own screens: read only while no game is running */
   FsPad *pads = FsPad::instance();
   QObject::connect(&window, &FsWindow::menusActive, pads, &FsPad::setActive);
-  QObject::connect(pads, &FsPad::pressed, &tools, [&, matchStack, settings](int player, int button) {
+  QObject::connect(pads, &FsPad::pressed, &tools, [&, matchStack, settings, openTest](int player, int button) {
     if (window.wantsPad())
     {
       window.padPressed(player, button);
@@ -320,6 +475,13 @@ int main(int argc, char *argv[])
     }
     if (window.isVisible() || !tools.isVisible())
       return;
+    FsPad *pad = FsPad::instance();
+    if ((button == FsPad::L3 && pad->isHeld(player, FsPad::R3)) ||
+        (button == FsPad::R3 && pad->isHeld(player, FsPad::L3)))
+    {
+      openTest();
+      return;
+    }
     bool used = false;
     QWidget *page = tools.currentTool();
     if (page == matchStack)

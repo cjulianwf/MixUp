@@ -327,7 +327,8 @@ void FsReady::paintEvent(QPaintEvent *)
     const QString s1 = QString("P1  %1").arg(m_match.score[0]);
     const QString dash = "  –  ";
     const QString s2 = QString("%1  P2").arg(m_match.score[1]);
-    const QString tail = QString("     First to %1").arg(m_match.target);
+    const QString tail = m_match.target > 0 ? QString("     First to %1").arg(m_match.target)
+                                             : QString("     Test mode");
     const QFontMetricsF fb(big), fs(body);
     const qreal total = fb.horizontalAdvance(s1) + fb.horizontalAdvance(dash) + fb.horizontalAdvance(s2) +
                         fs.horizontalAdvance(tail);
