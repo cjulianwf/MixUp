@@ -23,11 +23,16 @@ class FsReady : public QWidget, public FsPadTarget
   Q_OBJECT
 
 public:
-  explicit FsReady(QWidget *parent = nullptr);
+  /// `overlay`: a see-through window of its own that shows the same
+  /// controls over a running game while Select is held (showOver())
+  explicit FsReady(QWidget *parent = nullptr, bool overlay = false);
 
   /// `pads[port]`: which controller (FsPad player) is on that port, or -1
   void setGame(FsGame *game, int gameNumber, const FsMatch &match, const int pads[2]);
   bool padPressed(int port, int button) override;
+
+  /// Overlay only: shows over `over`, without taking the focus from the game
+  void showOver(QWidget *over, FsGame *game, int gameNumber, const FsMatch &match, const int pads[2]);
 
 signals:
   void go();
@@ -58,6 +63,7 @@ private:
   QElapsedTimer m_clock;
   bool m_auto = false;
   bool m_done = false;
+  bool m_overlay = false;
 };
 
 /**

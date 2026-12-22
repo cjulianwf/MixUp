@@ -4,6 +4,7 @@
 #include "FsGame.h"
 #include "FsMatch.h"
 
+#include <QTimer>
 #include <QList>
 #include <QVector>
 
@@ -113,6 +114,12 @@ private:
   bool m_testMode = false;
   int m_readyToken = -1;
   FsReady *m_ready = nullptr;
+  /* Hold Select during a game: its controls, over the game */
+  void peekTick();
+  void hidePeek();
+  FsReady *m_peek = nullptr;
+  QTimer m_peekTimer;
+  bool m_selectToGame = false;
   FsWinner *m_winner = nullptr;
   FsScoreBar *m_scoreBar = nullptr;
 

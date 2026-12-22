@@ -62,6 +62,9 @@ public:
   void refresh();
   /// True while any button on any controller is held down
   bool anyHeld();
+  /// True while Select (View, Create, -) is down on any controller. Reads the
+  /// controllers now, so it works during play.
+  bool selectHeld();
   /// True while `button` is down on `player`'s controller, as last read
   bool isHeld(int player, int button) const
   {

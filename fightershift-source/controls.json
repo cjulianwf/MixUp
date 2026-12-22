@@ -7960,7 +7960,7 @@
  },
  "Dragon Ball Z - Budokai Tenkaichi 3": {
   "core": "dolphin",
-  "source": "Translated: Tenkaichi 3 Classic Controller list (GameFAQs archive FAQs 54978, 55000) mapped with Tenkaichi 2's Classic and GameCube guide (FAQ 46333)",
+  "source": "Translated from Tenkaichi 3 Classic Controller lists; shoulder buttons confirmed by in-game testing",
   "rows": [
    {
     "buttons": [
@@ -7995,25 +7995,25 @@
      "B"
     ],
     "action": "Dash",
-    "tip": "With L: dragon dash"
+    "tip": "With Z: dragon dash"
    },
    {
     "buttons": [
-     "L"
+     "Z"
     ],
     "action": "Charge ki",
     "tip": "With X or Y: blast attacks"
    },
    {
     "buttons": [
-     "Z"
+     "R"
     ],
     "action": "Fly up",
     "tip": ""
    },
    {
     "buttons": [
-     "R"
+     "L"
     ],
     "action": "Fly down",
     "tip": ""

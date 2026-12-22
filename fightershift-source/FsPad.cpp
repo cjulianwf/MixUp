@@ -105,6 +105,19 @@ void FsPad::refresh()
   sync();
 }
 
+bool FsPad::selectHeld()
+{
+#if QRETRO_HAVE_SDL3
+  if (!m_sdl)
+    return false;
+  sync();
+  for (const Pad &p : m_pads)
+    if (p.handle && SDL_GetGamepadButton(static_cast<SDL_Gamepad *>(p.handle), SDL_GAMEPAD_BUTTON_BACK))
+      return true;
+#endif
+  return false;
+}
+
 bool FsPad::anyHeld()
 {
   read(false);

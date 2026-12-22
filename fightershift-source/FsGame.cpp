@@ -18,6 +18,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QDateTime>
+#include <QCryptographicHash>
 #include <QRetroAudio.h>
 #include <QRetroOptions.h>
 #include <QWidget>
@@ -305,21 +306,56 @@ bool FsGame::boot(QString *error)
     }
   }
 
-  /* A checkpoint written by a different core file is thrown away (see coreStamp) */
-  if (checkpointsEnabled() && QFile::exists(statePath()))
+  /* Each checkpoint belongs to the core that wrote it (see coreStamp). When
+   * the core changes, the checkpoint is kept aside under that core's id
+   * (<name>.state.core-<id>) instead of being thrown away, and the one kept
+   * for the current core, if any, comes back. So switching between cores
+   * doesn't cost any setups. */
+  if (checkpointsEnabled())
   {
+    const QString current = coreStamp();
+    const QString keptForCurrent = statePath() + ".core-" + current.mid(4, 12);
     QFile stamp(statePath() + ".core");
-    if (stamp.open(QIODevice::ReadOnly))
+    if (QFile::exists(statePath()) && stamp.open(QIODevice::ReadOnly))
     {
       const QString made = QString::fromUtf8(stamp.readAll()).trimmed();
       stamp.close();
-      if (made != coreStamp())
+      /* Builds before this one wrote "<file size> <file time>": the same size
+       * is taken as the same core (copying a core again changes its time) */
+      const bool legacy = !made.startsWith(QLatin1String("md5:"));
+      const bool same = legacy ? made.section(' ', 0, 0) == QString::number(QFileInfo(m_corePath).size())
+                               : made == current;
+      if (same && legacy && stamp.open(QIODevice::WriteOnly | QIODevice::Truncate))
       {
-        QFile::remove(statePath());
-        QFile::remove(statePath() + ".core");
-        emit logMessage("checkpoint was made with a different emulator core: booting the long way, "
-                        "and a new checkpoint is saved at character select");
+        stamp.write(current.toUtf8());
+        stamp.close();
       }
+      else if (!same)
+      {
+        if (legacy)
+        {
+          QFile::remove(statePath());
+          QFile::remove(statePath() + ".core");
+          emit logMessage("checkpoint was made with a different emulator core: booting the long way, "
+                          "and a new checkpoint is saved at character select");
+        }
+        else
+        {
+          const QString keep = statePath() + ".core-" + made.mid(4, 12);
+          QFile::remove(keep);
+          QFile::remove(keep + ".core");
+          QFile::rename(statePath(), keep);
+          QFile::rename(statePath() + ".core", keep + ".core");
+          emit logMessage("checkpoint belongs to another emulator core: kept aside for when that core is back");
+        }
+      }
+    }
+    if (!QFile::exists(statePath()) && QFile::exists(keptForCurrent))
+    {
+      QFile::rename(keptForCurrent, statePath());
+      QFile::remove(statePath() + ".core");
+      QFile::rename(keptForCurrent + ".core", statePath() + ".core");
+      emit logMessage("checkpoint made earlier with this emulator core is back");
     }
   }
 
@@ -777,11 +813,30 @@ void FsGame::applyWiiPorts()
 
 /* Which core made a checkpoint: a save state only loads in the core version
  * that wrote it (a newer Dolphin reads an older state as garbage and the game
- * hangs), so a checkpoint is thrown away when the core file changes. */
+ * hangs). Identified by the core file's contents, so copying the same core in
+ * again keeps its checkpoints. "md5:" and the hash in hex. Hashed once per
+ * file version (size and time), not on every boot. */
 QString FsGame::coreStamp() const
 {
+  static std::mutex cacheLock;
+  static QHash<QString, QString> cache;
   const QFileInfo info(m_corePath);
-  return QString("%1 %2").arg(info.size()).arg(info.lastModified().toSecsSinceEpoch());
+  const QString key = QString("%1|%2|%3").arg(info.absoluteFilePath()).arg(info.size())
+                        .arg(info.lastModified().toMSecsSinceEpoch());
+  {
+    std::lock_guard<std::mutex> guard(cacheLock);
+    const auto it = cache.constFind(key);
+    if (it != cache.constEnd())
+      return it.value();
+  }
+  QCryptographicHash hash(QCryptographicHash::Md5);
+  QFile file(m_corePath);
+  if (file.open(QIODevice::ReadOnly))
+    hash.addData(&file);
+  const QString stamp = "md5:" + QString::fromLatin1(hash.result().toHex());
+  std::lock_guard<std::mutex> guard(cacheLock);
+  cache.insert(key, stamp);
+  return stamp;
 }
 
 void FsGame::saveCheckpoint()

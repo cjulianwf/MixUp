@@ -27,6 +27,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScreen>
+#include <QSettings>
 #include <QRandomGenerator>
 #include <QStackedWidget>
 #include <QTimer>
@@ -127,6 +128,12 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
   m_stack->addWidget(m_winner);
   m_scoreBar = new FsScoreBar(this);
   connect(m_ready, &FsReady::go, this, &FsWindow::startGame);
+  /* mixup.ini [controls] select_to_game=true gives Select back to the games
+   * (the controls still show while it is held) */
+  m_selectToGame = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
+                     .value("controls/select_to_game", false).toBool();
+  m_peekTimer.setInterval(33);
+  connect(&m_peekTimer, &QTimer::timeout, this, &FsWindow::peekTick);
   connect(m_winner, &FsWinner::rematch, this, &FsWindow::rematchRequested);
   connect(m_winner, &FsWinner::newPicks, this, &FsWindow::newPicksRequested);
   connect(m_winner, &FsWinner::changeTarget, this, &FsWindow::changeTargetRequested);
@@ -393,6 +400,8 @@ void FsWindow::advance()
       log.write((line + "\n").toUtf8());
     emit logLine(line);
   }
+  hidePeek();
+  m_peekTimer.start();
   if (!next->boot(&error))
   {
     QMessageBox::warning(this, "Could not start game", error);
@@ -579,6 +588,8 @@ void FsWindow::endMatch()
   FsMatch::clearSaved(m_baseDir);
   m_token++;
   m_scoreBar->dismiss();
+  m_peekTimer.stop();
+  hidePeek();
   m_banner->hide();
   m_setupBar->hide();
   if (m_current)
@@ -598,6 +609,54 @@ void FsWindow::endMatch()
   m_stack->setCurrentWidget(m_winner);
   m_winner->setFocus();
   emit menusActive(true);
+}
+
+/* Runs while a game is up. During play Select belongs to Mix-Up, so showing
+ * the controls doesn't also taunt or open a menu in the game; while a game is
+ * being set up it still reaches the game, whose menus may need it. */
+void FsWindow::peekTick()
+{
+  if (!m_current || !m_current->core())
+  {
+    hidePeek();
+    return;
+  }
+  const bool playing = !m_inSetup &&
+                       (m_current->stage() == FsStagePlay || m_current->stage() == FsStageManual);
+  QRetroInputJoypad *joypads = m_current->core()->input()->joypads();
+  const bool block = playing && !m_selectToGame;
+  for (int port = 0; port < 4; port++)
+  {
+    const bool blocked = joypads[port].buttonRemapMask(RETRO_DEVICE_ID_JOYPAD_SELECT) == 0;
+    if (block != blocked)
+      joypads[port].setButtonRemap(RETRO_DEVICE_ID_JOYPAD_SELECT,
+                                   block ? RETRO_DEVICE_ID_JOYPAD_NONE : RETRO_DEVICE_ID_JOYPAD_SELECT);
+  }
+
+  QWidget *view = m_current->widget();
+  if (!playing || !isVisible() || isMinimized() || !view || m_stack->currentWidget() != view ||
+      !FsPad::instance()->selectHeld())
+  {
+    hidePeek();
+    return;
+  }
+  if (m_peek && m_peek->isVisible())
+    return;
+  if (!m_peek)
+    m_peek = new FsReady(this, true);
+  int pads[2] = { -1, -1 };
+  for (int port = 0; port < 2 && port < m_padOrder.size(); port++)
+    for (int i = 0; i < FsPad::instance()->count(); i++)
+      if (FsPad::instance()->deviceId(i) == m_padOrder[port])
+        pads[port] = i;
+  m_scoreBar->dismiss();
+  m_peek->showOver(view, m_current, m_match.gamesPlayed + 1, m_match, pads);
+}
+
+void FsWindow::hidePeek()
+{
+  if (m_peek && m_peek->isVisible())
+    m_peek->hide();
 }
 
 void FsWindow::onStageChanged(int stage, const QString &text)
@@ -725,6 +784,8 @@ void FsWindow::closeEvent(QCloseEvent *event)
   m_current = nullptr;
   m_matchMode = false;
   m_scoreBar->dismiss();
+  m_peekTimer.stop();
+  hidePeek();
   m_host = nullptr;
   m_inSetup = false;
   m_setupQueue.clear();

@@ -16,11 +16,26 @@
 
 /* ================================================================ ready */
 
-FsReady::FsReady(QWidget *parent)
-  : QWidget(parent)
+FsReady::FsReady(QWidget *parent, bool overlay)
+  : QWidget(parent, overlay ? Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint |
+                                Qt::WindowDoesNotAcceptFocus | Qt::WindowTransparentForInput |
+                                Qt::NoDropShadowWindowHint
+                            : Qt::WindowFlags())
+  , m_overlay(overlay)
 {
-  setFocusPolicy(Qt::StrongFocus);
-  setAttribute(Qt::WA_OpaquePaintEvent);
+  if (overlay)
+  {
+    /* The game draws in a native window, so only another window can go
+     * over it (as the score bar does) */
+    setAttribute(Qt::WA_TranslucentBackground);
+    setAttribute(Qt::WA_ShowWithoutActivating);
+    setFocusPolicy(Qt::NoFocus);
+  }
+  else
+  {
+    setFocusPolicy(Qt::StrongFocus);
+    setAttribute(Qt::WA_OpaquePaintEvent);
+  }
   for (int i = 0; i < 2; i++)
   {
     m_art[i] = new FsControllerArt(this);
@@ -60,7 +75,8 @@ void FsReady::setGame(FsGame *game, int number, const FsMatch &match, const int 
     for (int b : r.buttons)
       if (!lit.contains(b))
         lit << b;
-  const bool show = fs_setting_show_controls();
+  /* Holding Select asks for the controls, whatever the ready-up setting */
+  const bool show = m_overlay || fs_setting_show_controls();
   for (int i = 0; i < 2; i++)
   {
     m_art[i]->setKind(kindFor(i));
@@ -72,9 +88,23 @@ void FsReady::setGame(FsGame *game, int number, const FsMatch &match, const int 
   m_hints->setHints({ { FsPad::A, "Ready" }, { FsPad::Start, "Start now" } });
   m_hints->setRightText("F5 / F6: score by hand   ·   F11: full screen");
   m_clock.start();
-  m_tick.start();
+  if (m_overlay)
+  {
+    m_auto = false;
+    m_hints->hide();
+  }
+  else
+    m_tick.start();
   layoutArt();
   update();
+}
+
+void FsReady::showOver(QWidget *over, FsGame *game, int number, const FsMatch &match, const int pads[2])
+{
+  setGeometry(QRect(over->mapToGlobal(QPoint(0, 0)), over->size()));
+  setGame(game, number, match, pads);
+  show();
+  raise();
 }
 
 void FsReady::hideEvent(QHideEvent *e)
@@ -197,7 +227,11 @@ void FsReady::paintPanel(QPainter &p, const QRectF &r, int port)
 
   /* Ready state */
   const QRectF badge(r.right() - 150, r.top() + 16, 132, 36);
-  if (ready)
+  if (m_overlay)
+  {
+    /* no ready badge over a running game */
+  }
+  else if (ready)
   {
     fs_draw_panel(p, badge, t.good, t.good);
     p.setFont(t.body(15, QFont::ExtraBold));
@@ -213,7 +247,7 @@ void FsReady::paintPanel(QPainter &p, const QRectF &r, int port)
     p.drawText(badge.adjusted(44, 0, 0, 0), Qt::AlignVCenter | Qt::AlignLeft, "when ready");
   }
 
-  if (!fs_setting_show_controls())
+  if (!m_overlay && !fs_setting_show_controls())
   {
     p.setFont(t.body(18, QFont::DemiBold));
     p.setPen(t.muted);
@@ -300,8 +334,11 @@ void FsReady::paintEvent(QPaintEvent *)
   const FsTheme &t = fs_theme();
   QPainter p(this);
   p.setRenderHint(QPainter::Antialiasing);
-  p.fillRect(rect(), t.bg);
-  if (t.glow)
+  QColor back = t.bg;
+  if (m_overlay)
+    back.setAlpha(140); /* the game stays visible behind */
+  p.fillRect(rect(), back);
+  if (t.glow && !m_overlay)
   {
     p.setPen(QColor(255, 255, 255, 7));
     for (int y = 0; y < height(); y += 4)
@@ -310,6 +347,21 @@ void FsReady::paintEvent(QPaintEvent *)
   if (!m_game)
     return;
   const qreal w = width();
+
+  if (m_overlay)
+  {
+    fs_draw_display(p, QRectF(20, 44, w - 40, 70), Qt::AlignCenter, m_game->rom().name, 48, t.text);
+    p.save();
+    p.setOpacity(0.86);
+    paintPanel(p, m_panel[0], 0);
+    paintPanel(p, m_panel[1], 1);
+    p.restore();
+    p.setFont(t.body(15, QFont::DemiBold));
+    p.setPen(t.text);
+    p.drawText(QRectF(0, m_panel[0].bottom() + 18, w, 24), Qt::AlignCenter,
+               QString("Let go of %1 to go back to the game").arg(fs_button_name(FsPad::Back, kindFor(0))));
+    return;
+  }
 
   /* Game N · system */
   QFont captionFont = t.body(13, QFont::Bold);
