@@ -1,4 +1,5 @@
 #include "FsGame.h"
+#include "FsThreadLoad.h"
 
 #include "FsCatalog.h"
 #include "FsLibrary.h"
@@ -572,6 +573,14 @@ bool FsGame::boot(QString *error)
                 m_rom.core == "pcsx2"       ? FS_LRPS2_BOOT_FRAMES : FS_DOLPHIN_BOOT_FRAMES;
   m_bootTimer.start();
   emit logMessage(QString("boot %1: %2").arg(m_rom.name, m_restoreState ? "from checkpoint" : "full boot"));
+  {
+    /* Which core file this is, so a log shows plainly whether it is the
+     * Dolphin core from derailleur or another build */
+    const QFileInfo coreFile(m_corePath);
+    emit logMessage(QString("core: %1 (%2 bytes, file date %3)")
+                      .arg(coreFile.fileName()).arg(coreFile.size())
+                      .arg(coreFile.lastModified().toString("yyyy-MM-dd HH:mm")));
+  }
 
   /* Controls for this game, set on every boot for all four ports:
    * - GameCube and Wii: Dolphin gives the GameCube's A to the pad's right face
@@ -2010,6 +2019,7 @@ void FsGame::onFrame()
     if (m_speedFrame == 0 || !m_speedTimer.isValid())
     {
       m_speedTimer.start();
+      fs_thread_load_report(true);
       m_speedFrame = frame ? frame : 1;
     }
     else if (m_speedTimer.elapsed() >= 10000)
@@ -2029,6 +2039,16 @@ void FsGame::onFrame()
         emit logMessage(QString("speed: %1 frames per second (per frame: emulator %2 ms, showing the picture %3 ms)%4")
                           .arg(fps, 0, 'f', 1).arg(runMs, 0, 'f', 1).arg(presentMs, 0, 'f', 1)
                           .arg(coreLogs > 100 ? QString("; the emulator sent %1 log messages").arg(coreLogs) : QString()));
+        /* Which thread is the bottleneck when a Dolphin game is slow: Dolphin's
+         * "CPU thread" near 100% means the emulated processor is the limit,
+         * Mix-Up's emulator loop near 100% (with the CPU thread lower) means
+         * the graphics are. */
+        if (m_rom.core == QLatin1String("dolphin"))
+        {
+          const QString load = fs_thread_load_report();
+          if (!load.isEmpty())
+            emit logMessage("speed: " + load);
+        }
       }
 
       /* A Dolphin game that stays below full speed while it is played gets
