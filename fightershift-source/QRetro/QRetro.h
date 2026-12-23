@@ -350,6 +350,37 @@ public:
     *runMs = n ? run / 1e6 / n : 0.0;
     *presentMs = n ? present / 1e6 / n : 0.0;
   }
+
+  /* One frame that came late: more than HITCH_MS after the frame before it.
+   * shaders / shaderMs: OpenGL programs the core built during that frame. */
+  struct Hitch
+  {
+    qint64 endNs = 0;
+    float gapMs = 0, runMs = 0, presentMs = 0, shaderMs = 0;
+    unsigned shaders = 0;
+  };
+  static constexpr int HITCH_MS = 20;
+  static constexpr int HITCH_KEEP = 12;
+  struct Hitches
+  {
+    Hitch kept[HITCH_KEEP]; // the first ones, in order
+    unsigned count = 0;     // all of them, kept or not
+    unsigned withShaders = 0;
+    unsigned shaders = 0;   // programs built in all frames, late or not
+    float longestMs = 0;
+    qint64 nowNs = 0;       // the clock Hitch::endNs is on, at the call
+  };
+  /**
+   * The late frames since the last call, at normal speed only. Call it from
+   * the timing thread (frameBegin / frameEnd), which also fills it in.
+   */
+  Hitches takeHitches()
+  {
+    Hitches h = m_Hitches;
+    h.nowNs = m_Stats.clock.nsecsElapsed();
+    m_Hitches = Hitches();
+    return h;
+  }
   void setFastForwarding(bool enabled);
 
   /**
@@ -892,6 +923,8 @@ private:
     bool loggedRefresh = false;
   };
   FrameStats m_Stats;
+  Hitches m_Hitches;         // timing thread only
+  qint64 m_LastFrameEndNs = 0; // 0: the next frame has nothing to compare with
   std::atomic<unsigned> m_TimesFrames{ 0 };
   std::atomic<qint64> m_TimesRunNs{ 0 };
   std::atomic<qint64> m_TimesPresentNs{ 0 };

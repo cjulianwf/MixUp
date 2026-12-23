@@ -1,5 +1,7 @@
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstring>
 #include <memory>
 #include <vector>
 
@@ -134,6 +136,78 @@ long long unsigned QRetro::glGetCurrentFramebuffer(void)
 #endif
 }
 
+#if QRETRO_HAVE_OPENGL
+/* Counts and times the OpenGL programs a core builds, for takeHitches(). The
+ * core is handed these in place of the driver's functions, which they call.
+ * Drivers often finish the work only when asked for the result, so the time
+ * spent asking (GL_LINK_STATUS) counts too. */
+namespace
+{
+std::atomic<unsigned> s_shaderCount{ 0 };
+std::atomic<qint64> s_shaderNs{ 0 };
+std::atomic<void(QOPENGLF_APIENTRYP)(GLuint)> s_realCompile{ nullptr };
+std::atomic<void(QOPENGLF_APIENTRYP)(GLuint)> s_realLink{ nullptr };
+std::atomic<void(QOPENGLF_APIENTRYP)(GLuint, GLenum, GLint *)> s_realGetProgram{ nullptr };
+
+struct ShaderTimer
+{
+  std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+  ~ShaderTimer()
+  {
+    s_shaderNs += std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::steady_clock::now() - start).count();
+  }
+};
+
+void QOPENGLF_APIENTRY timedCompileShader(GLuint shader)
+{
+  ShaderTimer timer;
+  s_realCompile.load()(shader);
+}
+
+void QOPENGLF_APIENTRY timedLinkProgram(GLuint program)
+{
+  ShaderTimer timer;
+  s_shaderCount++;
+  s_realLink.load()(program);
+}
+
+void QOPENGLF_APIENTRY timedGetProgramiv(GLuint program, GLenum name, GLint *value)
+{
+  if (name != 0x8B82 /* GL_LINK_STATUS */)
+  {
+    s_realGetProgram.load()(program, name, value);
+    return;
+  }
+  ShaderTimer timer;
+  s_realGetProgram.load()(program, name, value);
+}
+
+/* The timed version of a driver function, or the function itself */
+void *timedShaderFunction(const char *symbol, void *real)
+{
+  if (!real || !symbol)
+    return real;
+  if (!std::strcmp(symbol, "glCompileShader"))
+  {
+    s_realCompile = reinterpret_cast<void(QOPENGLF_APIENTRYP)(GLuint)>(real);
+    return reinterpret_cast<void *>(&timedCompileShader);
+  }
+  if (!std::strcmp(symbol, "glLinkProgram"))
+  {
+    s_realLink = reinterpret_cast<void(QOPENGLF_APIENTRYP)(GLuint)>(real);
+    return reinterpret_cast<void *>(&timedLinkProgram);
+  }
+  if (!std::strcmp(symbol, "glGetProgramiv"))
+  {
+    s_realGetProgram = reinterpret_cast<void(QOPENGLF_APIENTRYP)(GLuint, GLenum, GLint *)>(real);
+    return reinterpret_cast<void *>(&timedGetProgramiv);
+  }
+  return real;
+}
+} // namespace
+#endif
+
 void *QRetro::glGetProcAddress(QThread *caller, const char *symbol)
 {
 #if QRETRO_HAVE_OPENGL
@@ -145,7 +219,7 @@ void *QRetro::glGetProcAddress(QThread *caller, const char *symbol)
 
     ptr = reinterpret_cast<void *>(m_OpenGlContextCore->getProcAddress(symbol));
 
-    return ptr;
+    return timedShaderFunction(symbol, ptr);
   }
 #else
   Q_UNUSED(caller)
@@ -1291,6 +1365,44 @@ void QRetro::frameFinished(void)
   m_TimesRunNs += run_ns - s.presentNs;
   m_TimesPresentNs += s.presentNs;
 
+  /* Late frames for takeHitches(): only numbers are kept here, nothing is
+   * written, so it costs the frame next to nothing */
+  {
+    unsigned shaders = 0;
+    qint64 shaderNs = 0;
+#if QRETRO_HAVE_OPENGL
+    shaders = s_shaderCount.exchange(0);
+    shaderNs = s_shaderNs.exchange(0);
+#endif
+    if (m_FastForwarding)
+      m_LastFrameEndNs = 0;
+    else
+    {
+      const float gap = m_LastFrameEndNs ? (now - m_LastFrameEndNs) / 1e6f : 0.0f;
+
+      m_Hitches.shaders += shaders;
+      if (gap > m_Hitches.longestMs)
+        m_Hitches.longestMs = gap;
+      if (gap > HITCH_MS)
+      {
+        if (m_Hitches.count < HITCH_KEEP)
+        {
+          Hitch &h = m_Hitches.kept[m_Hitches.count];
+          h.endNs = now;
+          h.gapMs = gap;
+          h.runMs = (run_ns - s.presentNs) / 1e6f;
+          h.presentMs = s.presentNs / 1e6f;
+          h.shaders = shaders;
+          h.shaderMs = shaderNs / 1e6f;
+        }
+        m_Hitches.count++;
+        if (shaders)
+          m_Hitches.withShaders++;
+      }
+      m_LastFrameEndNs = now;
+    }
+  }
+
   if (m_FastForwarding || m_TimingMode != VSync)
     return;
   if (hz < 10.0 || hz > 1000.0)
@@ -1536,6 +1648,7 @@ void QRetro::timing()
     if (wasPaused)
     {
       wasPaused = false;
+      m_LastFrameEndNs = 0; /* the pause itself isn't a late frame */
       if (m_Audio)
         m_Audio->start();
     }

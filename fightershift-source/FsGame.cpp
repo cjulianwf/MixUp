@@ -514,6 +514,17 @@ bool FsGame::boot(QString *error)
     /* The core's own default (derailleur leaves it alone). Set every boot because
      * an earlier test build turned it on for Clash of Ninja and options persist. */
     m_core->options()->setOptionValue("dolphin_efb_access_enable", "disabled");
+    /* How Dolphin builds the shaders a game needs. 0 = build each one the first
+     * time it is drawn, while the game waits (the core's default, and what
+     * Mix-Up has always run); 2 = draw with a slow all-purpose shader while the
+     * right one is built in the background. Mode 2 needs a core that can open
+     * a second OpenGL context: the log line "Failed to create shared context
+     * for shader compiling" means it can't, and then it builds them while the
+     * game waits as well. Set every boot, because options persist and a test
+     * value would otherwise stay on for every game. To compare for one game:
+     * mixup.ini [dolphin-<game key>] dolphin_shader_compilation_mode=2 */
+    m_core->options()->setOptionValue("dolphin_shader_compilation_mode", "0");
+    m_core->options()->setOptionValue("dolphin_wait_for_shaders", "disabled");
     /* Full emulated processor speed unless test mode changes it live (F4).
      * Set every boot because options persist between games. */
     m_core->options()->setOptionValue("dolphin_cpu_clock_rate", "1.00");
@@ -2209,6 +2220,7 @@ void FsGame::onFrame()
     {
       m_speedTimer.start();
       fs_thread_load_report(true);
+      m_core->takeHitches(); /* start from nothing: loading doesn't count */
       m_speedFrame = frame ? frame : 1;
     }
     else if (m_speedTimer.elapsed() >= 10000)
@@ -2229,6 +2241,29 @@ void FsGame::onFrame()
                           .arg(fps, 0, 'f', 1).arg(runMs, 0, 'f', 1).arg(presentMs, 0, 'f', 1)
                           .arg(isDolphin() ? QString("; emulated processor %1%").arg(m_cpuClock) : QString())
                           .arg(coreLogs > 100 ? QString("; the emulator sent %1 log messages").arg(coreLogs) : QString()));
+        /* Single late frames, which the average above hides. Collected in
+         * memory and written here, once per 10 seconds. */
+        const QRetro::Hitches late = m_core->takeHitches();
+        if (late.count || late.shaders)
+        {
+          const QTime clock = QTime::currentTime();
+          QStringList parts;
+          for (unsigned i = 0; i < qMin<unsigned>(late.count, QRetro::HITCH_KEEP); i++)
+          {
+            const QRetro::Hitch &h = late.kept[i];
+            parts << QString("%1 %2 ms (emulator %3, picture %4%5)")
+                       .arg(clock.addMSecs(-static_cast<int>((late.nowNs - h.endNs) / 1000000)).toString("hh:mm:ss.zzz"))
+                       .arg(h.gapMs, 0, 'f', 1).arg(h.runMs, 0, 'f', 1).arg(h.presentMs, 0, 'f', 1)
+                       .arg(h.shaders ? QString(", %1 shaders built in %2 ms").arg(h.shaders).arg(h.shaderMs, 0, 'f', 1)
+                                      : QString());
+          }
+          if (late.count > QRetro::HITCH_KEEP)
+            parts << QString("and %1 more").arg(late.count - QRetro::HITCH_KEEP);
+          emit logMessage(QString("hitches: %1 frames over %2 ms, %3 of them while building shaders; longest %4 ms; %5 shaders built in all%6")
+                            .arg(late.count).arg(QRetro::HITCH_MS).arg(late.withShaders)
+                            .arg(late.longestMs, 0, 'f', 1).arg(late.shaders)
+                            .arg(parts.isEmpty() ? QString() : ": " + parts.join("; ")));
+        }
         /* Which thread is the bottleneck when a Dolphin game is slow: Dolphin's
          * "CPU thread" near 100% means the emulated processor is the limit,
          * Mix-Up's emulator loop near 100% (with the CPU thread lower) means
