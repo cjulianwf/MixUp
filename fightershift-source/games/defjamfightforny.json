@@ -1,36 +1,61 @@
 {
  "fixed": {
-  "source": "Dolphin GameSettings GNWE69: health floats P1 0x803F1494 (cap 0x803F149C), P2 0x803F278C (cap 0x803F2794); KO = health at 0 for 12 s (danger zone refills within 6 s, measured)",
+  "source": "EXPERIMENTAL, not proven by test fights yet. The game's own result record (GNWE69): 0x803F6C24 who won / lost, 0x803F6C26 how (1 = fight over, 8 = submission). Read from the game's code and one recorded fight that P1 lost by submission. One-on-one fights only",
   "core": "dolphin",
   "p1_lost": [
    {
-    "addr": "0x803f1494",
-    "type": "f32",
-    "op": "<=",
-    "value": 0
+    "addr": "0x803f6c26",
+    "type": "u16",
+    "mask": "0x1",
+    "op": "==",
+    "value": 1
+   },
+   {
+    "addr": "0x803f6c24",
+    "type": "u16",
+    "mask": "0x33",
+    "op": "==",
+    "value": "0x12"
    }
   ],
   "p2_lost": [
    {
-    "addr": "0x803f278c",
-    "type": "f32",
-    "op": "<=",
-    "value": 0
+    "addr": "0x803f6c26",
+    "type": "u16",
+    "mask": "0x1",
+    "op": "==",
+    "value": 1
+   },
+   {
+    "addr": "0x803f6c24",
+    "type": "u16",
+    "mask": "0x33",
+    "op": "==",
+    "value": "0x21"
    }
   ],
   "also_log": [
    {
-    "addr": "0x803f149c",
-    "type": "f32",
-    "name": "P1 health cap"
+    "addr": "0x803f6c14",
+    "type": "u32",
+    "name": "results"
    },
    {
-    "addr": "0x803f2794",
+    "addr": "0x803f6c26",
+    "type": "u16",
+    "name": "result type"
+   },
+   {
+    "addr": "0x803f1494",
     "type": "f32",
-    "name": "P2 health cap"
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x803f278c",
+    "type": "f32",
+    "name": "P2 health"
    }
   ],
-  "hold_seconds": 12,
   "dual_core": true,
   "fastmem": true
  }
