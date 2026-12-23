@@ -2129,11 +2129,12 @@ void FsGame::onFrame()
   if (m_wiiPortDevice)
     applyWiiPorts();
 
-  /* A processor core each for Dolphin's two busy threads. The CPU thread
-   * starts during the first frames, so look about once a second. */
-  if (m_rom.core == QLatin1String("dolphin") && frame % 60 == 30)
+  /* A processor core each for the busy threads of Dolphin (two) and LRPS2
+   * (three). They start during the first frames, so look about once a second. */
+  const bool dolphinCore = m_rom.core == QLatin1String("dolphin");
+  if ((dolphinCore || m_rom.core == QLatin1String("pcsx2")) && frame % 60 == 30)
   {
-    const QString placed = fs_place_threads();
+    const QString placed = fs_place_threads(dolphinCore);
     if (!placed.isEmpty())
       emit logMessage(placed);
   }
@@ -2232,7 +2233,7 @@ void FsGame::onFrame()
          * "CPU thread" near 100% means the emulated processor is the limit,
          * Mix-Up's emulator loop near 100% (with the CPU thread lower) means
          * the graphics are. */
-        if (m_rom.core == QLatin1String("dolphin"))
+        if (m_rom.core == QLatin1String("dolphin") || m_rom.core == QLatin1String("pcsx2"))
         {
           const QString load = fs_thread_load_report();
           if (!load.isEmpty())

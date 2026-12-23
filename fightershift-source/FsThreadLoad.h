@@ -17,7 +17,10 @@ QString fs_thread_load_report(bool reset = false);
  * about 45 fps on a six core processor. This gives each of them a physical core
  * of its own. Call it from the emulator loop about once a second: it does the
  * work once per game start, then only checks that the thread is still there.
- * Returns a line for mixup.log when there is something to say. Windows only. */
-QString fs_place_threads();
+ * Returns a line for mixup.log when there is something to say. Windows only.
+ * named: the other thread is Dolphin's, which has a name. LRPS2 (PlayStation 2)
+ * has two and names neither, so with false the core's two busiest threads are
+ * found by measuring them for a few seconds. */
+QString fs_place_threads(bool named);
 
 #endif

@@ -236,7 +236,9 @@ about 60 frames per second is full speed.
 
 GameCube and Wii games keep two threads busy. Mix-Up gives each one a processor
 core of its own, because Windows sometimes prefers the same core for both, which
-slowed Def Jam to about 45 frames per second. `mixup.log` has a `threads:` line
+slowed Def Jam to about 45 frames per second. PlayStation 2 games keep three
+threads busy, and each gets its own core in the same way a few seconds after the
+game starts. `mixup.log` has a `threads:` line
 at each game start. To leave the choice to Windows, put `thread_placement=off`
 under `[performance]` in `mixup.ini`.
 
