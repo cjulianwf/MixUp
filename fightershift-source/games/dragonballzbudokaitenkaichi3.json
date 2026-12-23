@@ -1,25 +1,60 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 34675 (Budokai Tenkaichi 3): battle state 0x803d0ffb bit0 = P1 win, bit1 = P2 win",
+  "source": "the game's own result block, read from its code on the USA Rev 1 disc: winner word 0x803d05f8 (1 = P1 won, 2 = P2 won, 4 = draw), reason 0x803d05fc (1 = KO, 2 = time up, 4 = ring out). Same layout as the Tenkaichi3Decomp project (BattleResult); same values as Vega's Gecko codes (customoutcome)",
   "core": "dolphin",
   "p1_lost": [
    {
-    "addr": "0x803d0ffb",
+    "addr": "0x80000000",
+    "type": "u32",
+    "op": "==",
+    "value": "0x52445345"
+   },
+   {
+    "addr": "0x80000007",
     "type": "u8",
-    "mask": "0x02",
-    "op": "!=",
-    "value": 0
+    "op": "==",
+    "value": 1
+   },
+   {
+    "addr": "0x803d05f8",
+    "type": "u32",
+    "mask": "0x1f",
+    "op": "==",
+    "value": 2
    }
   ],
   "p2_lost": [
    {
-    "addr": "0x803d0ffb",
+    "addr": "0x80000000",
+    "type": "u32",
+    "op": "==",
+    "value": "0x52445345"
+   },
+   {
+    "addr": "0x80000007",
     "type": "u8",
-    "mask": "0x01",
-    "op": "!=",
-    "value": 0
+    "op": "==",
+    "value": 1
+   },
+   {
+    "addr": "0x803d05f8",
+    "type": "u32",
+    "mask": "0x1f",
+    "op": "==",
+    "value": 1
    }
   ],
-  "also_log": []
+  "also_log": [
+   {
+    "addr": "0x803d05f8",
+    "type": "u32",
+    "name": "winner"
+   },
+   {
+    "addr": "0x803d05fc",
+    "type": "u32",
+    "name": "reason (1 KO, 2 time up, 4 ring out)"
+   }
+  ]
  }
 }
