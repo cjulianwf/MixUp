@@ -258,6 +258,7 @@ bool FsGame::boot(QString *error)
     shutdown();
 
   /* Reset everything the timing thread uses before it starts running */
+  m_bootCount++;
   m_frame = 0;
   m_playStart = 0;
   m_noSampleUntil = 0;
@@ -483,6 +484,11 @@ bool FsGame::boot(QString *error)
     /* The core's own default (derailleur leaves it alone). Set every boot because
      * an earlier test build turned it on for Clash of Ninja and options persist. */
     m_core->options()->setOptionValue("dolphin_efb_access_enable", "disabled");
+    /* Full emulated processor speed unless test mode changes it live (F4).
+     * Set every boot because options persist between games. */
+    m_core->options()->setOptionValue("dolphin_cpu_clock_rate", "1.00");
+    m_cpuClock = 100;
+    m_cpuClockRequested = 0;
     emit logMessage(QString("dolphin: fastmem %1").arg(fastmem ? "on" : "off"));
     /* For testing: mixup.ini [dolphin-<game key>] dolphin_* = value sets any core
      * option for that game, e.g. [dolphin-narutoclashofninja2] dolphin_bbox_enabled=enabled */
@@ -2071,6 +2077,24 @@ void FsGame::onFrame()
   if (m_wiiPortDevice)
     applyWiiPorts();
 
+  /* Test mode, F4: change the emulated processor's speed in the middle of a
+   * fight, so one fight compares speeds. The core reads the option at the
+   * start of its next frame (retro_run, "dolphin_cpu_clock_rate" ->
+   * Config::MAIN_OVERCLOCK) and Dolphin's timing picks it up from its next
+   * event (CoreTimingManager::RefreshConfig). The speed reading starts over,
+   * so no reading mixes two speeds. */
+  if (const int clock = m_cpuClockRequested.exchange(0))
+  {
+    if (isDolphin() && clock != m_cpuClock)
+    {
+      m_cpuClock = clock;
+      m_core->options()->setOptionValue("dolphin_cpu_clock_rate",
+                                        QString::number(clock / 100.0, 'f', 2).toUtf8().constData());
+      m_speedFrame = 0;
+      emit logMessage(QString("dolphin: emulated processor speed set to %1% (test mode, F4)").arg(clock));
+    }
+  }
+
   /* LRPS2 and SwanStation make their RAM while the game boots (LRPS2 on its
    * own thread), after QRetro first asks where it is: ask again */
   if ((m_rom.core == QLatin1String("pcsx2") || m_rom.core == QLatin1String("swanstation")) &&
@@ -2139,8 +2163,9 @@ void FsGame::onFrame()
         unsigned frames = 0;
         m_core->takeFrameTimes(&runMs, &presentMs, &frames);
         const int coreLogs = m_coreLogCount.exchange(0);
-        emit logMessage(QString("speed: %1 frames per second (per frame: emulator %2 ms, showing the picture %3 ms)%4")
+        emit logMessage(QString("speed: %1 frames per second (per frame: emulator %2 ms, showing the picture %3 ms)%4%5")
                           .arg(fps, 0, 'f', 1).arg(runMs, 0, 'f', 1).arg(presentMs, 0, 'f', 1)
+                          .arg(isDolphin() ? QString("; emulated processor %1%").arg(m_cpuClock) : QString())
                           .arg(coreLogs > 100 ? QString("; the emulator sent %1 log messages").arg(coreLogs) : QString()));
         /* Which thread is the bottleneck when a Dolphin game is slow: Dolphin's
          * "CPU thread" near 100% means the emulated processor is the limit,

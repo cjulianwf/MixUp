@@ -144,7 +144,12 @@ public:
     m_list->sortItems();
     m_list->setCurrentRow(0);
     auto *help = new QLabel("Enter or A: open    LB / RB: jump 10    Esc or B: back");
+    m_note = new QLabel();
+    m_note->setWordWrap(true);
+    m_note->setStyleSheet("font-weight: bold;");
+    m_note->hide();
     layout->addWidget(title);
+    layout->addWidget(m_note);
     layout->addWidget(m_search);
     layout->addWidget(m_list, 1);
     layout->addWidget(help);
@@ -163,6 +168,13 @@ public:
       m_list->setCurrentRow(first);
     });
     QObject::connect(m_list, &QListWidget::itemDoubleClicked, this, [this]() { open(); });
+  }
+
+  /// How the last test went, above the list
+  void setNote(const QString &note)
+  {
+    m_note->setText(note);
+    m_note->setVisible(!note.isEmpty());
   }
 
   bool padPressed(int, int button) override
@@ -229,6 +241,7 @@ private:
   std::function<void(FsGame *)> m_play;
   std::function<void()> m_leave;
   QLineEdit *m_search = nullptr;
+  QLabel *m_note = nullptr;
   QListWidget *m_list = nullptr;
 };
 
@@ -456,6 +469,7 @@ int main(int argc, char *argv[])
   QObject::connect(&window, &FsWindow::sessionEnded, newMatch, [&window, matchStack, newMatch, picker]() {
     if (window.testing())
     {
+      picker->setNote(window.testNote());
       matchStack->setCurrentWidget(picker);
       picker->setFocus();
       return;

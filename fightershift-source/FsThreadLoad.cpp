@@ -10,7 +10,9 @@
 #include <windows.h>
 #include <tlhelp32.h>
 
+#include <QDir>
 #include <QHash>
+#include <QSettings>
 #include <QList>
 #include <QPair>
 #include <QStringList>
@@ -286,6 +288,163 @@ static QString fs_prof_report(const QList<QPair<DWORD, QString>> &watch)
   return QString("where the time went: %1").arg(parts.join("; "));
 }
 
+/* ---- Processor clock, Windows power plan, power throttling ----------------
+ * The same fight runs anywhere from about 42 to 59 fps, so each speed line
+ * also says how fast the processor was really running. Windows' own counter
+ * "% Processor Performance" (what Task Manager's "Speed" uses) times the
+ * nominal "Processor Frequency" gives each logical processor's actual clock.
+ * pdh.dll and powrprof.dll are loaded on demand, so nothing is linked in. */
+
+typedef LONG(WINAPI *FsPdhOpenQuery)(LPCWSTR, DWORD_PTR, HANDLE *);
+typedef LONG(WINAPI *FsPdhAddEnglishCounter)(HANDLE, LPCWSTR, DWORD_PTR, HANDLE *);
+typedef LONG(WINAPI *FsPdhCollectQueryData)(HANDLE);
+typedef LONG(WINAPI *FsPdhGetFormattedCounterArray)(HANDLE, DWORD, LPDWORD, LPDWORD, void *);
+
+struct FsPdhValue
+{
+  DWORD status;
+  double value; /* PDH_FMT_COUNTERVALUE with PDH_FMT_DOUBLE */
+};
+struct FsPdhItem
+{
+  LPWSTR name;
+  FsPdhValue value;
+};
+
+static QHash<QString, double> fs_pdh_values(FsPdhGetFormattedCounterArray get, HANDLE counter)
+{
+  QHash<QString, double> out;
+  DWORD bytes = 0, count = 0;
+  const DWORD FS_PDH_FMT_DOUBLE = 0x00000200, FS_PDH_FMT_NOCAP100 = 0x00008000;
+  get(counter, FS_PDH_FMT_DOUBLE | FS_PDH_FMT_NOCAP100, &bytes, &count, nullptr);
+  if (!bytes)
+    return out;
+  QByteArray buffer(static_cast<int>(bytes), 0);
+  if (get(counter, FS_PDH_FMT_DOUBLE | FS_PDH_FMT_NOCAP100, &bytes, &count, buffer.data()) != 0)
+    return out;
+  const FsPdhItem *items = reinterpret_cast<const FsPdhItem *>(buffer.constData());
+  for (DWORD i = 0; i < count; i++)
+    if (items[i].name && items[i].value.status == 0)
+      out.insert(QString::fromWCharArray(items[i].name), items[i].value.value);
+  return out;
+}
+
+/* "processor clock: fastest core 3.98 GHz, average 2.10 GHz", since the last call */
+static QString fs_clock_report()
+{
+  static bool tried = false;
+  static HANDLE query = nullptr, perf = nullptr, freq = nullptr;
+  static FsPdhCollectQueryData collect = nullptr;
+  static FsPdhGetFormattedCounterArray getArray = nullptr;
+  if (!tried)
+  {
+    tried = true;
+    HMODULE pdh = LoadLibraryW(L"pdh.dll");
+    if (!pdh)
+      return QString();
+    const auto open = reinterpret_cast<FsPdhOpenQuery>(reinterpret_cast<void *>(GetProcAddress(pdh, "PdhOpenQueryW")));
+    const auto add = reinterpret_cast<FsPdhAddEnglishCounter>(reinterpret_cast<void *>(GetProcAddress(pdh, "PdhAddEnglishCounterW")));
+    collect = reinterpret_cast<FsPdhCollectQueryData>(reinterpret_cast<void *>(GetProcAddress(pdh, "PdhCollectQueryData")));
+    getArray = reinterpret_cast<FsPdhGetFormattedCounterArray>(reinterpret_cast<void *>(GetProcAddress(pdh, "PdhGetFormattedCounterArrayW")));
+    if (!open || !add || !collect || !getArray || open(nullptr, 0, &query) != 0 ||
+        add(query, L"\\Processor Information(*)\\% Processor Performance", 0, &perf) != 0 ||
+        add(query, L"\\Processor Information(*)\\Processor Frequency", 0, &freq) != 0)
+    {
+      query = nullptr;
+      return QString();
+    }
+    collect(query); /* starting point */
+    return QString();
+  }
+  if (!query || collect(query) != 0)
+    return QString();
+  const QHash<QString, double> percent = fs_pdh_values(getArray, perf);
+  const QHash<QString, double> mhz = fs_pdh_values(getArray, freq);
+  double fastest = 0, total = -1;
+  for (auto it = percent.constBegin(); it != percent.constEnd(); ++it)
+  {
+    if (!mhz.contains(it.key()))
+      continue;
+    const double actual = mhz.value(it.key()) * it.value() / 100.0;
+    if (it.key().endsWith(QLatin1String("_Total")))
+    {
+      if (it.key() == QLatin1String("_Total"))
+        total = actual;
+      continue;
+    }
+    fastest = qMax(fastest, actual);
+  }
+  if (fastest <= 0)
+    return QString();
+  QString text = QString("processor clock: fastest core %1 GHz").arg(fastest / 1000.0, 0, 'f', 2);
+  if (total > 0)
+    text += QString(", average of all cores %1 GHz").arg(total / 1000.0, 0, 'f', 2);
+  return text;
+}
+
+/* The counters are read on a thread of their own every 10 seconds, so the
+ * emulator loop never waits on them. */
+static std::mutex fs_clock_lock;
+static QString fs_clock_latest;
+
+static void fs_clock_loop()
+{
+  fs_clock_report(); /* starting point */
+  for (;;)
+  {
+    Sleep(10000);
+    const QString text = fs_clock_report();
+    std::lock_guard<std::mutex> guard(fs_clock_lock);
+    fs_clock_latest = text;
+  }
+}
+
+static QString fs_clock_last()
+{
+  std::lock_guard<std::mutex> guard(fs_clock_lock);
+  return fs_clock_latest;
+}
+
+/* "Windows power plan: Balanced", once */
+static QString fs_power_plan()
+{
+  typedef DWORD(WINAPI *FsPowerGetActiveScheme)(HKEY, GUID **);
+  typedef DWORD(WINAPI *FsPowerReadFriendlyName)(HKEY, const GUID *, const GUID *, const GUID *, UCHAR *, DWORD *);
+  HMODULE powrprof = LoadLibraryW(L"powrprof.dll");
+  if (!powrprof)
+    return QString();
+  const auto getActive = reinterpret_cast<FsPowerGetActiveScheme>(reinterpret_cast<void *>(GetProcAddress(powrprof, "PowerGetActiveScheme")));
+  const auto readName = reinterpret_cast<FsPowerReadFriendlyName>(reinterpret_cast<void *>(GetProcAddress(powrprof, "PowerReadFriendlyName")));
+  GUID *scheme = nullptr;
+  if (!getActive || !readName || getActive(nullptr, &scheme) != 0 || !scheme)
+    return QString();
+  QString name;
+  DWORD bytes = 0;
+  if (readName(nullptr, scheme, nullptr, nullptr, nullptr, &bytes) == 0 && bytes)
+  {
+    QByteArray buffer(static_cast<int>(bytes), 0);
+    if (readName(nullptr, scheme, nullptr, nullptr, reinterpret_cast<UCHAR *>(buffer.data()), &bytes) == 0)
+      name = QString::fromWCharArray(reinterpret_cast<const wchar_t *>(buffer.constData()));
+  }
+  LocalFree(scheme);
+  return name.isEmpty() ? QString() : QString("Windows power plan: %1").arg(name);
+}
+
+/* Ask Windows never to slow Mix-Up down to save power ("EcoQoS" / power
+ * throttling, Windows 10 1709 and later): ControlMask on, StateMask off. */
+static void fs_no_power_throttling()
+{
+  struct
+  {
+    ULONG Version, ControlMask, StateMask;
+  } state = {1, 0x1 /* PROCESS_POWER_THROTTLING_EXECUTION_SPEED */, 0};
+  typedef BOOL(WINAPI *FsSetProcessInformation)(HANDLE, int, LPVOID, DWORD);
+  const auto set = reinterpret_cast<FsSetProcessInformation>(
+    reinterpret_cast<void *>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "SetProcessInformation")));
+  if (set)
+    set(GetCurrentProcess(), 4 /* ProcessPowerThrottling */, &state, sizeof(state));
+}
+
 static quint64 fs_filetime(const FILETIME &t)
 {
   return (static_cast<quint64>(t.dwHighDateTime) << 32) | t.dwLowDateTime;
@@ -298,6 +457,15 @@ QString fs_thread_load_report(bool reset)
   static quint64 lastWall = 0;
   std::lock_guard<std::mutex> guard(lock);
 
+  static bool once = false;
+  static QString firstNote; /* shown with the first real report */
+  if (!once)
+  {
+    once = true;
+    fs_no_power_throttling();
+    firstNote = fs_power_plan();
+    std::thread(fs_clock_loop).detach();
+  }
   if (reset)
   {
     lastBusy.clear();
@@ -391,9 +559,24 @@ QString fs_thread_load_report(bool reset)
     if (!have && it.value().trimmed() == QLatin1String("CPU thread"))
       watch.append(qMakePair(it.key(), it.value().trimmed()));
   }
-  const QString where = fs_prof_report(watch); /* after a reset, report is empty and this only starts over */
-  if (!report.isEmpty() && !where.isEmpty())
-    report += QStringLiteral("; ") + where;
+  /* The profiler costs about a fifth of a processor core while it runs, so
+   * it only runs when mixup.ini asks for it: [debug] profile=true */
+  static const bool profiling = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
+                                  .value("debug/profile", false).toBool();
+  const QString where = profiling ? fs_prof_report(watch) : QString(); /* after a reset, report is empty and this only starts over */
+  if (!report.isEmpty())
+  {
+    const QString clock = fs_clock_last();
+    if (!clock.isEmpty())
+      report += QStringLiteral("; ") + clock;
+    if (!where.isEmpty())
+      report += QStringLiteral("; ") + where;
+  }
+  if (!report.isEmpty() && !firstNote.isEmpty())
+  {
+    report = firstNote + QStringLiteral("; ") + report;
+    firstNote.clear();
+  }
 
   lastBusy = busy;
   lastWall = wall;

@@ -28,6 +28,9 @@
 #include <QPushButton>
 #include <QScreen>
 #include <QSettings>
+
+#define FS_VERDICT_MS 5000       // test mode: how long a round's result stays up
+#define FS_MARK_WINDOW_MS 20000  // F5 / F6 this soon after a detection is about that round
 #include <QRandomGenerator>
 #include <QStackedWidget>
 #include <QTimer>
@@ -225,6 +228,23 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
       m_current->requestUndo();
   };
   m_hotkeys[Qt::Key_F10] = [this]() { tooEarly(); };
+  /* F4 in test mode, Dolphin games: step the emulated processor's speed
+   * 100% -> 90% -> 80% -> 100% while playing, to compare speeds in one fight */
+  m_hotkeys[Qt::Key_F4] = [this]() {
+    if (!m_testMode || m_inSetup || !m_current || !m_current->isDolphin())
+      return;
+    if (m_cpuClockGame != m_current || m_cpuClockBoot != m_current->bootCount())
+    {
+      m_cpuClockGame = m_current;
+      m_cpuClockBoot = m_current->bootCount();
+      m_cpuClockPercent = 100;
+    }
+    m_cpuClockPercent = m_cpuClockPercent == 100 ? 90 : m_cpuClockPercent == 90 ? 80 : 100;
+    m_current->requestCpuClock(m_cpuClockPercent);
+    showVerdict(QString("EMULATED PROCESSOR %1%").arg(m_cpuClockPercent),
+                "F4 changes it: 100% / 90% / 80%. Each speed line in mixup.log shows it",
+                m_cpuClockPercent == 100 ? fs_theme().good : fs_theme().warn);
+  };
   m_hotkeys[Qt::Key_F11] = [this]() { toggleFullscreen(); };
   qApp->installEventFilter(this);
   /* Enter on the window's own Start / Try again button. Not an app-wide
@@ -522,7 +542,12 @@ void FsWindow::testGame(FsGame *game)
   m_match.target = 0; // shown as "Test mode", and never reached
   m_matchMode = true;
   m_testMode = true;
-  m_testRounds = m_testWinner = 0;
+  m_testRounds = m_testWinner = m_testMissed = 0;
+  m_testConfirmed = false;
+  m_testPlayed.clear();
+  m_testSince.invalidate();
+  m_markSince.invalidate();
+  m_verdictSince.invalidate();
   m_pool = { game };
   m_host = nullptr;
   m_round = 0;
@@ -659,69 +684,78 @@ void FsWindow::peekTick()
   m_peek->showOver(view, m_current, m_match.gamesPlayed + 1, m_match, pads);
 }
 
-/* Test mode: what round detection sees, so each game can be checked. */
+/* Test mode: nothing shows while a round is played. When one ends, a short
+ * message says whether detection caught it. */
 void FsWindow::detectTick()
 {
   QWidget *view = m_current ? m_current->widget() : nullptr;
   const int stage = m_current ? m_current->stage() : -1;
-  if (!m_testMode || m_inSetup || !view || !isVisible() || isMinimized() || m_stack->currentWidget() != view ||
-      (stage != FsStagePlay && stage != FsStageManual) || (m_peek && m_peek->isVisible()))
+  const bool playing = m_testMode && !m_inSetup && view && isVisible() && !isMinimized() &&
+                       m_stack->currentWidget() == view && (stage == FsStagePlay || stage == FsStageManual);
+  if (playing)
+    m_testPlayed = m_current->rom().name;
+  if (!playing || (m_peek && m_peek->isVisible()) || !m_verdictSince.isValid() ||
+      m_verdictSince.elapsed() >= FS_VERDICT_MS)
   {
     if (m_detect)
       m_detect->hide();
     return;
   }
-
-  const FsTheme &t = fs_theme();
-  QString state = "Watching for the round to end";
-  QColor color = t.text;
-  QString detail = m_testRounds
-    ? QString("Rounds detected in this test: %1 (last winner: P%2)").arg(m_testRounds).arg(m_testWinner)
-    : QString("No round detected yet");
-
-  const int a = m_current->detectLost(1), b = m_current->detectLost(2);
-  auto word = [](int lost) { return lost == 1 ? "beaten" : lost == 0 ? "in" : "?"; };
-  if (stage == FsStageManual)
-  {
-    state = "No automatic detection for this game";
-    detail = "Score it by hand with F5 (P1) or F6 (P2)";
-    color = t.warn;
-  }
-  else if (m_testRounds && m_testSince.elapsed() < 6000)
-  {
-    state = QString("ROUND DETECTED: P%1 WINS").arg(m_testWinner);
-    color = t.good;
-  }
-  else if (m_current->detectWait() > 0)
-  {
-    state = QString("Detection starts in %1 s").arg(m_current->detectWait());
-    color = t.muted;
-  }
-  else if (a == -2)
-  {
-    /* this game is detected another way: nothing to read out */
-  }
-  else if (a < 0 && b < 0)
-  {
-    state = "Can't read the fight yet (menu or loading)";
-    color = t.muted;
-  }
-  else if (a == 1 && b == 1)
-  {
-    state = "Both players read as beaten: no winner can be picked";
-    color = t.warn;
-  }
-  else if ((a == 1 && !m_current->detectSeenIn(1)) || (b == 1 && !m_current->detectSeenIn(2)))
-  {
-    state = QString("P%1 still reads as beaten: waiting for the next round").arg(a == 1 ? 1 : 2);
-    color = t.warn;
-  }
-  else
-    state = QString("Watching:  P1 %1  ·  P2 %2").arg(word(a), word(b));
-
   if (!m_detect)
     m_detect = new FsDetectBar(this);
-  m_detect->showOver(view, state, detail, color);
+  m_detect->showOver(view, m_verdict, m_verdictDetail, m_verdictColor);
+}
+
+void FsWindow::showVerdict(const QString &result, const QString &detail, const QColor &color)
+{
+  m_verdict = result;
+  m_verdictDetail = detail;
+  m_verdictColor = color;
+  m_verdictSince.start();
+}
+
+/* F5 / F6 in test mode say who really won the round that just ended, which is
+ * the only way to show a round that detection missed. The game stays up. */
+void FsWindow::testMark(int player)
+{
+  const FsTheme &t = fs_theme();
+  if (m_markSince.isValid() && m_markSince.elapsed() < 2000)
+    return; /* the same press twice */
+  m_markSince.start();
+
+  const bool recent = m_testSince.isValid() && !m_testConfirmed && m_testSince.elapsed() < FS_MARK_WINDOW_MS;
+  if (recent && m_testWinner == player)
+  {
+    m_testConfirmed = true;
+    showVerdict(QString("DETECTION WORKED: P%1 WINS").arg(player), "It matched your F5 / F6", t.good);
+    return;
+  }
+  if (recent)
+  {
+    m_testConfirmed = true;
+    showVerdict("DETECTION GOT IT WRONG",
+                QString("It said P%1 won, you marked P%2").arg(m_testWinner).arg(player), t.warn);
+  }
+  else
+    showVerdict("ROUND NOT DETECTED", QString("You marked P%1 as the winner").arg(player), t.warn);
+  m_testMissed++;
+  m_current->requestSnapshot(player);
+  if (m_current->stage() == FsStagePlay)
+    m_current->requestTeach(player);
+}
+
+QString FsWindow::testNote() const
+{
+  if (m_testPlayed.isEmpty())
+    return QString();
+  QString note = m_testRounds
+    ? QString("%1: round detection triggered %2 time(s), last for P%3.")
+        .arg(m_testPlayed).arg(m_testRounds).arg(m_testWinner)
+    : QString("%1: no round was detected. If a round ended, detection is not working for this game.")
+        .arg(m_testPlayed);
+  if (m_testMissed)
+    note += QString(" Missed or wrong by your F5 / F6: %1.").arg(m_testMissed);
+  return note;
 }
 
 void FsWindow::hidePeek()
@@ -781,7 +815,10 @@ void FsWindow::onWinnerDetected(int player)
   {
     m_testRounds++;
     m_testWinner = player;
+    m_testConfirmed = false;
     m_testSince.start();
+    showVerdict(QString("ROUND DETECTED: P%1 WINS").arg(player), "In a match, the next game would load now",
+                fs_theme().good);
     game->keepDetecting();
     return;
   }
@@ -798,6 +835,13 @@ void FsWindow::manualWinner(int player)
 {
   if (!m_current)
     return;
+
+  if (m_testMode && !m_inSetup &&
+      (m_current->stage() == FsStagePlay || m_current->stage() == FsStageManual))
+  {
+    testMark(player);
+    return;
+  }
 
   /* Games with no built-in game file keep memory snapshots of each result */
   if (m_manualToken != m_token)

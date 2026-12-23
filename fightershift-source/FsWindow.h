@@ -4,6 +4,7 @@
 #include "FsGame.h"
 #include "FsMatch.h"
 
+#include <QColor>
 #include <QElapsedTimer>
 #include <QTimer>
 #include <QList>
@@ -47,6 +48,8 @@ public:
   /// Test mode: one game, straight to its ready-up screen. Nothing is scored
   /// or saved, so a match waiting to be resumed stays as it was.
   void testGame(FsGame *game);
+  /// How round detection did in the test that just ended, for the game list
+  QString testNote() const;
   bool testing() const { return m_testMode; }
 
   /// A press on Mix-Up's own screens in this window (ready up, match over).
@@ -114,18 +117,29 @@ private:
   QList<FsGame *> m_pool;
   bool m_matchMode = false;
   bool m_testMode = false;
+  /* F4 in test mode: the emulated processor speed asked for, and for which
+   * game boot (each boot starts at 100%) */
+  int m_cpuClockPercent = 100;
+  const void *m_cpuClockGame = nullptr;
+  qint64 m_cpuClockBoot = -1;
   int m_readyToken = -1;
   FsReady *m_ready = nullptr;
   /* Hold Select during a game: its controls, over the game */
   void peekTick();
   void hidePeek();
   FsReady *m_peek = nullptr;
-  /* Test mode: round detection, shown while the game is played */
+  /* Test mode: whether detection caught each round */
   void detectTick();
+  void showVerdict(const QString &result, const QString &detail, const QColor &color);
+  void testMark(int player);
   FsDetectBar *m_detect = nullptr;
   int m_testRounds = 0;
   int m_testWinner = 0;
-  QElapsedTimer m_testSince;
+  int m_testMissed = 0;
+  bool m_testConfirmed = false;
+  QString m_testPlayed, m_verdict, m_verdictDetail;
+  QColor m_verdictColor;
+  QElapsedTimer m_testSince, m_markSince, m_verdictSince;
   QTimer m_peekTimer;
   bool m_selectToGame = false;
   FsWinner *m_winner = nullptr;

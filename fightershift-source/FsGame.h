@@ -69,6 +69,12 @@ public:
   bool detectSeenIn(int player) const { return m_liveSeen[player == 2].load(); }
   /// After a result: watch for the next one instead of waiting to be closed
   void keepDetecting() { m_rearmRequested = true; }
+  /// Test mode (Dolphin games): run the emulated GameCube / Wii processor at
+  /// this percent of its real speed, from the next frame. Any thread.
+  void requestCpuClock(int percent) { m_cpuClockRequested = percent; }
+  bool isDolphin() const { return m_rom.core == QLatin1String("dolphin"); }
+  /// Counts boots, so the GUI can tell a new boot of the same game
+  qint64 bootCount() const { return m_bootCount; }
   int stage() const { return m_stage; }
 
   bool boot(QString *error = nullptr); // GUI thread
@@ -165,6 +171,9 @@ private:
   std::atomic<bool> m_pruneRequested{ false };
   std::atomic<bool> m_undoRequested{ false };
   std::atomic<int> m_teachRequested{ 0 };
+  std::atomic<int> m_cpuClockRequested{ 0 }; // percent, 0 = no change asked
+  int m_cpuClock = 100;                       // emulated processor speed in percent
+  qint64 m_bootCount = 0;
   std::atomic<int> m_stateResult{ 0 }; // 0 waiting, 1 loaded, -1 failed
   bool m_restoreState = false;         // this boot starts from the checkpoint
   bool m_skipRestore = false;          // set after a failed checkpoint
