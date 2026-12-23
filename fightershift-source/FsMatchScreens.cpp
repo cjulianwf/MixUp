@@ -427,6 +427,56 @@ void FsReady::paintEvent(QPaintEvent *)
   }
 }
 
+/* ====================================================== round detection */
+
+FsDetectBar::FsDetectBar(QWidget *parent)
+  : QWidget(parent, Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus |
+                      Qt::WindowTransparentForInput | Qt::NoDropShadowWindowHint)
+{
+  setAttribute(Qt::WA_TranslucentBackground);
+  setAttribute(Qt::WA_ShowWithoutActivating);
+  setFocusPolicy(Qt::NoFocus);
+  resize(660, 66);
+}
+
+void FsDetectBar::showOver(QWidget *over, const QString &state, const QString &detail, const QColor &color)
+{
+  const QPoint bottom = over->mapToGlobal(QPoint(over->width() / 2, over->height()));
+  const QPoint at(bottom.x() - width() / 2, bottom.y() - height() - 14);
+  if (pos() != at)
+    move(at);
+  if (state != m_state || detail != m_detail || color != m_color)
+  {
+    m_state = state;
+    m_detail = detail;
+    m_color = color;
+    update();
+  }
+  if (!isVisible())
+  {
+    show();
+    raise();
+  }
+}
+
+void FsDetectBar::paintEvent(QPaintEvent *)
+{
+  const FsTheme &t = fs_theme();
+  QPainter p(this);
+  p.setRenderHint(QPainter::Antialiasing);
+  const QRectF r = QRectF(rect()).adjusted(2, 2, -2, -2);
+  QColor bg = t.bg;
+  bg.setAlpha(215);
+  fs_draw_panel(p, r, bg, m_color, 2);
+  const QRectF text = r.adjusted(16, 6, -16, -6);
+  p.setFont(t.body(17, QFont::ExtraBold));
+  p.setPen(m_color);
+  p.drawText(QRectF(text.left(), text.top(), text.width(), 28), Qt::AlignCenter, m_state);
+  p.setFont(t.body(13));
+  p.setPen(t.text);
+  p.drawText(QRectF(text.left(), text.top() + 28, text.width(), 22), Qt::AlignCenter, m_detail);
+}
+
 /* ============================================================ score bar */
 
 FsScoreBar::FsScoreBar(QWidget *parent)

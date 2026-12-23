@@ -56,6 +56,19 @@ public:
   QWidget *createWidget(QWidget *parent);
 
   bool needsSetup() const;
+
+  /* Test mode: what round detection sees right now (GUI thread) */
+  /// True while it is watching for a round to end
+  bool detectLive() const { return m_phase.load() == Playing; }
+  /// Seconds left of the start-of-fight period in which nothing counts
+  int detectWait() const { return m_liveWait.load(); }
+  /// Built-in fixed addresses: 1 beaten, 0 still in, -1 unreadable; -2 for
+  /// games that detect rounds another way
+  int detectLost(int player) const { return m_liveLost[player == 2].load(); }
+  /// The player was seen still in the fight, so "beaten" can count
+  bool detectSeenIn(int player) const { return m_liveSeen[player == 2].load(); }
+  /// After a result: watch for the next one instead of waiting to be closed
+  void keepDetecting() { m_rearmRequested = true; }
   int stage() const { return m_stage; }
 
   bool boot(QString *error = nullptr); // GUI thread
@@ -237,6 +250,10 @@ private:
   bool readFixed(const FsFixedValue &v, double *out);
   bool readFixedU32(quint32 addr, quint32 *out);
   void applyPatches(quint32 frame);
+  std::atomic<int> m_liveWait{ 0 };
+  std::atomic<int> m_liveLost[2] = { { -2 }, { -2 } };
+  std::atomic<bool> m_liveSeen[2] = { { false }, { false } };
+  std::atomic<bool> m_rearmRequested{ false };
   int m_patchState = 0; // 0 not checked yet, 1 the disc matches, -1 it does not
   quint32 fixedAddress(quint32 addr) const;
   int fixedLost(int player);

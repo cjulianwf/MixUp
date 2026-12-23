@@ -1458,6 +1458,10 @@ void FsGame::enterPhase(Phase phase, quint32 frame)
   }
   if (phase == Playing)
   {
+    m_liveWait = 0;
+    m_liveLost[0] = m_liveLost[1] = -2;
+    m_liveSeen[0] = m_liveSeen[1] = false;
+    m_rearmRequested = false;
     m_playStart = frame;
     m_armed = false;
     m_lowFrames = 0;
@@ -2498,6 +2502,7 @@ void FsGame::onFrame()
      * it can still be caught. Nothing is forgotten here, because many games keep
      * the last result set until the next one (Digimon Rumble Arena 2 does). */
     const bool guard = frame - m_playStart < FS_FIGHT_GUARD;
+    m_liveWait = guard ? static_cast<int>((FS_FIGHT_GUARD - (frame - m_playStart)) / 60 + 1) : 0;
 
     /* Fixed addresses (built-in game file): a player won when the other one
      * has lost (KO flag set, health gone...) and they haven't. The loser must
@@ -2523,6 +2528,11 @@ void FsGame::onFrame()
               .arg(frame).arg(fixedDescribe(r + 1), fixedShow()));
           }
         }
+      }
+      for (int r = 0; r < 2; r++)
+      {
+        m_liveLost[r] = lost[r];
+        m_liveSeen[r] = m_fixedAlive[r];
       }
 
       bool active[2];
@@ -2823,6 +2833,27 @@ void FsGame::onFrame()
     /* "Switched too early": go back to watching */
     if (m_pruneRequested.load())
       m_phase = Playing;
+    /* Test mode: the game stays up after a result, so watch for the next
+     * one. Everything seen so far is dropped: a result has to go away and
+     * come back before it counts again */
+    if (m_rearmRequested.exchange(false))
+    {
+      m_armed = false;
+      m_lowFrames = 0;
+      m_streak[0] = m_streak[1] = 0;
+      m_playSamples.clear();
+      m_seenFalse.clear();
+      m_eligible[0] = m_eligible[1] = 0;
+      m_lastHits[0] = m_lastHits[1] = 0;
+      m_ctrPrev.clear();
+      m_ctrHit.clear();
+      m_zeroSeen.clear();
+      m_hpSeen.clear();
+      m_fixedAlive[0] = m_fixedAlive[1] = false;
+      m_fixedBase.clear();
+      m_fixedLogs = 0;
+      m_phase = Playing;
+    }
     return;
 
   default:

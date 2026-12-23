@@ -94,6 +94,28 @@ private:
 };
 
 /**
+ * Test mode: what round detection sees, kept at the bottom of the game while
+ * it is played. A see-through window of its own, like the score bar.
+ */
+class FsDetectBar : public QWidget
+{
+  Q_OBJECT
+
+public:
+  explicit FsDetectBar(QWidget *parent = nullptr);
+
+  /// Shows along the bottom of `over`; repaints only when something changed
+  void showOver(QWidget *over, const QString &state, const QString &detail, const QColor &color);
+
+protected:
+  void paintEvent(QPaintEvent *) override;
+
+private:
+  QString m_state, m_detail;
+  QColor m_color;
+};
+
+/**
  * Match over: who won, the final score, match wins, and every game
  * of the match. Then rematch, new picks, change the target, or the menu.
  */

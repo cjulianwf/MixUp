@@ -4,6 +4,7 @@
 #include "FsGame.h"
 #include "FsMatch.h"
 
+#include <QElapsedTimer>
 #include <QTimer>
 #include <QList>
 #include <QVector>
@@ -18,6 +19,7 @@
 class QLabel;
 class FsLoading;
 class FsReady;
+class FsDetectBar;
 class FsScoreBar;
 class FsWinner;
 class QPushButton;
@@ -118,6 +120,12 @@ private:
   void peekTick();
   void hidePeek();
   FsReady *m_peek = nullptr;
+  /* Test mode: round detection, shown while the game is played */
+  void detectTick();
+  FsDetectBar *m_detect = nullptr;
+  int m_testRounds = 0;
+  int m_testWinner = 0;
+  QElapsedTimer m_testSince;
   QTimer m_peekTimer;
   bool m_selectToGame = false;
   FsWinner *m_winner = nullptr;

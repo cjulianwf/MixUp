@@ -16,8 +16,256 @@
 #include <QStringList>
 #include <algorithm>
 #include <mutex>
+#include <thread>
 
 typedef HRESULT(WINAPI *FsGetThreadDescription)(HANDLE, PWSTR *);
+
+
+/* ---- Where the busy threads spend their time --------------------------------
+ * A light sampling profiler: about 250 times a second it pauses each watched
+ * thread for a few microseconds, reads which instruction it is at, and lets it
+ * go. The instruction's place tells whose code it is: the game's own code that
+ * Dolphin translated (JIT), Dolphin's core DLL, the graphics driver, Windows,
+ * Qt or Mix-Up. That shows what holds a slow game back without guessing.
+ * Nothing is looked up while a thread is paused, because a paused thread may
+ * hold a lock (the heap's, the loader's) that the lookup needs. */
+
+#define FS_PROF_EVERY_MS 4      /* ~250 samples a second per watched thread */
+#define FS_PROF_IDLE_MS 15000   /* stop when no report has asked for 15 s */
+#define FS_PROF_BUCKET 256      /* hot spots inside the core, in 256-byte blocks */
+
+struct FsProfThread
+{
+  DWORD id = 0;
+  QString name;
+  QHash<QString, quint32> where; /* kind of code -> samples */
+  QHash<quint64, quint32> coreSpots; /* core offset / FS_PROF_BUCKET -> samples */
+  quint32 samples = 0;
+};
+
+struct FsProfiler
+{
+  std::mutex lock;
+  QList<FsProfThread> threads;
+  quint64 lastAsk = 0; /* GetTickCount64 of the last report */
+  bool running = false;
+  QString coreFile;
+};
+
+static FsProfiler &fs_prof()
+{
+  static FsProfiler p;
+  return p;
+}
+
+static QString fs_prof_kind(quint64 rip, quint64 *coreOffset, QString *coreFile)
+{
+  static QHash<quintptr, QPair<QString, QString>> modules; /* base -> kind, file */
+  *coreOffset = ~0ull;
+  HMODULE module = nullptr;
+  if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                         reinterpret_cast<LPCWSTR>(rip), &module) && module)
+  {
+    const quintptr base = reinterpret_cast<quintptr>(module);
+    if (!modules.contains(base))
+    {
+      wchar_t path[MAX_PATH * 2];
+      const DWORD n = GetModuleFileNameW(module, path, MAX_PATH * 2);
+      const QString full = QString::fromWCharArray(path, static_cast<int>(n));
+      const QString file = full.section(QLatin1Char('\\'), -1).section(QLatin1Char('/'), -1);
+      const QString low = file.toLower();
+      QString kind;
+      if (low.startsWith("dolphin") || low.contains("libretro"))
+        kind = QStringLiteral("Dolphin core");
+      else if (low.startsWith("nvogl") || low.startsWith("nvd3d") || low.startsWith("nvwgf") ||
+               low.startsWith("nvoglv") || low.startsWith("atio") || low.startsWith("amdxx") ||
+               low.startsWith("atig") || low.startsWith("ig") || low == "opengl32.dll" ||
+               low.startsWith("gdi32") || low.startsWith("win32u"))
+        kind = QStringLiteral("graphics driver (") + file + QLatin1Char(')');
+      else if (low == "ntdll.dll" || low == "kernelbase.dll" || low == "kernel32.dll")
+        kind = QStringLiteral("Windows (") + file + QLatin1Char(')');
+      else if (low.startsWith("qt"))
+        kind = QStringLiteral("Qt");
+      else if (low.endsWith(".exe"))
+        kind = QStringLiteral("Mix-Up");
+      else
+        kind = file;
+      modules.insert(base, qMakePair(kind, full));
+    }
+    const QPair<QString, QString> &m = modules[base];
+    if (m.first == QLatin1String("Dolphin core"))
+    {
+      *coreOffset = rip - base;
+      *coreFile = m.second;
+    }
+    return m.first;
+  }
+  MEMORY_BASIC_INFORMATION info;
+  if (VirtualQuery(reinterpret_cast<LPCVOID>(rip), &info, sizeof(info)) &&
+      (info.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)))
+    return QStringLiteral("game code translated by Dolphin (JIT)");
+  return QStringLiteral("unknown");
+}
+
+static void fs_prof_loop()
+{
+  FsProfiler &p = fs_prof();
+  QHash<DWORD, HANDLE> handles;
+  for (;;)
+  {
+    Sleep(FS_PROF_EVERY_MS);
+    QList<DWORD> ids;
+    {
+      std::lock_guard<std::mutex> guard(p.lock);
+      if (GetTickCount64() - p.lastAsk > FS_PROF_IDLE_MS)
+        p.threads.clear();
+      for (const FsProfThread &t : p.threads)
+        ids << t.id;
+    }
+    /* Forget handles of threads no longer watched */
+    for (auto it = handles.begin(); it != handles.end();)
+    {
+      if (!ids.contains(it.key()))
+      {
+        CloseHandle(it.value());
+        it = handles.erase(it);
+      }
+      else
+        ++it;
+    }
+    if (ids.isEmpty())
+      continue;
+
+    quint64 rips[8];
+    int count = 0;
+    for (const DWORD id : ids)
+    {
+      if (count >= 8)
+        break;
+      HANDLE h = handles.value(id, nullptr);
+      if (!h)
+      {
+        h = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, id);
+        if (!h)
+        {
+          rips[count++] = 0;
+          continue;
+        }
+        handles.insert(id, h);
+      }
+      quint64 rip = 0;
+      if (SuspendThread(h) != static_cast<DWORD>(-1))
+      {
+        CONTEXT ctx;
+        ZeroMemory(&ctx, sizeof(ctx));
+        ctx.ContextFlags = CONTEXT_CONTROL;
+        if (GetThreadContext(h, &ctx))
+#if defined(_M_X64) || defined(__x86_64__)
+          rip = ctx.Rip;
+#elif defined(_M_ARM64) || defined(__aarch64__)
+          rip = ctx.Pc;
+#else
+          rip = ctx.Eip;
+#endif
+        ResumeThread(h);
+      }
+      rips[count++] = rip;
+    }
+
+    /* Look the places up with every thread running again */
+    QString coreFile;
+    QList<QPair<QString, quint64>> found;
+    for (int i = 0; i < count; i++)
+    {
+      quint64 offset = ~0ull;
+      found << qMakePair(rips[i] ? fs_prof_kind(rips[i], &offset, &coreFile) : QString(), offset);
+    }
+    std::lock_guard<std::mutex> guard(p.lock);
+    if (!coreFile.isEmpty())
+      p.coreFile = coreFile;
+    for (int i = 0; i < count && i < found.size(); i++)
+    {
+      if (found[i].first.isEmpty())
+        continue;
+      for (FsProfThread &t : p.threads)
+      {
+        if (t.id != ids[i])
+          continue;
+        t.samples++;
+        t.where[found[i].first]++;
+        if (found[i].second != ~0ull)
+          t.coreSpots[found[i].second / FS_PROF_BUCKET]++;
+      }
+    }
+  }
+}
+
+/* Watch these threads from now on, and say where the watched ones spent their
+ * time since the last call */
+static QString fs_prof_report(const QList<QPair<DWORD, QString>> &watch)
+{
+  FsProfiler &p = fs_prof();
+  std::lock_guard<std::mutex> guard(p.lock);
+  p.lastAsk = GetTickCount64();
+  if (!p.running)
+  {
+    p.running = true;
+    std::thread(fs_prof_loop).detach();
+  }
+
+  QStringList parts;
+  for (const FsProfThread &t : p.threads)
+  {
+    if (t.samples < 100)
+      continue;
+    QList<QPair<quint32, QString>> rows;
+    for (auto it = t.where.constBegin(); it != t.where.constEnd(); ++it)
+      rows.append(qMakePair(it.value(), it.key()));
+    std::sort(rows.begin(), rows.end(),
+              [](const QPair<quint32, QString> &a, const QPair<quint32, QString> &b) { return a.first > b.first; });
+    QStringList kinds;
+    for (const auto &row : rows)
+    {
+      const double share = 100.0 * row.first / t.samples;
+      if (share < 2.0)
+        continue;
+      kinds << QString("%1 %2%").arg(row.second).arg(share, 0, 'f', 0);
+    }
+    /* The busiest places inside the core, so they can be matched to Dolphin's
+     * functions afterwards */
+    QList<QPair<quint32, quint64>> spots;
+    for (auto it = t.coreSpots.constBegin(); it != t.coreSpots.constEnd(); ++it)
+      spots.append(qMakePair(it.value(), it.key()));
+    std::sort(spots.begin(), spots.end(),
+              [](const QPair<quint32, quint64> &a, const QPair<quint32, quint64> &b) { return a.first > b.first; });
+    QStringList hot;
+    for (int i = 0; i < spots.size() && i < 8; i++)
+    {
+      const double share = 100.0 * spots[i].first / t.samples;
+      if (share < 1.0)
+        break;
+      hot << QString("+0x%1 %2%").arg(spots[i].second * FS_PROF_BUCKET, 0, 16).arg(share, 0, 'f', 0);
+    }
+    parts << QString("%1 [%2 samples]: %3%4")
+               .arg(t.name).arg(t.samples).arg(kinds.join(", "))
+               .arg(hot.isEmpty() ? QString() : QString(" (core hot spots %1)").arg(hot.join(" ")));
+  }
+
+  /* Start over with the threads to watch now */
+  p.threads.clear();
+  for (const auto &w : watch)
+  {
+    FsProfThread t;
+    t.id = w.first;
+    t.name = w.second;
+    p.threads.append(t);
+  }
+
+  if (parts.isEmpty())
+    return QString();
+  return QString("where the time went: %1; core file %2")
+           .arg(parts.join("; "), p.coreFile.section(QLatin1Char('\\'), -1).section(QLatin1Char('/'), -1));
+}
 
 static quint64 fs_filetime(const FILETIME &t)
 {
@@ -78,6 +326,7 @@ QString fs_thread_load_report(bool reset)
   CloseHandle(snap);
 
   QString report;
+  QList<QPair<DWORD, QString>> watch;
   if (lastWall && wall > lastWall)
   {
     const double span = static_cast<double>(wall - lastWall);
@@ -96,6 +345,8 @@ QString fs_thread_load_report(bool reset)
       if (name.isEmpty())
         name = QString("thread %1").arg(it.key());
       rows.append(qMakePair(share, name));
+      if (watch.size() < 4)
+        watch.append(qMakePair(it.key(), name));
     }
     std::sort(rows.begin(), rows.end(),
               [](const QPair<double, QString> &a, const QPair<double, QString> &b) { return a.first > b.first; });
@@ -106,6 +357,24 @@ QString fs_thread_load_report(bool reset)
                .arg(parts.isEmpty() ? QStringLiteral("none above 15%") : parts.join(", "))
                .arg(total, 0, 'f', 0);
   }
+
+  /* Always watch the emulator loop and Dolphin's CPU thread once they're known */
+  bool haveSelf = false;
+  for (const auto &w : watch)
+    haveSelf = haveSelf || w.first == self;
+  if (!haveSelf)
+    watch.prepend(qMakePair(self, QStringLiteral("Mix-Up's emulator loop")));
+  for (auto it = names.constBegin(); it != names.constEnd(); ++it)
+  {
+    bool have = false;
+    for (const auto &w : watch)
+      have = have || w.first == it.key();
+    if (!have && it.value().trimmed() == QLatin1String("CPU thread"))
+      watch.append(qMakePair(it.key(), it.value().trimmed()));
+  }
+  const QString where = fs_prof_report(watch); /* after a reset, report is empty and this only starts over */
+  if (!report.isEmpty() && !where.isEmpty())
+    report += QStringLiteral("; ") + where;
 
   lastBusy = busy;
   lastWall = wall;

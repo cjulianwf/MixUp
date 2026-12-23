@@ -134,6 +134,7 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
                      .value("controls/select_to_game", false).toBool();
   m_peekTimer.setInterval(33);
   connect(&m_peekTimer, &QTimer::timeout, this, &FsWindow::peekTick);
+  connect(&m_peekTimer, &QTimer::timeout, this, &FsWindow::detectTick);
   connect(m_winner, &FsWinner::rematch, this, &FsWindow::rematchRequested);
   connect(m_winner, &FsWinner::newPicks, this, &FsWindow::newPicksRequested);
   connect(m_winner, &FsWinner::changeTarget, this, &FsWindow::changeTargetRequested);
@@ -401,6 +402,8 @@ void FsWindow::advance()
     emit logLine(line);
   }
   hidePeek();
+  if (m_detect)
+    m_detect->hide();
   m_peekTimer.start();
   if (!next->boot(&error))
   {
@@ -519,6 +522,7 @@ void FsWindow::testGame(FsGame *game)
   m_match.target = 0; // shown as "Test mode", and never reached
   m_matchMode = true;
   m_testMode = true;
+  m_testRounds = m_testWinner = 0;
   m_pool = { game };
   m_host = nullptr;
   m_round = 0;
@@ -590,6 +594,8 @@ void FsWindow::endMatch()
   m_scoreBar->dismiss();
   m_peekTimer.stop();
   hidePeek();
+  if (m_detect)
+    m_detect->hide();
   m_banner->hide();
   m_setupBar->hide();
   if (m_current)
@@ -653,6 +659,71 @@ void FsWindow::peekTick()
   m_peek->showOver(view, m_current, m_match.gamesPlayed + 1, m_match, pads);
 }
 
+/* Test mode: what round detection sees, so each game can be checked. */
+void FsWindow::detectTick()
+{
+  QWidget *view = m_current ? m_current->widget() : nullptr;
+  const int stage = m_current ? m_current->stage() : -1;
+  if (!m_testMode || m_inSetup || !view || !isVisible() || isMinimized() || m_stack->currentWidget() != view ||
+      (stage != FsStagePlay && stage != FsStageManual) || (m_peek && m_peek->isVisible()))
+  {
+    if (m_detect)
+      m_detect->hide();
+    return;
+  }
+
+  const FsTheme &t = fs_theme();
+  QString state = "Watching for the round to end";
+  QColor color = t.text;
+  QString detail = m_testRounds
+    ? QString("Rounds detected in this test: %1 (last winner: P%2)").arg(m_testRounds).arg(m_testWinner)
+    : QString("No round detected yet");
+
+  const int a = m_current->detectLost(1), b = m_current->detectLost(2);
+  auto word = [](int lost) { return lost == 1 ? "beaten" : lost == 0 ? "in" : "?"; };
+  if (stage == FsStageManual)
+  {
+    state = "No automatic detection for this game";
+    detail = "Score it by hand with F5 (P1) or F6 (P2)";
+    color = t.warn;
+  }
+  else if (m_testRounds && m_testSince.elapsed() < 6000)
+  {
+    state = QString("ROUND DETECTED: P%1 WINS").arg(m_testWinner);
+    color = t.good;
+  }
+  else if (m_current->detectWait() > 0)
+  {
+    state = QString("Detection starts in %1 s").arg(m_current->detectWait());
+    color = t.muted;
+  }
+  else if (a == -2)
+  {
+    /* this game is detected another way: nothing to read out */
+  }
+  else if (a < 0 && b < 0)
+  {
+    state = "Can't read the fight yet (menu or loading)";
+    color = t.muted;
+  }
+  else if (a == 1 && b == 1)
+  {
+    state = "Both players read as beaten: no winner can be picked";
+    color = t.warn;
+  }
+  else if ((a == 1 && !m_current->detectSeenIn(1)) || (b == 1 && !m_current->detectSeenIn(2)))
+  {
+    state = QString("P%1 still reads as beaten: waiting for the next round").arg(a == 1 ? 1 : 2);
+    color = t.warn;
+  }
+  else
+    state = QString("Watching:  P1 %1  ·  P2 %2").arg(word(a), word(b));
+
+  if (!m_detect)
+    m_detect = new FsDetectBar(this);
+  m_detect->showOver(view, state, detail, color);
+}
+
 void FsWindow::hidePeek()
 {
   if (m_peek && m_peek->isVisible())
@@ -703,6 +774,17 @@ void FsWindow::onWinnerDetected(int player)
 
   if (!game || game != m_current)
     return;
+
+  /* Test mode: say so on screen and leave the game running, so the next
+   * round can be checked too */
+  if (m_testMode && !m_inSetup)
+  {
+    m_testRounds++;
+    m_testWinner = player;
+    m_testSince.start();
+    game->keepDetecting();
+    return;
+  }
 
   /* Let the win animation play, then score it and go to the next game */
   QTimer::singleShot(FS_WINNER_DELAY_MS, this, [this, player, token]() {
@@ -786,6 +868,8 @@ void FsWindow::closeEvent(QCloseEvent *event)
   m_scoreBar->dismiss();
   m_peekTimer.stop();
   hidePeek();
+  if (m_detect)
+    m_detect->hide();
   m_host = nullptr;
   m_inSetup = false;
   m_setupQueue.clear();
