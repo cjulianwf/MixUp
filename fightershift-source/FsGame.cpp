@@ -231,6 +231,11 @@ bool FsGame::usesAnalogStick(const QString &key)
   return false;
 }
 
+bool FsGame::ignoresStick(const QString &key)
+{
+  return key == QLatin1String("mortalkombatdeadlyalliance");
+}
+
 bool FsGame::needsSetup() const
 {
   return !m_profile.complete();
@@ -689,6 +694,8 @@ bool FsGame::boot(QString *error)
      * them the Digital Controller, which has no stick at all. */
     bool stickToDpad = (m_rom.core == QLatin1String("flycast") || m_rom.core == QLatin1String("swanstation") ||
                         m_rom.core == QLatin1String("pcsx2")) && !usesAnalogStick(key);
+    /* GameCube games read the stick themselves, except the few that don't */
+    stickToDpad = stickToDpad || (m_rom.core == QLatin1String("dolphin") && ignoresStick(key));
     QRetroInputJoypad *pads = m_core->input()->joypads();
     /* PS2 buttons are pressure sensitive: LRPS2 reads how hard each one is
      * pressed, and takes a press from the keyboard, a recorded replay or the
@@ -2121,6 +2128,15 @@ void FsGame::onFrame()
 
   if (m_wiiPortDevice)
     applyWiiPorts();
+
+  /* A processor core each for Dolphin's two busy threads. The CPU thread
+   * starts during the first frames, so look about once a second. */
+  if (m_rom.core == QLatin1String("dolphin") && frame % 60 == 30)
+  {
+    const QString placed = fs_place_threads();
+    if (!placed.isEmpty())
+      emit logMessage(placed);
+  }
 
   /* Test mode, F4: change the emulated processor's speed in the middle of a
    * fight, so one fight compares speeds. The core reads the option at the

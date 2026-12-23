@@ -445,6 +445,256 @@ static void fs_no_power_throttling()
     set(GetCurrentProcess(), 4 /* ProcessPowerThrottling */, &state, sizeof(state));
 }
 
+/* ---- A processor core each for Dolphin's two busy threads ------------------
+ * Measured on an i7-7800X (6 cores, 12 logical processors) on one unchanging
+ * Def Jam screen, three times each: both threads preferring one processor, as
+ * Windows had set them up, 45 to 47 fps; SetThreadIdealProcessor with separate
+ * cores 52 to 55; CPU sets 60; a hard affinity mask 59 to 60. CPU sets are the
+ * default because Windows may still overrule them when it has to.
+ * mixup.ini [performance] thread_placement = auto, cpusets, ideal, lock, off */
+
+struct FsCore
+{
+  BYTE index = 0;           /* physical core, within the processor group */
+  BYTE cache = 0;           /* cores with the same number share a last level cache */
+  BYTE speed = 0;           /* efficiency class: higher is faster */
+  KAFFINITY mask = 0;       /* its logical processors */
+  QList<ULONG> sets;        /* their CPU set ids */
+  QStringList processors;   /* their numbers, for the log */
+};
+
+typedef BOOL(WINAPI *FsGetSystemCpuSetInformation)(PSYSTEM_CPU_SET_INFORMATION, ULONG, PULONG, HANDLE, ULONG);
+typedef BOOL(WINAPI *FsSetThreadSelectedCpuSets)(HANDLE, const ULONG *, ULONG);
+
+/* The physical cores Mix-Up may use, in the processor group it runs in */
+static QList<FsCore> fs_cores()
+{
+  QList<FsCore> cores;
+  const auto get = reinterpret_cast<FsGetSystemCpuSetInformation>(
+    reinterpret_cast<void *>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetSystemCpuSetInformation")));
+  if (!get)
+    return cores;
+  ULONG bytes = 0;
+  get(nullptr, 0, &bytes, GetCurrentProcess(), 0);
+  if (!bytes)
+    return cores;
+  QByteArray buffer(static_cast<int>(bytes), 0);
+  if (!get(reinterpret_cast<PSYSTEM_CPU_SET_INFORMATION>(buffer.data()), bytes, &bytes, GetCurrentProcess(), 0))
+    return cores;
+
+  PROCESSOR_NUMBER here;
+  GetCurrentProcessorNumberEx(&here);
+  DWORD_PTR allowed = 0, system = 0;
+  if (!GetProcessAffinityMask(GetCurrentProcess(), &allowed, &system))
+    allowed = 0; /* 0 also means "more than one processor group": no limit known */
+
+  for (ULONG at = 0; at + sizeof(SYSTEM_CPU_SET_INFORMATION) <= bytes;)
+  {
+    const auto *info = reinterpret_cast<const SYSTEM_CPU_SET_INFORMATION *>(buffer.constData() + at);
+    if (!info->Size)
+      break;
+    at += info->Size;
+    if (info->Type != CpuSetInformation || info->CpuSet.Group != here.Group)
+      continue;
+    if (info->CpuSet.Allocated && !info->CpuSet.AllocatedToTargetProcess)
+      continue; /* reserved for another program */
+    const KAFFINITY bit = static_cast<KAFFINITY>(1) << info->CpuSet.LogicalProcessorIndex;
+    if (allowed && !(allowed & bit))
+      continue;
+    int found = -1;
+    for (int i = 0; i < cores.size(); i++)
+      if (cores[i].index == info->CpuSet.CoreIndex)
+        found = i;
+    if (found < 0)
+    {
+      FsCore core;
+      core.index = info->CpuSet.CoreIndex;
+      core.cache = info->CpuSet.LastLevelCacheIndex;
+      core.speed = info->CpuSet.EfficiencyClass;
+      cores.append(core);
+      found = static_cast<int>(cores.size()) - 1;
+    }
+    cores[found].mask |= bit;
+    cores[found].sets << info->CpuSet.Id;
+    cores[found].processors << QString::number(info->CpuSet.LogicalProcessorIndex);
+  }
+  std::sort(cores.begin(), cores.end(), [](const FsCore &a, const FsCore &b) { return a.index < b.index; });
+  return cores;
+}
+
+/* Two different physical cores: the fastest kind the processor has, sharing a
+ * cache when possible, and not the first core (Windows does much of its own
+ * work there) when there are enough others */
+static bool fs_pick_cores(const QList<FsCore> &all, FsCore *first, FsCore *second)
+{
+  BYTE fastest = 0;
+  for (const FsCore &c : all)
+    fastest = qMax(fastest, c.speed);
+  QList<FsCore> cores;
+  for (const FsCore &c : all)
+    if (c.speed == fastest)
+      cores << c;
+  if (cores.size() < 2)
+    cores = all;
+  if (cores.size() < 2)
+    return false;
+  if (cores.size() >= 4)
+    cores.removeFirst();
+  for (int i = 0; i < cores.size(); i++)
+    for (int j = i + 1; j < cores.size(); j++)
+      if (cores[i].cache == cores[j].cache)
+      {
+        *first = cores[i];
+        *second = cores[j];
+        return true;
+      }
+  *first = cores[0];
+  *second = cores[1];
+  return true;
+}
+
+static bool fs_place_thread(HANDLE thread, const FsCore &core, const QString &method)
+{
+  if (method == QLatin1String("lock"))
+    return SetThreadAffinityMask(thread, core.mask) != 0;
+  if (method == QLatin1String("cpusets"))
+  {
+    static const auto set = reinterpret_cast<FsSetThreadSelectedCpuSets>(
+      reinterpret_cast<void *>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "SetThreadSelectedCpuSets")));
+    return set && set(thread, core.sets.constData(), static_cast<ULONG>(core.sets.size()));
+  }
+  return SetThreadIdealProcessor(thread, core.processors.first().toUInt()) != static_cast<DWORD>(-1);
+}
+
+static quint64 fs_filetime(const FILETIME &t);
+
+/* Dolphin's newest "CPU thread", started after the calling emulator loop, so a
+ * thread left over from an earlier game is never taken for this one's */
+static HANDLE fs_find_cpu_thread(DWORD *id)
+{
+  static const auto getDescription = reinterpret_cast<FsGetThreadDescription>(
+    reinterpret_cast<void *>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetThreadDescription")));
+  if (!getDescription)
+    return nullptr;
+  FILETIME created, exited, kernel, user;
+  if (!GetThreadTimes(GetCurrentThread(), &created, &exited, &kernel, &user))
+    return nullptr;
+  quint64 newest = fs_filetime(created);
+
+  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+  if (snap == INVALID_HANDLE_VALUE)
+    return nullptr;
+  HANDLE best = nullptr;
+  THREADENTRY32 entry;
+  entry.dwSize = sizeof(entry);
+  for (BOOL ok = Thread32First(snap, &entry); ok; ok = Thread32Next(snap, &entry))
+  {
+    if (entry.th32OwnerProcessID != GetCurrentProcessId())
+      continue;
+    HANDLE thread = OpenThread(THREAD_SET_INFORMATION | THREAD_QUERY_INFORMATION | SYNCHRONIZE, FALSE, entry.th32ThreadID);
+    if (!thread)
+      continue;
+    PWSTR text = nullptr;
+    bool match = false;
+    if (SUCCEEDED(getDescription(thread, &text)) && text)
+    {
+      match = QString::fromWCharArray(text).trimmed() == QLatin1String("CPU thread");
+      LocalFree(text);
+    }
+    if (match && GetThreadTimes(thread, &created, &exited, &kernel, &user) && fs_filetime(created) >= newest)
+    {
+      newest = fs_filetime(created);
+      if (best)
+        CloseHandle(best);
+      best = thread;
+      *id = entry.th32ThreadID;
+    }
+    else
+      CloseHandle(thread);
+  }
+  CloseHandle(snap);
+  return best;
+}
+
+QString fs_place_threads()
+{
+  /* One set per emulator loop: every game start runs its own */
+  struct State
+  {
+    HANDLE cpuThread = nullptr;
+    int tries = 0;
+    bool off = false;
+    ~State()
+    {
+      if (cpuThread)
+        CloseHandle(cpuThread);
+    }
+  };
+  static thread_local State state;
+
+  if (state.off)
+    return QString();
+  if (state.cpuThread)
+  {
+    if (WaitForSingleObject(state.cpuThread, 0) == WAIT_TIMEOUT)
+      return QString(); /* placed, and still running */
+    CloseHandle(state.cpuThread); /* Dolphin started over: place the new one */
+    state.cpuThread = nullptr;
+    state.tries = 0;
+  }
+
+  /* Look every call at first, then every tenth: a game in single core has no
+   * second busy thread, and looking costs a little */
+  state.tries++;
+  if (state.tries > 10 && state.tries % 10)
+    return QString();
+
+  QString method = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
+                     .value("performance/thread_placement", "auto").toString().trimmed().toLower();
+  if (method == QLatin1String("off") || method == QLatin1String("false"))
+  {
+    state.off = true;
+    return QStringLiteral("threads: left where Windows puts them (mixup.ini thread_placement)");
+  }
+
+  DWORD id = 0;
+  HANDLE cpuThread = fs_find_cpu_thread(&id);
+  if (!cpuThread)
+    return state.tries == 10
+             ? QStringLiteral("threads: no separate CPU thread (single core), nothing to place")
+             : QString();
+
+  const QList<FsCore> cores = fs_cores();
+  FsCore first, second;
+  if (!fs_pick_cores(cores, &first, &second))
+  {
+    CloseHandle(cpuThread);
+    state.off = true;
+    return QStringLiteral("threads: fewer than two processor cores to choose from, left where Windows puts them");
+  }
+
+  /* With two or three cores the rest of Windows needs room too, so there the
+   * threads only get a preference */
+  if (method != QLatin1String("cpusets") && method != QLatin1String("ideal") && method != QLatin1String("lock"))
+    method = cores.size() >= 4 ? QStringLiteral("cpusets") : QStringLiteral("ideal");
+  bool done = fs_place_thread(GetCurrentThread(), first, method) && fs_place_thread(cpuThread, second, method);
+  QString note;
+  if (!done && method != QLatin1String("ideal"))
+  {
+    note = QString(" (%1 did not work, error %2)").arg(method).arg(GetLastError());
+    method = QStringLiteral("ideal");
+    done = fs_place_thread(GetCurrentThread(), first, method) && fs_place_thread(cpuThread, second, method);
+  }
+  state.cpuThread = cpuThread; /* kept, to notice when it ends */
+  if (!done)
+    return QString("threads: could not be placed, error %1").arg(GetLastError()) + note;
+  return QString("threads: Mix-Up's emulator loop (%1) on processors %2, CPU thread (%3) on processors %4: "
+                 "a core each, out of %5, method %6%7")
+           .arg(GetCurrentThreadId()).arg(first.processors.join(QLatin1Char('+')))
+           .arg(id).arg(second.processors.join(QLatin1Char('+')))
+           .arg(cores.size()).arg(method, note);
+}
+
 static quint64 fs_filetime(const FILETIME &t)
 {
   return (static_cast<quint64>(t.dwHighDateTime) << 32) | t.dwLowDateTime;
@@ -586,6 +836,11 @@ QString fs_thread_load_report(bool reset)
 #else
 
 QString fs_thread_load_report(bool)
+{
+  return QString();
+}
+
+QString fs_place_threads()
 {
   return QString();
 }

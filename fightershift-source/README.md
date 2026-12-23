@@ -184,7 +184,8 @@ built into Mix-Up for everyone.
 - **GameCube:** each face button does what its label says: Xbox A (PlayStation
   Cross) is the GameCube's A, B (Circle) is B, X (Square) is X and Y (Triangle)
   is Y. To go back to the emulator's own layout, put `gamecube_core_layout=true`
-  under `[controls]` in `mixup.ini`.
+  under `[controls]` in `mixup.ini`. Mortal Kombat - Deadly Alliance only moves
+  with the D-pad, so there the left stick also works as the D-pad.
 - **Dreamcast:** the left stick also works as the D-pad, for the many games that
   only read the D-pad. Power Stone 1 and 2, Soulcalibur and Virtual-On keep the
   stick as a real analog stick.
@@ -232,6 +233,12 @@ other's, and `mixup.log` records every detection and correction.
 GameCube games use derailleur's speed settings (Skip EFB copy to RAM on, normal
 texture cache accuracy). Every 10 seconds `mixup.log` records the real speed:
 about 60 frames per second is full speed.
+
+GameCube and Wii games keep two threads busy. Mix-Up gives each one a processor
+core of its own, because Windows sometimes prefers the same core for both, which
+slowed Def Jam to about 45 frames per second. `mixup.log` has a `threads:` line
+at each game start. To leave the choice to Windows, put `thread_placement=off`
+under `[performance]` in `mixup.ini`.
 
 ## Tip for the setup by hand
 

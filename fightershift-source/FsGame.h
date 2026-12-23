@@ -46,6 +46,8 @@ public:
   /// Games that move with the stick themselves (3D arenas): there the left
   /// stick stays analog instead of also pressing the D-pad
   static bool usesAnalogStick(const QString &matchKey);
+  /// GameCube games that only move with the D-pad: the left stick presses it too
+  static bool ignoresStick(const QString &matchKey);
 
   FsGame(const FsRom &rom, const QString &corePath, QObject *parent = nullptr);
   ~FsGame() override;

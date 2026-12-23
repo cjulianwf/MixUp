@@ -11,4 +11,13 @@
  * The first call after reset only takes the starting point. */
 QString fs_thread_load_report(bool reset = false);
 
+/* In dual core Dolphin keeps two threads busy: its "CPU thread" and the thread
+ * that runs the emulator loop, where it draws the graphics. Windows can prefer
+ * the same processor for both, and a fight in Def Jam then drops from 60 to
+ * about 45 fps on a six core processor. This gives each of them a physical core
+ * of its own. Call it from the emulator loop about once a second: it does the
+ * work once per game start, then only checks that the thread is still there.
+ * Returns a line for mixup.log when there is something to say. Windows only. */
+QString fs_place_threads();
+
 #endif

@@ -1443,7 +1443,8 @@
   "rows": [
    {
     "buttons": [
-     "STICK"
+     "STICK",
+     "DPAD"
     ],
     "action": "Move",
     "tip": "Up or down side steps"
