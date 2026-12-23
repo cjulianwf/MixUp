@@ -405,6 +405,8 @@ private:
   bool m_wiiPortLogged = false;
   void applyWiiPorts();
   QString coreStamp() const;
+  /* Other core files whose save states this core reads (see FsGame.cpp) */
+  static QStringList compatibleCoreStamps(const QString &stamp);
   QElapsedTimer m_popupTimer;
   bool m_botDamage = false;
   int m_botStyle = 0;  // FsGameStyle from the catalog          // Smash-style: damage goes up, stocks are lost off the stage

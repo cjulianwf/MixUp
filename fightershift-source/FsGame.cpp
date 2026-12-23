@@ -173,7 +173,9 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
         msg.startsWith("Last 10 s") || msg.startsWith("The core is overrunning") ||
         /* Dolphin's own warnings about its system files and fonts */
         msg.contains("System Directory") ||
-        msg.contains("font", Qt::CaseInsensitive) || msg.contains("IPL"))
+        msg.contains("font", Qt::CaseInsensitive) || msg.contains("IPL") ||
+        /* Mix-Up's Dolphin core: how busy its graphics thread is */
+        msg.contains("GameCube graphics:"))
       emit logMessage(msg.trimmed());
     else if (msg.contains("Suppressed popup"))
     {
@@ -311,10 +313,12 @@ bool FsGame::boot(QString *error)
    * the core changes, the checkpoint is kept aside under that core's id
    * (<name>.state.core-<id>) instead of being thrown away, and the one kept
    * for the current core, if any, comes back. So switching between cores
-   * doesn't cost any setups. */
+   * doesn't cost any setups. Builds of a core whose save states are the same
+   * (compatibleCoreStamps) share their checkpoints. */
   if (checkpointsEnabled())
   {
     const QString current = coreStamp();
+    const QStringList compatible = compatibleCoreStamps(current);
     const QString keptForCurrent = statePath() + ".core-" + current.mid(4, 12);
     QFile stamp(statePath() + ".core");
     if (QFile::exists(statePath()) && stamp.open(QIODevice::ReadOnly))
@@ -324,14 +328,21 @@ bool FsGame::boot(QString *error)
       /* Builds before this one wrote "<file size> <file time>": the same size
        * is taken as the same core (copying a core again changes its time) */
       const bool legacy = !made.startsWith(QLatin1String("md5:"));
-      const bool same = legacy ? made.section(' ', 0, 0) == QString::number(QFileInfo(m_corePath).size())
-                               : made == current;
-      if (same && legacy && stamp.open(QIODevice::WriteOnly | QIODevice::Truncate))
+      /* Old-style stamps only had the file size: 16806534 bytes is derailleur's Dolphin core */
+      const QString madeAs = legacy && made.section(' ', 0, 0) == QLatin1String("16806534")
+                                 ? QStringLiteral("md5:73e9598809a2e389bfe7ccf31f2c689f") : made;
+      const bool otherBuild = compatible.contains(madeAs);   /* never contains the current core itself */
+      const bool same = otherBuild ||
+                        (legacy ? made.section(' ', 0, 0) == QString::number(QFileInfo(m_corePath).size())
+                                : made == current);
+      if (same && (legacy || otherBuild) && stamp.open(QIODevice::WriteOnly | QIODevice::Truncate))
       {
         stamp.write(current.toUtf8());
         stamp.close();
       }
-      else if (!same)
+      if (otherBuild)
+        emit logMessage("checkpoint made with the other build of this Dolphin core: kept, the save states are the same");
+      if (!same)
       {
         if (legacy)
         {
@@ -358,6 +369,18 @@ bool FsGame::boot(QString *error)
       QFile::rename(keptForCurrent + ".core", statePath() + ".core");
       emit logMessage("checkpoint made earlier with this emulator core is back");
     }
+    for (const QString &other : compatible)
+    {
+      const QString kept = statePath() + ".core-" + other.mid(4, 12);
+      if (QFile::exists(statePath()) || !QFile::exists(kept) || !QFile::rename(kept, statePath()))
+        continue;
+      QFile::remove(kept + ".core");
+      QFile::remove(statePath() + ".core");
+      QFile newStamp(statePath() + ".core");
+      if (newStamp.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        newStamp.write(current.toUtf8());
+      emit logMessage("checkpoint made with the other build of this Dolphin core is back: the save states are the same");
+    }
   }
 
   if (m_rom.core == "dolphin")
@@ -369,7 +392,9 @@ bool FsGame::boot(QString *error)
      * in testing and a game hung on its second boot, so it stays off.
      * mixup.ini [dolphin] fastmem=true turns it on. */
     /* A built-in game file can turn it on for its game ("fastmem": true):
-     * Def Jam went from about 45 to 55-60 fps in fights with it. */
+     * Def Jam's does. With Mix-Up's fixed Dolphin core it took a fight there
+     * from 57.7 to 60.2 fps on average (46.6 on derailleur's core with
+     * fastmem off). */
     bool fastmem = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
                      .value("dolphin/fastmem", false).toBool();
     {
@@ -843,6 +868,26 @@ QString FsGame::coreStamp() const
   std::lock_guard<std::mutex> guard(cacheLock);
   cache.insert(key, stamp);
   return stamp;
+}
+
+/* Different builds of a core whose save states are the same, by coreStamp():
+ * a checkpoint made with one loads in the others. Returns the others in the
+ * given core's group, or nothing. Only add a build here after checking that
+ * it loads the other's checkpoints. */
+QStringList FsGame::compatibleCoreStamps(const QString &stamp)
+{
+  static const QList<QStringList> groups = {
+    { "md5:73e9598809a2e389bfe7ccf31f2c689f",    // dolphin_libretro.dll from derailleur
+      "md5:5b61c1d8c5c853f62a5e1fe53f0739ab" },  // Mix-Up's Dolphin core, faster hand-off
+  };
+  for (const QStringList &group : groups)
+    if (group.contains(stamp))
+    {
+      QStringList others = group;
+      others.removeAll(stamp);
+      return others;
+    }
+  return {};
 }
 
 void FsGame::saveCheckpoint()

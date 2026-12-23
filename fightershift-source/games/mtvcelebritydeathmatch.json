@@ -1,23 +1,21 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 21049 (MTV Celebrity Deathmatch): HP P1 0x432c4a, opponent 0x432d9e (0 = KILL! activated)",
+  "source": "the game's own match result, read from its code on the USA disc (SLUS-20604): winner 0x3c0530 (0 = P1, 1 = P2, -1 = no one), game state 0x4304c0 (4 = fighting, 5 = paused, 7 = match decided, then 2 = result scene, 8 = no winner), match running 0x430b88. Health at 0 only turns on KILL!: the match goes on until the kill",
   "core": "pcsx2",
   "p1_lost": [
-   {
-    "addr": "0x432c4a",
-    "type": "u16",
-    "op": "==",
-    "value": 0
-   }
+   { "addr": "0x3c0530", "type": "s32", "op": "==", "value": 1 },
+   { "addr": "0x430b88", "type": "u8", "op": "==", "value": 1 },
+   { "addr": "0x4304c0", "type": "u32", "op": "in", "values": [2, 7] }
   ],
   "p2_lost": [
-   {
-    "addr": "0x432d9e",
-    "type": "u16",
-    "op": "==",
-    "value": 0
-   }
+   { "addr": "0x3c0530", "type": "s32", "op": "==", "value": 0 },
+   { "addr": "0x430b88", "type": "u8", "op": "==", "value": 1 },
+   { "addr": "0x4304c0", "type": "u32", "op": "in", "values": [2, 7] }
   ],
-  "also_log": []
+  "also_log": [
+   { "addr": "0x4304c0", "type": "u32", "name": "game state" },
+   { "addr": "0x432c48", "type": "f32", "name": "P1 health bar" },
+   { "addr": "0x432d9c", "type": "f32", "name": "P2 health bar" }
+  ]
  }
 }
