@@ -1,6 +1,6 @@
 {
  "fixed": {
-  "source": "EXPERIMENTAL, not proven by test fights yet. The game's own result record (GNWE69): 0x803F6C24 who won / lost, 0x803F6C26 how (1 = fight over, 8 = submission). Read from the game's code and one recorded fight that P1 lost by submission. One-on-one fights only",
+  "source": "Proven by test fights on 2026-12-23: P1 winning and losing, by KO and by submission. The game's own result record (GNWE69): 0x803F6C24 who won / lost, 0x803F6C26 how (1 = fight over, 8 = submission). Read from the game's code and one recorded fight that P1 lost by submission. One-on-one fights only",
   "core": "dolphin",
   "p1_lost": [
    {

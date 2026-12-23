@@ -1,29 +1,32 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 195 (Brawl): stocks P1 0x8127eb67, P2 0x812d0b67",
+  "source": "EXPERIMENTAL, not proven by test fights yet. The game's own result record (RSBE01 revision 2, gmResultInfo): how the match ended and each player's final rank. Read from the game's code; structure names from the doldecomp/brawl and BrawlHeaders projects. One-on-one versus matches only",
   "core": "dolphin",
+  "trace_seconds": 10,
   "p1_lost": [
-   {
-    "addr": "0x8127eb67",
-    "type": "u8",
-    "op": "==",
-    "value": 0
-   }
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x1378"], "type": "u8", "op": "in", "values": [1, 2] },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x0"], "type": "u8", "op": "==", "value": 0 },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x25"], "type": "u8", "op": "in", "values": [0, 1] },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x2d1"], "type": "u8", "op": "in", "values": [0, 1] },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x32"], "type": "u8", "op": "!=", "value": 0 },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x2de"], "type": "u8", "op": "==", "value": 0 }
   ],
   "p2_lost": [
-   {
-    "addr": "0x812d0b67",
-    "type": "u8",
-    "op": "==",
-    "value": 0
-   }
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x1378"], "type": "u8", "op": "in", "values": [1, 2] },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x0"], "type": "u8", "op": "==", "value": 0 },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x25"], "type": "u8", "op": "in", "values": [0, 1] },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x2d1"], "type": "u8", "op": "in", "values": [0, 1] },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x2de"], "type": "u8", "op": "!=", "value": 0 },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x32"], "type": "u8", "op": "==", "value": 0 }
   ],
   "also_log": [
-   {
-    "addr": "0x90ff3068",
-    "type": "u32",
-    "name": "brawl state"
-   }
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x1378"], "type": "u8", "name": "ended" },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x32"], "type": "u8", "name": "P1 rank" },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x2de"], "type": "u8", "name": "P2 rank" },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0x0"], "type": "u8", "name": "game mode" },
+   { "addr": "0x805a00e0", "follow": ["0x18", "0xf"], "type": "u8", "name": "firsts" },
+   { "addr": "0x8127eb67", "type": "u8", "name": "old rule P1" },
+   { "addr": "0x812d0b67", "type": "u8", "name": "old rule P2" }
   ]
  }
 }
