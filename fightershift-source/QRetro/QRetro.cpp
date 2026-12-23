@@ -145,6 +145,10 @@ namespace
 {
 std::atomic<unsigned> s_shaderCount{ 0 };
 std::atomic<qint64> s_shaderNs{ 0 };
+/* Programs built by a core's own worker threads, which don't hold up a frame */
+std::atomic<unsigned> s_shaderBackground{ 0 };
+/* Set on the timing thread, the only one whose shader builds delay frames */
+thread_local bool t_timingThread = false;
 std::atomic<void(QOPENGLF_APIENTRYP)(GLuint)> s_realCompile{ nullptr };
 std::atomic<void(QOPENGLF_APIENTRYP)(GLuint)> s_realLink{ nullptr };
 std::atomic<void(QOPENGLF_APIENTRYP)(GLuint, GLenum, GLint *)> s_realGetProgram{ nullptr };
@@ -154,6 +158,8 @@ struct ShaderTimer
   std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
   ~ShaderTimer()
   {
+    if (!t_timingThread)
+      return;
     s_shaderNs += std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::steady_clock::now() - start).count();
   }
@@ -168,7 +174,10 @@ void QOPENGLF_APIENTRY timedCompileShader(GLuint shader)
 void QOPENGLF_APIENTRY timedLinkProgram(GLuint program)
 {
   ShaderTimer timer;
-  s_shaderCount++;
+  if (t_timingThread)
+    s_shaderCount++;
+  else
+    s_shaderBackground++;
   s_realLink.load()(program);
 }
 
@@ -1373,6 +1382,7 @@ void QRetro::frameFinished(void)
 #if QRETRO_HAVE_OPENGL
     shaders = s_shaderCount.exchange(0);
     shaderNs = s_shaderNs.exchange(0);
+    m_Hitches.background += s_shaderBackground.exchange(0);
 #endif
     if (m_FastForwarding)
       m_LastFrameEndNs = 0;
@@ -1478,6 +1488,7 @@ void QRetro::timing()
 #if QRETRO_HAVE_OPENGL
   m_pfnSwapInterval = nullptr;
   m_SwapIntervalFetched = false;
+  t_timingThread = true;
 #endif
 
   /* Map our emulation thread to this instance of a QRetro object */

@@ -367,6 +367,7 @@ public:
     unsigned count = 0;     // all of them, kept or not
     unsigned withShaders = 0;
     unsigned shaders = 0;   // programs built in all frames, late or not
+    unsigned background = 0; // programs built by the core's own worker threads
     float longestMs = 0;
     qint64 nowNs = 0;       // the clock Hitch::endNs is on, at the call
   };
