@@ -454,7 +454,7 @@ bool FsGame::boot(QString *error)
       checkpointsEnabled() && QFile::exists(statePath()) &&
       QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat).value("dolphin/dual_core", true).toBool();
     if (m_fixed.singleCore)
-      emit logMessage("dolphin: dual core off for this game (it freezes with it on)");
+      emit logMessage("dolphin: dual core off for this game (set in its built-in file)");
     else if (settingUp && (key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
                       m_profile.dualCore))
       emit logMessage("dolphin: dual core off while this game is set up (save states are more dependable)");
