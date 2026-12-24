@@ -1,33 +1,93 @@
 {
  "fixed": {
-  "source": "geckocodes.org archive RNEEDA (Anarion): game stores health as the top 16 bits of the word at fighter+0x28 (\"Health Modifier - All Players\": lis r3,XXXX / stw r3,0x28(r28)); P1 health modifier writes 0000XXXX at 0x92AAB04A, P2 at 0x92D4B06A, so health is 16-bit at 0x92AAB04C / 0x92D4B06C (0x2710 = full)",
+  "source": "The game's own match record (RNEEDA): pointer 0x8038FD0C, +0x14 rounds won by team 1 (P1), +0x18 by team 2 (P2), +0x30 rounds needed, written by the round result code at 0x80058900 (knockout or time up; a time up with equal health gives both one). Same layout as RetroAchievements game 34699 (Clash of Ninja Revolution 2). The addresses used before (0x92AAB04C / 0x92D4B06C) come from codes for online matches; offline the fighters sit elsewhere",
   "core": "dolphin",
   "p1_lost": [
    {
-    "addr": "0x92aab04c",
-    "type": "s16",
-    "op": "<=",
-    "value": 0
+    "addr": "0x8038fd0c",
+    "follow": [
+     "0x18"
+    ],
+    "type": "u32",
+    "op": "rises"
+   },
+   {
+    "addr": "0x8038fd0c",
+    "follow": [
+     "0x18"
+    ],
+    "type": "u32",
+    "op": ">",
+    "than": {
+     "addr": "0x8038fd0c",
+     "follow": [
+      "0x14"
+     ],
+     "type": "u32"
+    }
    }
   ],
   "p2_lost": [
    {
-    "addr": "0x92d4b06c",
-    "type": "s16",
-    "op": "<=",
-    "value": 0
+    "addr": "0x8038fd0c",
+    "follow": [
+     "0x14"
+    ],
+    "type": "u32",
+    "op": "rises"
+   },
+   {
+    "addr": "0x8038fd0c",
+    "follow": [
+     "0x14"
+    ],
+    "type": "u32",
+    "op": ">",
+    "than": {
+     "addr": "0x8038fd0c",
+     "follow": [
+      "0x18"
+     ],
+     "type": "u32"
+    }
    }
   ],
   "also_log": [
    {
-    "addr": "0x92aab068",
-    "type": "u16",
-    "name": "P1 chakra"
+    "addr": "0x8038fd0c",
+    "type": "u32",
+    "follow": [
+     "0x10"
+    ],
+    "name": "match state"
    },
    {
-    "addr": "0x92d4b088",
-    "type": "u16",
-    "name": "P2 chakra"
+    "addr": "0x8038fd0c",
+    "type": "u32",
+    "follow": [
+     "0x30"
+    ],
+    "name": "rounds needed"
+   },
+   {
+    "addr": "0x8038fe50",
+    "type": "s32",
+    "follow": [
+     "0xc",
+     "0x0",
+     "0x28"
+    ],
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x8038fe54",
+    "type": "s32",
+    "follow": [
+     "0xc",
+     "0x0",
+     "0x28"
+    ],
+    "name": "P2 health"
    }
   ]
  }

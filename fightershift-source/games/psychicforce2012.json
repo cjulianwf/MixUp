@@ -1,23 +1,55 @@
 {
  "fixed": {
-  "source": "libretro-database RetroArch cheats, Psychic Force 2012 (USA): health 16-bit P1 0x8C4DA8E2, P2 0x8C4DA7DA (1000 = full)",
+  "source": "The game's own round counters (Psychic Force 2012 USA, T-31101N): rounds won P1 0x8C4DA7D4, P2 0x8C4DA8DC, written by the round result code at 0x8C0E4998 (compares both healths, so time up counts too; a drawn round gives both players one). Player 1's data starts at 0x8C4DA778, Player 2's at 0x8C4DA880. The RetroArch cheat list used before (health 0x8C4DA8E2 / 0x8C4DA7DA) has the two players the wrong way round",
   "core": "flycast",
   "p1_lost": [
    {
-    "addr": "0x8c4da8e2",
-    "type": "s16",
-    "op": "<=",
-    "value": 0
+    "addr": "0x8c4da8dc",
+    "type": "u8",
+    "op": "rises"
+   },
+   {
+    "addr": "0x8c4da8dc",
+    "type": "u8",
+    "op": ">",
+    "than": {
+     "addr": "0x8c4da7d4",
+     "type": "u8"
+    }
    }
   ],
   "p2_lost": [
    {
-    "addr": "0x8c4da7da",
-    "type": "s16",
-    "op": "<=",
-    "value": 0
+    "addr": "0x8c4da7d4",
+    "type": "u8",
+    "op": "rises"
+   },
+   {
+    "addr": "0x8c4da7d4",
+    "type": "u8",
+    "op": ">",
+    "than": {
+     "addr": "0x8c4da8dc",
+     "type": "u8"
+    }
    }
   ],
-  "also_log": []
+  "also_log": [
+   {
+    "addr": "0x8c4da7da",
+    "type": "s16",
+    "name": "P1 health"
+   },
+   {
+    "addr": "0x8c4da8e2",
+    "type": "s16",
+    "name": "P2 health"
+   },
+   {
+    "addr": "0x8c4d9d28",
+    "type": "u8",
+    "name": "rounds needed"
+   }
+  ]
  }
 }
