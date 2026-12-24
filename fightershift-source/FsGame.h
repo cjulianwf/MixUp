@@ -183,6 +183,8 @@ private:
   std::atomic<int> m_stateResult{ 0 }; // 0 waiting, 1 loaded, -1 failed
   bool m_restoreState = false;         // this boot starts from the checkpoint
   bool m_skipRestore = false;          // set after a failed checkpoint
+  bool m_loadFailed = false;           // the next boot is because a checkpoint didn't load
+  bool m_keepCheckpoint = false;       // this boot is: leave the checkpoint and the macro alone
   quint32 m_restoreAt = 0;
   int m_restoreTries = 0;
   QElapsedTimer m_bootTimer;

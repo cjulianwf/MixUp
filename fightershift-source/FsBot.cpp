@@ -806,8 +806,17 @@ void FsGame::botLoadState()
     m_botStateResult = -1;
     return;
   }
-  m_botStateResult = m_core->unserialize(m_fightState.constData(),
-                                         static_cast<size_t>(m_fightState.size())) ? 1 : -1;
+  const bool loaded = m_core->unserialize(m_fightState.constData(), static_cast<size_t>(m_fightState.size()),
+                                          isDolphin());
+  if (!loaded && isDolphin())
+  {
+    /* Dolphin may be left half changed (see restoreState) and is stopped now:
+     * give up on this setup and start the game again */
+    botFail("the fight could not be reloaded, so the game starts again", m_frame);
+    boot();
+    return;
+  }
+  m_botStateResult = loaded ? 1 : -1;
 }
 
 /* Back to the start of the fight, then on to `next` */

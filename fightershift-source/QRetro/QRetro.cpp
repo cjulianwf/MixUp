@@ -988,7 +988,7 @@ bool QRetro::serialize(void *data, size_t size)
   }
 }
 
-bool QRetro::unserialize(const void *data, size_t size)
+bool QRetro::unserialize(const void *data, size_t size, bool pauseIfFailed)
 {
   if (!data || !size)
     return false;
@@ -996,7 +996,11 @@ bool QRetro::unserialize(const void *data, size_t size)
   {
     bool result = false;
 
-    execOnTimingThread([&]() { result = m_Core.retro_unserialize(data, size); });
+    execOnTimingThread([&]() {
+      result = m_Core.retro_unserialize(data, size);
+      if (!result && pauseIfFailed)
+        m_Paused = true; /* read right after this, before the next frame */
+    });
 
     if (result)
     {
@@ -1038,7 +1042,7 @@ bool QRetro::serializeToFile(const QString &path, bool zipped)
   return f.write(reinterpret_cast<const char *>(buf.data()), sz) == static_cast<qint64>(sz);
 }
 
-bool QRetro::unserializeFromFile(const QString &path)
+bool QRetro::unserializeFromFile(const QString &path, bool pauseIfFailed)
 {
   QFile f(path);
   if (!f.open(QIODevice::ReadOnly))
@@ -1060,7 +1064,7 @@ bool QRetro::unserializeFromFile(const QString &path)
   }
 #endif
 
-  return unserialize(data.constData(), static_cast<size_t>(data.size()));
+  return unserialize(data.constData(), static_cast<size_t>(data.size()), pauseIfFailed);
 }
 
 QString QRetro::saveStatePath(void)

@@ -681,6 +681,8 @@ bool FsGame::boot(QString *error)
   m_restoreState = !m_skipRestore && m_profile.hasMacro && checkpointsEnabled() &&
                    QFile::exists(statePath());
   m_skipRestore = false;
+  m_keepCheckpoint = m_loadFailed;
+  m_loadFailed = false;
   m_stateResult = 0;
   m_restoreTries = 0;
   /* From here until handOver, a freeze is blamed on the checkpoint (see
@@ -780,8 +782,9 @@ bool FsGame::boot(QString *error)
      * don't land the same way every boot either. They only ever start from
      * the checkpoint. */
     replay = false;
-    emit logMessage(QString("%1 game without a checkpoint: set it up once more (F9 at character select)")
-                      .arg(fs_system_for_core(m_rom.core)));
+    if (!m_keepCheckpoint)
+      emit logMessage(QString("%1 game without a checkpoint: set it up once more (F9 at character select)")
+                        .arg(fs_system_for_core(m_rom.core)));
   }
   m_phase = replay ? ReplayMacro : Recording;
   m_core->startCore();
@@ -843,9 +846,20 @@ void FsGame::restoreState()
       marker.close();
     }
   }
-  m_stateResult = m_core->unserializeFromFile(statePath()) ? 1 : -1;
-  if (m_stateResult.load() < 0)
+  /* Dolphin tries again by itself, and a load that failed for good may have
+   * changed half of the emulator. It is stopped before its next frame and
+   * loaded afresh. The other cores can turn a checkpoint down because it came
+   * too early in their boot, so for them it is tried again (see onFrame). */
+  const bool dolphinCore = isDolphin();
+  const bool loaded = m_core->unserializeFromFile(statePath(), dolphinCore);
+  if (!loaded)
     QFile::remove(statePath() + ".loading");
+  if (!loaded && dolphinCore)
+  {
+    fallbackBoot();
+    return;
+  }
+  m_stateResult = loaded ? 1 : -1;
 }
 
 /* Runs on the emulation thread between frames, where calling the core is
@@ -967,10 +981,17 @@ void FsGame::fallbackBoot()
 {
   if (!m_booted)
     return;
-  emit logMessage("checkpoint could not be loaded: booting the long way");
-  QFile::remove(statePath());
-  QFile::remove(statePath() + ".core");
+  /* The checkpoint itself is most likely fine (a file it needed was in use, for
+   * example), so it stays for the next start. F8 deletes it. */
+  emit logMessage("checkpoint could not be loaded this time: starting the game from the beginning. The checkpoint "
+                  "is kept and tried again at the next start (if it keeps failing: F9 at character select, then F8, "
+                  "to make a new one)");
   m_skipRestore = true;
+  m_loadFailed = true;
+  /* Loading a checkpoint is fast-forwarded and silent; this start is played */
+  m_core->setFastForwarding(false);
+  if (QRetroAudio *audio = m_core->audio())
+    audio->setMute(false);
   boot();
 }
 
@@ -2210,7 +2231,12 @@ void FsGame::onFrame()
   {
     if (phase == Recording)
     {
-      if (m_profile.hasMacro && m_profile.hasRules)
+      if (m_keepCheckpoint)
+        setStage(FsStageRecord,
+          QString("%1's quick start didn't load this time, so the game starts from the beginning.  "
+                  "Get through the menus to the CHARACTER SELECT screen of a 2-player Versus match, "
+                  "then press F9 (or click the button).  The quick start is kept for next time.").arg(m_rom.name));
+      else if (m_profile.hasMacro && m_profile.hasRules)
         setStage(FsStageRecord,
           QString("QUICK START - %1 needs its quick start saved again.  Get through the "
                   "menus to the CHARACTER SELECT screen of a 2-player Versus match, then "
@@ -2368,6 +2394,22 @@ void FsGame::onFrame()
 
     if (m_macroDoneRequested.exchange(false))
     {
+      if (m_keepCheckpoint)
+      {
+        /* The checkpoint and its menu steps are still good: just play on */
+        emit logMessage(QString("character select reached by hand at frame %1; the saved checkpoint is unchanged")
+                          .arg(frame));
+        setStage(FsStagePlay, QString());
+        if (m_profile.hasRules)
+          enterPhase(Playing, frame);
+        else
+        {
+          enterPhase(Learning, frame);
+          m_noSampleUntil = frame + 120;
+          learnStatus();
+        }
+        return;
+      }
       {
         std::lock_guard<std::mutex> lock(m_profileLock);
         m_profile.macro = m_recorded;

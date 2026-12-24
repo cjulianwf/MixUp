@@ -660,9 +660,11 @@ public:
 
   size_t serializeSize(void);
   bool serialize(void *data, size_t size);
-  bool unserialize(const void *data, size_t size);
+  /* pauseIfFailed: a core that fails partway may be left half changed, so don't
+   * let it run one more frame; unload it (or unpause) afterwards */
+  bool unserialize(const void *data, size_t size, bool pauseIfFailed = false);
   bool serializeToFile(const QString &path, bool zipped = false);
-  bool unserializeFromFile(const QString &path);
+  bool unserializeFromFile(const QString &path, bool pauseIfFailed = false);
 
   bool stateLoad(void);
   bool stateSave(void);
