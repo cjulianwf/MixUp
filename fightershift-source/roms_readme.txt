@@ -53,7 +53,6 @@ GameCube
 [ ] DreamWorks Shrek - SuperSlam (USA).rvz
 [ ] Shonen Jump's One Piece - Grand Battle (USA).rvz
 [ ] Zatch Bell! Mamodo Battles (USA).rvz
-[ ] Zatch Bell! Mamodo Fury (USA).rvz
 [ ] Shonen Jump's One Piece - Grand Adventure (USA).rvz
 [ ] Rave Master (USA).rvz
 [ ] Viewtiful Joe - Red Hot Rumble (USA).rvz

@@ -46,7 +46,7 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   Alliance, Mortal Kombat - Deception, Naruto - Clash of Ninja, Naruto - Clash
   of Ninja 2, Soulcalibur II, Super Smash Bros. Melee, Ultimate Muscle -
   Legends vs. New Generation, X-Men - Next Dimension, Zatch Bell! Mamodo
-  Battles, Zatch Bell! Mamodo Fury, Zoids - Battle Legends.
+  Battles, Zoids - Battle Legends.
 * Wii: Castlevania Judgment, Dragon Ball Z - Budokai Tenkaichi 3, Guilty Gear
   XX Accent Core Plus, Mortal Kombat - Armageddon, Naruto - Clash of Ninja
   Revolution, Naruto - Clash of Ninja Revolution 2, Naruto Shippuden - Clash

@@ -2122,69 +2122,6 @@
    }
   ]
  },
- "Zatch Bell! Mamodo Fury": {
-  "core": "dolphin",
-  "source": "GameCube instruction booklet (archive.org: NintendoGameCubeManuals)",
-  "rows": [
-   {
-    "buttons": [
-     "STICK",
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "A"
-    ],
-    "action": "Cast spell",
-    "tip": "Hold, then release"
-   },
-   {
-    "buttons": [
-     "B"
-    ],
-    "action": "Direct attack",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "Y"
-    ],
-    "action": "Jump",
-    "tip": "Also cancels a charging spell"
-   },
-   {
-    "buttons": [
-     "X"
-    ],
-    "action": "Level 2 spell",
-    "tip": "Defensive"
-   },
-   {
-    "buttons": [
-     "R"
-    ],
-    "action": "Dash",
-    "tip": "Invincible mid-dash"
-   },
-   {
-    "buttons": [
-     "L"
-    ],
-    "action": "Target marker",
-    "tip": "Hold, then steer"
-   },
-   {
-    "buttons": [
-     "Z"
-    ],
-    "action": "Switch character",
-    "tip": ""
-   }
-  ]
- },
  "Zatch Bell! Mamodo Battles": {
   "core": "dolphin",
   "source": "Nintendo World Report GameCube review, checked against the PS2 booklet (archive.org)",
