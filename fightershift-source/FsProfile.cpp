@@ -74,6 +74,7 @@ bool FsFixed::load(const QJsonObject &o)
   snapshots = o.value("snapshots").toBool(false);
   holdFrames = static_cast<int>(o.value("hold_seconds").toDouble(0) * 60.0);
   dualCore = o.value("dual_core").toBool(false);
+  singleCore = o.value("dual_core").isBool() && !dualCore;
   patches.clear();
   for (const QJsonValue &pv : o.value("dolphin_onframe").toArray())
   {

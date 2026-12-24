@@ -113,6 +113,10 @@ struct FsFixed
   /* "dual_core": Dolphin's dual core from the first launch (games measured
    * too slow on one CPU thread) */
   bool dualCore = false;
+  /* "dual_core": false keeps the game on one CPU thread even from its
+   * checkpoint, and nothing turns dual core on for it (games that freeze
+   * with it) */
+  bool singleCore = false;
 
   bool valid() const { return !lost[0].isEmpty() && !lost[1].isEmpty(); }
   bool load(const QJsonObject &o);

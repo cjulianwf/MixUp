@@ -954,7 +954,8 @@ void FsGame::botFinish(quint32 frame)
   {
     std::lock_guard<std::mutex> lock(m_profileLock);
     m_profile.botFps = static_cast<int>(fps + 0.5);
-    if (m_rom.core == "dolphin" && fps > 0 && fps < FS_BOT_SLOW_FPS && !m_profile.dualCore)
+    if (m_rom.core == "dolphin" && fps > 0 && fps < FS_BOT_SLOW_FPS && !m_profile.dualCore &&
+        !m_fixed.singleCore)
     {
       m_profile.dualCore = true;
       emit logMessage(QString("auto setup: %1 fps at normal speed, too slow, so dual core is on "

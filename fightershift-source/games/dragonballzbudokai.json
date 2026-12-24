@@ -2,6 +2,7 @@
  "fixed": {
   "source": "RetroAchievements code notes, game 30221 (DBZ Budokai): health floats P1 0x802f2a20, P2 0x802f9020",
   "core": "dolphin",
+  "dual_core": false,
   "p1_lost": [
    {
     "addr": "0x802f2a20",

@@ -123,6 +123,8 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
        * CPU thread, so they replay exactly) */
       if (m_fixed.dualCore && m_profile.hasMacro)
         m_profile.dualCore = true;
+      else if (m_fixed.singleCore)
+        m_profile.dualCore = false;
       m_profile.hasRules = true;
       m_profile.manualScoring = false;
       m_builtin = true;
@@ -438,7 +440,9 @@ bool FsGame::boot(QString *error)
     const bool dualCoreForPlay = !settingUp && !m_skipRestore && m_profile.hasMacro &&
       checkpointsEnabled() && QFile::exists(statePath()) &&
       QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat).value("dolphin/dual_core", true).toBool();
-    if (settingUp && (key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
+    if (m_fixed.singleCore)
+      emit logMessage("dolphin: dual core off for this game (it freezes with it on)");
+    else if (settingUp && (key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
                       m_profile.dualCore))
       emit logMessage("dolphin: dual core off while this game is set up (save states are more dependable)");
     else if ((key == QLatin1String("narutoclashofninja") || key == QLatin1String("narutoclashofninja2") ||
@@ -2283,7 +2287,7 @@ void FsGame::onFrame()
        * readings in a row (30 seconds), so a short dip while Dolphin builds a
        * new stage's shaders doesn't count. */
       if (m_rom.core == QLatin1String("dolphin") && (phase == Playing || phase == Done) &&
-          !m_core->fastForwarding() && !m_profile.dualCore)
+          !m_core->fastForwarding() && !m_profile.dualCore && !m_fixed.singleCore)
       {
         m_slowReadings = fps < 57.0 ? m_slowReadings + 1 : 0;
         if (m_slowReadings >= 3)
