@@ -138,6 +138,7 @@ void FsPad::sync()
     return;
   SDL_PumpEvents();
   SDL_UpdateGamepads();
+  SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST); // state is read directly, so nothing else empties the queue
 
   int n = 0;
   SDL_JoystickID *ids = SDL_GetGamepads(&n);

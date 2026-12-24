@@ -45,9 +45,10 @@ void QRetroInputBackendSDL3::poll()
   // Pump so SDL's device list and cached gamepad state are current.
   SDL_PumpEvents();
 
-  /* Handle controller connects from when we were inactive */
-  SDL_FlushEvents(SDL_EVENT_GAMEPAD_ADDED, SDL_EVENT_GAMEPAD_ADDED);
-  SDL_FlushEvents(SDL_EVENT_GAMEPAD_REMOVED, SDL_EVENT_GAMEPAD_REMOVED);
+  /* Nothing reads SDL's event queue: devices and state are read directly below.
+   * Empty all of it, or stick and button events pile up to SDL's limit of 65535
+   * and every poll gets slower the longer Mix-Up stays open. */
+  SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
 
   int count = 0;
   SDL_JoystickID *ids = SDL_GetGamepads(&count);
