@@ -2242,10 +2242,15 @@ void FsGame::onFrame()
    * Full speed is about 60 frames per second for these games. */
   if (phase == Recording || phase == Learning || phase == Playing || phase == Done)
   {
+    /* The threads report asked for below, some frames later */
+    const QString load = fs_thread_load_take();
+    if (!load.isEmpty())
+      emit logMessage("speed: " + load);
+
     if (m_speedFrame == 0 || !m_speedTimer.isValid())
     {
       m_speedTimer.start();
-      fs_thread_load_report(true);
+      fs_thread_load_ask(true);
       m_core->takeHitches(); /* start from nothing: loading doesn't count */
       m_speedFrame = frame ? frame : 1;
     }
@@ -2295,11 +2300,7 @@ void FsGame::onFrame()
          * Mix-Up's emulator loop near 100% (with the CPU thread lower) means
          * the graphics are. */
         if (m_rom.core == QLatin1String("dolphin") || m_rom.core == QLatin1String("pcsx2"))
-        {
-          const QString load = fs_thread_load_report();
-          if (!load.isEmpty())
-            emit logMessage("speed: " + load);
-        }
+          fs_thread_load_ask();
       }
 
       /* A Dolphin game that stays below full speed while it is played gets

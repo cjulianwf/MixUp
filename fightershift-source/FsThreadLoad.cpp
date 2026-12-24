@@ -11,17 +11,79 @@
 #include <tlhelp32.h>
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QHash>
 #include <QSettings>
 #include <QList>
 #include <QPair>
 #include <QStringList>
 #include <algorithm>
+#include <atomic>
 #include <mutex>
 #include <thread>
 
 typedef HRESULT(WINAPI *FsGetThreadDescription)(HANDLE, PWSTR *);
+typedef HRESULT(WINAPI *FsSetThreadDescription)(HANDLE, PCWSTR);
+typedef LONG(NTAPI *FsNtGetNextThread)(HANDLE, HANDLE, ACCESS_MASK, ULONG, ULONG, PHANDLE);
 
+/* Calls visit(handle, id) for each of Mix-Up's own running threads, opened with
+ * these rights. visit returns true to keep the handle (and close it later).
+ * Windows' usual list (CreateToolhelp32Snapshot) holds every thread on the PC:
+ * with 7000 of them, going through it took up to a tenth of a second, a visible
+ * stutter on the emulator loop. NtGetNextThread goes through Mix-Up's own
+ * threads only (0.4 ms on the same PC); the list is there if it's missing. */
+template <typename Visit>
+static void fs_each_own_thread(DWORD access, Visit visit)
+{
+  const auto running = [](HANDLE thread) {
+    DWORD code = 0;
+    return GetExitCodeThread(thread, &code) && code == STILL_ACTIVE;
+  };
+
+  static const auto next = reinterpret_cast<FsNtGetNextThread>(
+    reinterpret_cast<void *>(GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtGetNextThread")));
+  if (next)
+  {
+    bool any = false, keep = false;
+    HANDLE previous = nullptr;
+    for (;;)
+    {
+      HANDLE thread = nullptr;
+      const LONG status = next(GetCurrentProcess(), previous, access, 0, 0, &thread);
+      if (previous && !keep)
+        CloseHandle(previous);
+      if (status != 0 || !thread)
+        break;
+      any = true;
+      keep = running(thread) && visit(thread, GetThreadId(thread));
+      previous = thread;
+    }
+    if (any)
+      return;
+  }
+
+  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+  if (snap == INVALID_HANDLE_VALUE)
+    return;
+  THREADENTRY32 entry;
+  entry.dwSize = sizeof(entry);
+  for (BOOL ok = Thread32First(snap, &entry); ok; ok = Thread32Next(snap, &entry))
+  {
+    if (entry.th32OwnerProcessID != GetCurrentProcessId())
+      continue;
+    HANDLE thread = OpenThread(access, FALSE, entry.th32ThreadID);
+    if (!thread)
+      continue;
+    if (!running(thread) || !visit(thread, entry.th32ThreadID))
+      CloseHandle(thread);
+  }
+  CloseHandle(snap);
+}
+
+/* The processors (bit per logical processor) the emulator loop [0] and the
+ * core's busy threads [1], [2] were given, for the clock in the report. 0: none. */
+static std::atomic<quint64> fs_placed_on[3];
+static std::atomic<bool> fs_placed_named{ true }; /* [1] is Dolphin's CPU thread */
 
 /* ---- Where the busy threads spend their time --------------------------------
  * A light sampling profiler: about 250 times a second it pauses each watched
@@ -116,8 +178,6 @@ static QString fs_prof_kind(quint64 rip, quint64 *coreOffset, QString *coreFile)
     return QStringLiteral("game code translated by Dolphin (JIT)");
   return QStringLiteral("unknown");
 }
-
-typedef HRESULT(WINAPI *FsSetThreadDescription)(HANDLE, PCWSTR);
 
 static void fs_prof_loop()
 {
@@ -329,7 +389,9 @@ static QHash<QString, double> fs_pdh_values(FsPdhGetFormattedCounterArray get, H
   return out;
 }
 
-/* "processor clock: fastest core 3.98 GHz, average 2.10 GHz", since the last call */
+/* "processor clock: fastest core 3.98 GHz, average of all cores 2.10 GHz", since
+ * the last call, and the clock of the processors the emulator's own threads were
+ * given: the fastest core may be running something else. */
 static QString fs_clock_report()
 {
   static bool tried = false;
@@ -379,30 +441,34 @@ static QString fs_clock_report()
   QString text = QString("processor clock: fastest core %1 GHz").arg(fastest / 1000.0, 0, 'f', 2);
   if (total > 0)
     text += QString(", average of all cores %1 GHz").arg(total / 1000.0, 0, 'f', 2);
-  return text;
-}
 
-/* The counters are read on a thread of their own every 10 seconds, so the
- * emulator loop never waits on them. */
-static std::mutex fs_clock_lock;
-static QString fs_clock_latest;
-
-static void fs_clock_loop()
-{
-  fs_clock_report(); /* starting point */
-  for (;;)
+  /* The counters are named "0,3"; the first number is only certain to match the
+   * processor numbers used here when there is just one such group */
+  bool oneGroup = true;
+  for (auto it = percent.constBegin(); it != percent.constEnd(); ++it)
+    oneGroup = oneGroup && (it.key() == QLatin1String("_Total") || it.key().startsWith(QLatin1String("0,")));
+  QStringList own;
+  for (int i = 0; oneGroup && i < 3; i++)
   {
-    Sleep(10000);
-    const QString text = fs_clock_report();
-    std::lock_guard<std::mutex> guard(fs_clock_lock);
-    fs_clock_latest = text;
+    const quint64 mask = fs_placed_on[i].load();
+    QStringList numbers, clocks;
+    for (int n = 0; n < 64; n++)
+    {
+      const QString key = QString("0,%1").arg(n);
+      if (!(mask >> n & 1) || !percent.contains(key) || !mhz.contains(key))
+        continue;
+      numbers << QString::number(n);
+      clocks << QString::number(mhz.value(key) * percent.value(key) / 100000.0, 'f', 2);
+    }
+    if (numbers.isEmpty())
+      continue;
+    const QString who = i == 0 ? QStringLiteral("emulator loop")
+                      : fs_placed_named.load() ? QStringLiteral("CPU thread") : QString("busy thread %1").arg(i);
+    own << QString("%1 on %2 at %3 GHz").arg(who, numbers.join(QLatin1Char('+')), clocks.join(QLatin1Char('+')));
   }
-}
-
-static QString fs_clock_last()
-{
-  std::lock_guard<std::mutex> guard(fs_clock_lock);
-  return fs_clock_latest;
+  if (!own.isEmpty())
+    text += QStringLiteral("; ") + own.join(QStringLiteral(", "));
+  return text;
 }
 
 /* "Windows power plan: Balanced", once */
@@ -596,19 +662,8 @@ static HANDLE fs_find_cpu_thread(DWORD *id)
     return nullptr;
   quint64 newest = fs_filetime(created);
 
-  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
-  if (snap == INVALID_HANDLE_VALUE)
-    return nullptr;
   HANDLE best = nullptr;
-  THREADENTRY32 entry;
-  entry.dwSize = sizeof(entry);
-  for (BOOL ok = Thread32First(snap, &entry); ok; ok = Thread32Next(snap, &entry))
-  {
-    if (entry.th32OwnerProcessID != GetCurrentProcessId())
-      continue;
-    HANDLE thread = OpenThread(THREAD_SET_INFORMATION | THREAD_QUERY_INFORMATION | SYNCHRONIZE, FALSE, entry.th32ThreadID);
-    if (!thread)
-      continue;
+  fs_each_own_thread(THREAD_SET_INFORMATION | THREAD_QUERY_INFORMATION | SYNCHRONIZE, [&](HANDLE thread, DWORD threadId) {
     PWSTR text = nullptr;
     bool match = false;
     if (SUCCEEDED(getDescription(thread, &text)) && text)
@@ -616,18 +671,15 @@ static HANDLE fs_find_cpu_thread(DWORD *id)
       match = QString::fromWCharArray(text).trimmed() == QLatin1String("CPU thread");
       LocalFree(text);
     }
-    if (match && GetThreadTimes(thread, &created, &exited, &kernel, &user) && fs_filetime(created) >= newest)
-    {
-      newest = fs_filetime(created);
-      if (best)
-        CloseHandle(best);
-      best = thread;
-      *id = entry.th32ThreadID;
-    }
-    else
-      CloseHandle(thread);
-  }
-  CloseHandle(snap);
+    if (!match || !GetThreadTimes(thread, &created, &exited, &kernel, &user) || fs_filetime(created) < newest)
+      return false;
+    newest = fs_filetime(created);
+    if (best)
+      CloseHandle(best);
+    best = thread;
+    *id = threadId;
+    return true;
+  });
   return best;
 }
 
@@ -670,44 +722,27 @@ static QList<FsBusyThread> fs_find_busy_threads(int count, QHash<DWORD, quint64>
   if (!GetThreadTimes(GetCurrentThread(), &created, &exited, &kernel, &user))
     return found;
   const quint64 loopCreated = fs_filetime(created);
-  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
-  if (snap == INVALID_HANDLE_VALUE)
-    return found;
 
   QHash<DWORD, quint64> now;
-  THREADENTRY32 entry;
-  entry.dwSize = sizeof(entry);
-  for (BOOL ok = Thread32First(snap, &entry); ok; ok = Thread32Next(snap, &entry))
-  {
-    if (entry.th32OwnerProcessID != GetCurrentProcessId() || entry.th32ThreadID == GetCurrentThreadId())
-      continue;
-    HANDLE thread = OpenThread(THREAD_SET_INFORMATION | THREAD_QUERY_INFORMATION | SYNCHRONIZE, FALSE, entry.th32ThreadID);
-    if (!thread)
-      continue;
-    bool keep = false;
-    if (GetThreadTimes(thread, &created, &exited, &kernel, &user) && fs_filetime(created) >= loopCreated &&
-        fs_from_core(thread))
-    {
-      const quint64 total = fs_filetime(kernel) + fs_filetime(user);
-      now.insert(entry.th32ThreadID, total);
-      const auto before = last->constFind(entry.th32ThreadID);
-      if (*lastWall && before != last->constEnd() && total > *before &&
-          static_cast<double>(total - *before) >= FS_BUSY_SHARE * static_cast<double>(span))
-      {
-        FsBusyThread t;
-        t.id = entry.th32ThreadID;
-        t.handle = thread;
-        t.busy = total - *before;
-        t.name = QString("the core's %1% busy thread")
-                   .arg(100.0 * static_cast<double>(t.busy) / static_cast<double>(span), 0, 'f', 0);
-        found << t;
-        keep = true;
-      }
-    }
-    if (!keep)
-      CloseHandle(thread);
-  }
-  CloseHandle(snap);
+  fs_each_own_thread(THREAD_SET_INFORMATION | THREAD_QUERY_INFORMATION | SYNCHRONIZE, [&](HANDLE thread, DWORD id) {
+    if (id == GetCurrentThreadId() || !GetThreadTimes(thread, &created, &exited, &kernel, &user) ||
+        fs_filetime(created) < loopCreated || !fs_from_core(thread))
+      return false;
+    const quint64 total = fs_filetime(kernel) + fs_filetime(user);
+    now.insert(id, total);
+    const auto before = last->constFind(id);
+    if (!*lastWall || before == last->constEnd() || total <= *before ||
+        static_cast<double>(total - *before) < FS_BUSY_SHARE * static_cast<double>(span))
+      return false;
+    FsBusyThread t;
+    t.id = id;
+    t.handle = thread;
+    t.busy = total - *before;
+    t.name = QString("the core's %1% busy thread")
+               .arg(100.0 * static_cast<double>(t.busy) / static_cast<double>(span), 0, 'f', 0);
+    found << t;
+    return true;
+  });
   *last = now;
   *lastWall = wall;
   std::sort(found.begin(), found.end(), [](const FsBusyThread &a, const FsBusyThread &b) { return a.busy > b.busy; });
@@ -726,6 +761,7 @@ QString fs_place_threads(bool named)
     quint64 wall = 0;
     int tries = 0;
     bool off = false;
+    QString method; /* mixup.ini's, read once: this runs on the emulator loop */
     void clear()
     {
       for (HANDLE h : placed)
@@ -754,11 +790,16 @@ QString fs_place_threads(bool named)
   /* Look every call at first, then every tenth: a game in single core has no
    * second busy thread, and looking costs a little */
   state.tries++;
+  if (state.tries == 1)
+    for (auto &on : fs_placed_on)
+      on = 0;
   if (state.tries > 10 && state.tries % 10)
     return QString();
 
-  QString method = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
+  if (state.method.isEmpty())
+    state.method = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
                      .value("performance/thread_placement", "auto").toString().trimmed().toLower();
+  QString method = state.method;
   if (method == QLatin1String("off") || method == QLatin1String("false"))
   {
     state.off = true;
@@ -828,6 +869,9 @@ QString fs_place_threads(bool named)
     state.placed << t.handle; /* kept, to notice when they end */
   if (!done)
     return QString("threads: could not be placed, error %1").arg(error) + note;
+  fs_placed_named = named;
+  for (int i = 0; i < 3; i++)
+    fs_placed_on[i] = i < picked.size() ? static_cast<quint64>(picked[i].mask) : 0;
   QString text = QString("threads: Mix-Up's emulator loop (%1) on processors %2")
                    .arg(GetCurrentThreadId()).arg(picked[0].processors.join(QLatin1Char('+')));
   for (int i = 0; i < others.size(); i++)
@@ -841,12 +885,11 @@ static quint64 fs_filetime(const FILETIME &t)
   return (static_cast<quint64>(t.dwHighDateTime) << 32) | t.dwLowDateTime;
 }
 
-QString fs_thread_load_report(bool reset)
+/* self: the emulator loop's thread. Only the report's own thread calls this. */
+static QString fs_thread_load_report(DWORD self, bool reset)
 {
-  static std::mutex lock;
   static QHash<DWORD, quint64> lastBusy; /* thread id -> kernel + user time, 100 ns units */
   static quint64 lastWall = 0;
-  std::lock_guard<std::mutex> guard(lock);
 
   static bool once = false;
   static QString firstNote; /* shown with the first real report */
@@ -855,8 +898,9 @@ QString fs_thread_load_report(bool reset)
     once = true;
     fs_no_power_throttling();
     firstNote = fs_power_plan();
-    std::thread(fs_clock_loop).detach();
   }
+  /* The clock since the last call, so over the same seconds as the threads */
+  const QString clock = fs_clock_report();
   if (reset)
   {
     lastBusy.clear();
@@ -870,38 +914,23 @@ QString fs_thread_load_report(bool reset)
   static const FsGetThreadDescription getDescription = reinterpret_cast<FsGetThreadDescription>(
     reinterpret_cast<void *>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetThreadDescription")));
 
-  const DWORD pid = GetCurrentProcessId();
-  const DWORD self = GetCurrentThreadId();
-  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
-  if (snap == INVALID_HANDLE_VALUE)
-    return QString();
-
   QHash<DWORD, quint64> busy;
   QHash<DWORD, QString> names;
-  THREADENTRY32 entry;
-  entry.dwSize = sizeof(entry);
-  for (BOOL ok = Thread32First(snap, &entry); ok; ok = Thread32Next(snap, &entry))
-  {
-    if (entry.th32OwnerProcessID != pid)
-      continue;
-    HANDLE thread = OpenThread(THREAD_QUERY_LIMITED_INFORMATION, FALSE, entry.th32ThreadID);
-    if (!thread)
-      continue;
+  fs_each_own_thread(THREAD_QUERY_LIMITED_INFORMATION, [&](HANDLE thread, DWORD id) {
     FILETIME created, exited, kernel, user;
     if (GetThreadTimes(thread, &created, &exited, &kernel, &user))
-      busy.insert(entry.th32ThreadID, fs_filetime(kernel) + fs_filetime(user));
+      busy.insert(id, fs_filetime(kernel) + fs_filetime(user));
     if (getDescription)
     {
       PWSTR text = nullptr;
       if (SUCCEEDED(getDescription(thread, &text)) && text)
       {
-        names.insert(entry.th32ThreadID, QString::fromWCharArray(text));
+        names.insert(id, QString::fromWCharArray(text));
         LocalFree(text);
       }
     }
-    CloseHandle(thread);
-  }
-  CloseHandle(snap);
+    return false;
+  });
 
   QString report;
   QList<QPair<DWORD, QString>> watch;
@@ -957,7 +986,6 @@ QString fs_thread_load_report(bool reset)
   const QString where = profiling ? fs_prof_report(watch) : QString(); /* after a reset, report is empty and this only starts over */
   if (!report.isEmpty())
   {
-    const QString clock = fs_clock_last();
     if (!clock.isEmpty())
       report += QStringLiteral("; ") + clock;
     if (!where.isEmpty())
@@ -974,9 +1002,90 @@ QString fs_thread_load_report(bool reset)
   return report;
 }
 
+/* The report is made on a thread of its own at the lowest priority. The emulator
+ * loop only leaves a request and, some frames later, picks up the finished text:
+ * it never waits, not even for a lock (try_to_lock). */
+struct FsReporter
+{
+  HANDLE wake = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+  std::atomic<DWORD> loop{ 0 };       /* the emulator loop's thread id */
+  std::atomic<bool> reset{ false };
+  std::atomic<quint32> round{ 0 };    /* one more with each reset: older text is dropped */
+  std::atomic<bool> ready{ false };
+  std::mutex lock;                    /* for the two below */
+  QString text;
+  quint32 textRound = 0;
+};
+
+static void fs_reporter_loop(FsReporter *r)
+{
+  SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST);
+  if (const auto setDescription = reinterpret_cast<FsSetThreadDescription>(
+        reinterpret_cast<void *>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "SetThreadDescription"))))
+    setDescription(GetCurrentThread(), L"Mix-Up's speed report");
+  while (WaitForSingleObject(r->wake, INFINITE) == WAIT_OBJECT_0)
+  {
+    const quint32 round = r->round.load(); /* before reset, which is set first */
+    const bool reset = r->reset.exchange(false);
+    QElapsedTimer timer;
+    timer.start();
+    QString text = fs_thread_load_report(r->loop.load(), reset);
+    if (text.isEmpty())
+      continue;
+    text += QString("; this report took %1 ms on its own thread").arg(timer.nsecsElapsed() / 1e6, 0, 'f', 1);
+    {
+      std::lock_guard<std::mutex> guard(r->lock);
+      r->text = text;
+      r->textRound = round;
+    }
+    r->ready = true;
+  }
+}
+
+static FsReporter &fs_reporter()
+{
+  /* Never deleted: its thread runs until the program ends */
+  static FsReporter *reporter = []() {
+    auto *r = new FsReporter;
+    std::thread(fs_reporter_loop, r).detach();
+    return r;
+  }();
+  return *reporter;
+}
+
+void fs_thread_load_ask(bool reset)
+{
+  FsReporter &r = fs_reporter();
+  r.loop = GetCurrentThreadId();
+  if (reset)
+  {
+    r.reset = true;
+    r.round++;
+  }
+  SetEvent(r.wake);
+}
+
+QString fs_thread_load_take()
+{
+  FsReporter &r = fs_reporter();
+  if (!r.ready.load())
+    return QString();
+  std::unique_lock<std::mutex> guard(r.lock, std::try_to_lock);
+  if (!guard.owns_lock())
+    return QString(); /* next frame, then */
+  r.ready = false;
+  QString text;
+  text.swap(r.text);
+  return r.textRound == r.round.load() ? text : QString();
+}
+
 #else
 
-QString fs_thread_load_report(bool)
+void fs_thread_load_ask(bool)
+{
+}
+
+QString fs_thread_load_take()
 {
   return QString();
 }

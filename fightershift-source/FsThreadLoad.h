@@ -3,13 +3,18 @@
 
 #include <QString>
 
-/* How busy each thread of Mix-Up was since the last call, as a share of one
+/* How busy each thread of Mix-Up was since the last request, as a share of one
  * processor core, for the speed lines in mixup.log. It shows which thread
  * holds a slow game back: Dolphin's "CPU thread" (the emulated GameCube
  * processor) or Mix-Up's emulator loop (in dual core, Dolphin draws the
- * graphics there). Windows only; elsewhere it returns an empty string.
- * The first call after reset only takes the starting point. */
-QString fs_thread_load_report(bool reset = false);
+ * graphics there). It also has the processor's clock and how long the report
+ * itself took. Call both from the emulator loop; neither ever waits.
+ * ask: have a report made, on a thread of its own at low priority. With reset it
+ * only takes the starting point.
+ * take: the report asked for, once it is ready; an empty string until then.
+ * Windows only; elsewhere there is never a report. */
+void fs_thread_load_ask(bool reset = false);
+QString fs_thread_load_take();
 
 /* In dual core Dolphin keeps two threads busy: its "CPU thread" and the thread
  * that runs the emulator loop, where it draws the graphics. Windows can prefer

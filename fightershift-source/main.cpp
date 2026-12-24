@@ -8,6 +8,7 @@
 #include "FsDraft.h"
 #include "FsGameFilter.h"
 #include "FsLibrary.h"
+#include "FsLog.h"
 #include "FsMatch.h"
 #include "FsNewMatch.h"
 #include "FsPad.h"
@@ -359,12 +360,8 @@ int main(int argc, char *argv[])
 
   /* Saves dropped in the saves folder, brought in before any game loads */
   saveLog += fs_import_saves(baseDir, fs_scan_roms(baseDir + "/roms", baseDir + "/profiles"));
-  {
-    QFile logFile(baseDir + "/mixup.log");
-    if (!saveLog.isEmpty() && logFile.open(QIODevice::Append | QIODevice::Text))
-      for (const QString &line : saveLog)
-        logFile.write((QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") + line + "\n").toUtf8());
-  }
+  for (const QString &line : saveLog)
+    fs_log_write(QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") + line);
 
   const qint64 savesMs = startTimer.elapsed();
 
@@ -562,9 +559,7 @@ int main(int argc, char *argv[])
               "folders and saves %4, %5 games %6, pages %7)")
         .arg(loadMs + shownMs).arg(loadMs).arg(setupMs).arg(savesMs - setupMs)
         .arg(window.games().size()).arg(gamesMs - savesMs).arg(shownMs - gamesMs);
-    QFile logFile(baseDir + "/mixup.log");
-    if (logFile.open(QIODevice::Append | QIODevice::Text))
-      logFile.write((line + "\n").toUtf8());
+    fs_log_write(line);
     log->appendPlainText(line);
   });
   return app.exec();

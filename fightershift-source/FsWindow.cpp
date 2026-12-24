@@ -4,6 +4,7 @@
 
 #include "FsLibrary.h"
 #include "FsLoading.h"
+#include "FsLog.h"
 #include "FsMatchScreens.h"
 #include "FsPad.h"
 #include "FsTheme.h"
@@ -75,9 +76,7 @@ FsWindow::FsWindow(const QString &baseDir, QWidget *parent)
       /* Also kept in mixup.log next to the program, with times, and shown on the
        * Log page */
       const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") + m;
-      QFile log("mixup.log");
-      if (log.open(QIODevice::Append | QIODevice::Text))
-        log.write((line + "\n").toUtf8());
+      fs_log_write(line);
       emit logLine(line);
     });
     m_games << game;
@@ -416,9 +415,7 @@ void FsWindow::advance()
     next->core()->setTimingMode(vsync ? QRetro::VSync : QRetro::Waitloop);
     const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") +
       QString("display %1 Hz: frames paced by %2").arg(hz, 0, 'f', 0).arg(vsync ? "vsync" : "the clock");
-    QFile log("mixup.log");
-    if (log.open(QIODevice::Append | QIODevice::Text))
-      log.write((line + "\n").toUtf8());
+    fs_log_write(line);
     emit logLine(line);
   }
   hidePeek();
@@ -632,9 +629,7 @@ void FsWindow::endMatch()
   const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") +
     QString("match over: P%1 wins %2-%3 (first to %4, %5 games)")
       .arg(winner).arg(m_match.score[0]).arg(m_match.score[1]).arg(m_match.target).arg(m_match.gamesPlayed);
-  QFile log("mixup.log");
-  if (log.open(QIODevice::Append | QIODevice::Text))
-    log.write((line + "\n").toUtf8());
+  fs_log_write(line);
   emit logLine(line);
   m_winner->setMatch(m_match);
   m_stack->setCurrentWidget(m_winner);
@@ -950,9 +945,7 @@ void FsWindow::applyPadOrder(FsGame *game)
   }
   const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") +
     "controllers: " + names.join(", ");
-  QFile log("mixup.log");
-  if (log.open(QIODevice::Append | QIODevice::Text))
-    log.write((line + "\n").toUtf8());
+  fs_log_write(line);
   emit logLine(line);
 }
 
