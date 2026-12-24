@@ -696,6 +696,16 @@ bool FsGame::boot(QString *error)
   m_restoreAt = m_rom.core == "flycast"     ? FS_FLYCAST_BOOT_FRAMES :
                 m_rom.core == "swanstation" ? FS_SWANSTATION_BOOT_FRAMES :
                 m_rom.core == "pcsx2"       ? FS_LRPS2_BOOT_FRAMES : FS_DOLPHIN_BOOT_FRAMES;
+  /* For tests: mixup.ini [test] checkpoint_frame=N loads the checkpoint after
+   * exactly N frames. What a Wii game has open at that moment decides whether
+   * some Dolphin cores can load it. */
+  {
+    const int at = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
+                     .value("test/checkpoint_frame", 0).toInt();
+    m_restoreAtSet = m_restoreState && at > 0;
+    if (m_restoreAtSet)
+      m_restoreAt = static_cast<quint32>(at);
+  }
   m_bootTimer.start();
   emit logMessage(QString("boot %1: %2").arg(m_rom.name, m_restoreState ? "from checkpoint" : "full boot"));
   {
@@ -851,7 +861,23 @@ void FsGame::restoreState()
    * loaded afresh. The other cores can turn a checkpoint down because it came
    * too early in their boot, so for them it is tried again (see onFrame). */
   const bool dolphinCore = isDolphin();
+  if (m_restoreAtSet)
+  {
+    /* The game stands still here (see onFrame) */
+    QStringList files;
+    const QDir tmp(QDir::current().filePath("save/User/Wii/tmp"));
+    for (const QFileInfo &f : tmp.entryInfoList(QDir::Files | QDir::Hidden, QDir::Name))
+      files << QString("%1 (%2)").arg(f.fileName()).arg(f.size());
+    emit logMessage(QString("test: loading the checkpoint after frame %1; the Wii's temporary folder has %2 file(s)%3")
+      .arg(m_restoreAt).arg(files.size()).arg(files.isEmpty() ? QString() : ": " + files.join(", ")));
+  }
   const bool loaded = m_core->unserializeFromFile(statePath(), dolphinCore);
+  if (m_restoreAtSet)
+  {
+    emit logMessage(QString("test: the core says the checkpoint %1").arg(loaded ? "loaded" : "did not load"));
+    if (loaded || !dolphinCore)
+      m_core->unpause();
+  }
   if (!loaded)
     QFile::remove(statePath() + ".loading");
   if (!loaded && dolphinCore)
@@ -2465,7 +2491,11 @@ void FsGame::onFrame()
   case Restoring:
   {
     if (frame == m_restoreAt)
+    {
+      if (m_restoreAtSet)
+        m_core->pause(); /* a test: not one frame more until it has loaded */
       QMetaObject::invokeMethod(this, &FsGame::restoreState, Qt::QueuedConnection);
+    }
 
     const int result = m_stateResult.load();
 

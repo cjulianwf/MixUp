@@ -186,6 +186,7 @@ private:
   bool m_loadFailed = false;           // the next boot is because a checkpoint didn't load
   bool m_keepCheckpoint = false;       // this boot is: leave the checkpoint and the macro alone
   quint32 m_restoreAt = 0;
+  bool m_restoreAtSet = false;         // m_restoreAt comes from mixup.ini (a test)
   int m_restoreTries = 0;
   QElapsedTimer m_bootTimer;
   quint32 m_warmupStart = 0;
