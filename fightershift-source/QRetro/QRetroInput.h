@@ -83,6 +83,12 @@ public:
   void setAnalogButton(unsigned id, int16_t value);
 
   int16_t analogStick(unsigned index, unsigned id);
+  /// Mix-Up: the stick as last set, before remapping. A key that let go of an
+  /// axis must check this one, or a remapped stick would stay pushed.
+  int16_t rawAnalogStick(unsigned index, unsigned id) const
+  {
+    return index <= RETRO_DEVICE_INDEX_ANALOG_RIGHT && id <= RETRO_DEVICE_ID_ANALOG_Y ? m_Sticks[index][id] : 0;
+  }
   void setAnalogStick(unsigned index, unsigned id, int16_t value);
 
   bool analogStickToDigitalPad(void);

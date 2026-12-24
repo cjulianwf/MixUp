@@ -1074,7 +1074,7 @@
  },
  "Cyber Troopers - Virtual-On - Oratorio Tangram": {
   "core": "flycast",
-  "source": "almarsguides.com DC controls",
+  "source": "almarsguides.com DC controls; the stick checked in the game's own code",
   "rows": [
    {
     "buttons": [
@@ -1082,6 +1082,13 @@
     ],
     "action": "Move",
     "tip": ""
+   },
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Turn left / right",
+    "tip": "Up or down is the special button"
    },
    {
     "buttons": [

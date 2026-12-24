@@ -536,6 +536,8 @@ static FsControls fs_console_controls(const FsGame *game)
     }
     else
       add("DPAD", { FsPad::DPad, FsPad::LStick }, "D-pad (the left stick too)");
+    if (FsGame::turnsWithStick(fs_match_key(game->rom().name)))
+      add("STICK", { FsPad::RStick }, "Analog stick");
     add("A", { FsPad::A }, "A");
     add("B", { FsPad::B }, "B");
     add("X", { FsPad::X }, "X");

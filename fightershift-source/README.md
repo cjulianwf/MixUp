@@ -187,8 +187,9 @@ built into Mix-Up for everyone.
   under `[controls]` in `mixup.ini`. Mortal Kombat - Deadly Alliance only moves
   with the D-pad, so there the left stick also works as the D-pad.
 - **Dreamcast:** the left stick also works as the D-pad, for the many games that
-  only read the D-pad. Power Stone 1 and 2, Soulcalibur and Virtual-On keep the
-  stick as a real analog stick.
+  only read the D-pad. Power Stone 1 and 2 and Soulcalibur keep the stick as
+  a real analog stick. Virtual-On moves with the D-pad and turns with the analog
+  stick, so there the left stick moves and the right stick turns.
 - **PlayStation and PlayStation 2:** buttons go by position, like a real
   PlayStation pad: the bottom face button is Cross, right is Circle, left is
   Square and top is Triangle (Xbox A / B / X / Y), the shoulders are L1 / R1

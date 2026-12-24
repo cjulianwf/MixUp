@@ -432,7 +432,7 @@ void QRetroInput::poll(void)
           {
             if (pressed)
               joypad.setAnalogStick(button->index, button->id, static_cast<int16_t>(button->value));
-            else if (joypad.analogStick(button->index, button->id) == button->value)
+            else if (joypad.rawAnalogStick(button->index, button->id) == button->value)
               joypad.setAnalogStick(button->index, button->id, 0);
           }
           else

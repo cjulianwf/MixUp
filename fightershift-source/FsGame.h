@@ -48,6 +48,10 @@ public:
   static bool usesAnalogStick(const QString &matchKey);
   /// GameCube games that only move with the D-pad: the left stick presses it too
   static bool ignoresStick(const QString &matchKey);
+  /// Dreamcast games that move with the D-pad and turn with the analog stick:
+  /// there the left stick presses the D-pad and the right stick is the
+  /// game's analog stick
+  static bool turnsWithStick(const QString &matchKey);
 
   FsGame(const FsRom &rom, const QString &corePath, QObject *parent = nullptr);
   ~FsGame() override;

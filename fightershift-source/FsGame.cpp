@@ -220,7 +220,6 @@ bool FsGame::usesAnalogStick(const QString &key)
   /* PS1 games get no such list: Mix-Up gives them the Digital Controller,
    * which has no stick at all. */
   static const char *analogGames[] = { "powerstone", "powerstone2", "soulcalibur",
-                                         "cybertroopersvirtualonoratoriotangram",
                                          /* PS2 */
                                          "godzillasavetheearth", "godzillaunleashed",
                                          "dragonballzbudokaitenkaichi", "superdragonballz",
@@ -231,6 +230,16 @@ bool FsGame::usesAnalogStick(const QString &key)
     if (key == QLatin1String(g))
       return true;
   return false;
+}
+
+bool FsGame::turnsWithStick(const QString &key)
+{
+  /* Virtual-On moves with the D-pad only. In its own code (USA disc, control
+   * type A at 0x8C0D7134) the analog stick turns the Virtuaroid left and right
+   * and is a special button up and down. So the left stick must press the
+   * D-pad without also reaching the game as the analog stick, or walking
+   * sideways would turn too and walking forward would press the special. */
+  return key == QLatin1String("cybertroopersvirtualonoratoriotangram");
 }
 
 bool FsGame::ignoresStick(const QString &key)
@@ -711,6 +720,8 @@ bool FsGame::boot(QString *error)
                         m_rom.core == QLatin1String("pcsx2")) && !usesAnalogStick(key);
     /* GameCube games read the stick themselves, except the few that don't */
     stickToDpad = stickToDpad || (m_rom.core == QLatin1String("dolphin") && ignoresStick(key));
+    /* The game's analog stick moves over to the right stick */
+    const bool turnStick = m_rom.core == QLatin1String("flycast") && turnsWithStick(key);
     QRetroInputJoypad *pads = m_core->input()->joypads();
     /* PS2 buttons are pressure sensitive: LRPS2 reads how hard each one is
      * pressed, and takes a press from the keyboard, a recorded replay or the
@@ -720,6 +731,9 @@ bool FsGame::boot(QString *error)
     {
       pads[port].setFaceButtonSwap(swapFace);
       pads[port].setAnalogStickToDigitalPad(stickToDpad);
+      pads[port].clearAnalogStickRemaps();
+      if (turnStick)
+        pads[port].setAnalogStickRemap(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_INDEX_ANALOG_RIGHT);
       pads[port].setDigitalFullPress(fullPress);
     }
     /* PlayStation pads by position, the way every PC game does it: Xbox A /
@@ -732,6 +746,8 @@ bool FsGame::boot(QString *error)
       emit logMessage("controls: buttons follow the pad's labels (A = A, B = B, X = X, Y = Y)");
     if (stickToDpad)
       emit logMessage("controls: the left stick also works as the D-pad");
+    if (turnStick)
+      emit logMessage("controls: the right stick is the game's analog stick (turning)");
   }
   if (m_builtin)
   {
