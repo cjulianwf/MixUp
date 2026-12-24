@@ -536,15 +536,17 @@ bool FsGame::boot(QString *error)
      * an earlier test build turned it on for Clash of Ninja and options persist. */
     m_core->options()->setOptionValue("dolphin_efb_access_enable", "disabled");
     /* How Dolphin builds the shaders a game needs. 0 = build each one the first
-     * time it is drawn, while the game waits (the core's default, and what
-     * Mix-Up has always run); 2 = draw with a slow all-purpose shader while the
-     * right one is built in the background. Mode 2 needs a core that can open
-     * a second OpenGL context: the log line "Failed to create shared context
-     * for shader compiling" means it can't, and then it builds them while the
-     * game waits as well. Set every boot, because options persist and a test
-     * value would otherwise stay on for every game. To compare for one game:
-     * mixup.ini [dolphin-<game key>] dolphin_shader_compilation_mode=2 */
-    m_core->options()->setOptionValue("dolphin_shader_compilation_mode", "0");
+     * time it is drawn, while the game waits (the core's default); 2 = draw with
+     * all-purpose shaders while the right one is built in the background, so new
+     * characters and effects don't stop the game. The all-purpose shaders are
+     * built once and kept for all GameCube and Wii games with the same graphics
+     * settings (OpenGL-uber-pipeline-*.cache has no game id). Mode 2 needs a core
+     * that can open a second OpenGL context: the log line "Failed to create
+     * shared context for shader compiling" means it can't, and then it builds
+     * them while the game waits as well. Set every boot, because options persist.
+     * To compare for one game:
+     * mixup.ini [dolphin-<game key>] dolphin_shader_compilation_mode=0 */
+    m_core->options()->setOptionValue("dolphin_shader_compilation_mode", "2");
     m_core->options()->setOptionValue("dolphin_wait_for_shaders", "disabled");
     /* Full emulated processor speed unless test mode changes it live (F4).
      * Set every boot because options persist between games. */
