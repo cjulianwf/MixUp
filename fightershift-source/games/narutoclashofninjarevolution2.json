@@ -1,6 +1,6 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 34699 (Clash of Ninja Revolution 2): match state pointer 0x802f2e3c, +0x14 team 1 wins, +0x18 team 2 wins",
+  "source": "RetroAchievements code notes, game 34699 (Clash of Ninja Revolution 2): match state pointer 0x802f2e3c, +0x14 team 1 wins, +0x18 team 2 wins (confirmed in the round result code at 0x80085B20). A time up with equal health gives both one, so a player must also be ahead in rounds to win",
   "core": "dolphin",
   "p1_lost": [
    {
@@ -10,6 +10,21 @@
      "0x18"
     ],
     "op": "rises"
+   },
+   {
+    "addr": "0x802f2e3c",
+    "type": "u32",
+    "follow": [
+     "0x18"
+    ],
+    "op": ">",
+    "than": {
+     "addr": "0x802f2e3c",
+     "type": "u32",
+     "follow": [
+      "0x14"
+     ]
+    }
    }
   ],
   "p2_lost": [
@@ -20,6 +35,21 @@
      "0x14"
     ],
     "op": "rises"
+   },
+   {
+    "addr": "0x802f2e3c",
+    "type": "u32",
+    "follow": [
+     "0x14"
+    ],
+    "op": ">",
+    "than": {
+     "addr": "0x802f2e3c",
+     "type": "u32",
+     "follow": [
+      "0x18"
+     ]
+    }
    }
   ],
   "also_log": [
