@@ -382,6 +382,21 @@ public:
     m_Hitches = Hitches();
     return h;
   }
+
+  /* The time between new pictures as they were shown, in milliseconds */
+  struct PictureTimes
+  {
+    unsigned count = 0;
+    double averageMs = 0;
+    double p5Ms = 0, p95Ms = 0; // 5 percent are shorter / 5 percent are longer
+    double longestMs = 0;
+  };
+  /**
+   * The times between new pictures since the last call, at normal speed only.
+   * A picture the core repeats doesn't count as new. Call it from the timing
+   * thread, which also fills it in.
+   */
+  PictureTimes takePictureTimes();
   void setFastForwarding(bool enabled);
 
   /**
@@ -926,6 +941,17 @@ private:
   FrameStats m_Stats;
   Hitches m_Hitches;         // timing thread only
   qint64 m_LastFrameEndNs = 0; // 0: the next frame has nothing to compare with
+
+  /* For takePictureTimes(), timing thread only: how many intervals there were of
+   * each length, in tenths of a millisecond; the last one also holds longer ones */
+  static constexpr int PICTURE_STEPS = 1000;
+  unsigned m_PictureSteps[PICTURE_STEPS] = {};
+  unsigned m_PictureCount = 0;
+  qint64 m_PictureSumNs = 0;
+  qint64 m_PictureLongestNs = 0;
+  qint64 m_LastPictureNs = 0; // 0: the next picture has nothing to compare with
+  /// A picture was just shown; fresh is false when the core repeated the last one
+  void pictureShown(bool fresh);
   std::atomic<unsigned> m_TimesFrames{ 0 };
   std::atomic<qint64> m_TimesRunNs{ 0 };
   std::atomic<qint64> m_TimesPresentNs{ 0 };

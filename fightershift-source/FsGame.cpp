@@ -2252,6 +2252,7 @@ void FsGame::onFrame()
       m_speedTimer.start();
       fs_thread_load_ask(true);
       m_core->takeHitches(); /* start from nothing: loading doesn't count */
+      m_core->takePictureTimes();
       m_speedFrame = frame ? frame : 1;
     }
     else if (m_speedTimer.elapsed() >= 10000)
@@ -2268,10 +2269,17 @@ void FsGame::onFrame()
         unsigned frames = 0;
         m_core->takeFrameTimes(&runMs, &presentMs, &frames);
         const int coreLogs = m_coreLogCount.exchange(0);
-        emit logMessage(QString("speed: %1 frames per second (per frame: emulator %2 ms, showing the picture %3 ms)%4%5")
+        /* How evenly new pictures came: 60 a second can still be uneven */
+        const QRetro::PictureTimes pictures = m_core->takePictureTimes();
+        const QString spread = !pictures.count ? QString()
+          : QString("; new pictures every %1 ms on average, the middle 90% between %2 and %3 ms, longest %4 ms (%5 pictures)")
+              .arg(pictures.averageMs, 0, 'f', 2).arg(pictures.p5Ms, 0, 'f', 1).arg(pictures.p95Ms, 0, 'f', 1)
+              .arg(pictures.longestMs, 0, 'f', 1).arg(pictures.count);
+        emit logMessage(QString("speed: %1 frames per second (per frame: emulator %2 ms, showing the picture %3 ms)%4%5%6")
                           .arg(fps, 0, 'f', 1).arg(runMs, 0, 'f', 1).arg(presentMs, 0, 'f', 1)
                           .arg(isDolphin() ? QString("; emulated processor %1%").arg(m_cpuClock) : QString())
-                          .arg(coreLogs > 100 ? QString("; the emulator sent %1 log messages").arg(coreLogs) : QString()));
+                          .arg(coreLogs > 100 ? QString("; the emulator sent %1 log messages").arg(coreLogs) : QString())
+                          .arg(spread));
         /* Single late frames, which the average above hides. Collected in
          * memory and written here, once per 10 seconds. */
         const QRetro::Hitches late = m_core->takeHitches();

@@ -628,6 +628,60 @@ bool QRetro::event(QEvent *ev)
   }
 }
 
+void QRetro::pictureShown(bool fresh)
+{
+  if (m_FastForwarding)
+  {
+    m_LastPictureNs = 0;
+    return;
+  }
+  if (!fresh)
+    return;
+
+  const qint64 now = m_Stats.clock.nsecsElapsed();
+  if (m_LastPictureNs)
+  {
+    const qint64 gap = now - m_LastPictureNs;
+    m_PictureSteps[qBound<qint64>(0, (gap + 50000) / 100000, PICTURE_STEPS - 1)]++;
+    m_PictureCount++;
+    m_PictureSumNs += gap;
+    m_PictureLongestNs = qMax(m_PictureLongestNs, gap);
+  }
+  m_LastPictureNs = now;
+}
+
+QRetro::PictureTimes QRetro::takePictureTimes()
+{
+  PictureTimes t;
+  t.count = m_PictureCount;
+  if (m_PictureCount)
+  {
+    t.averageMs = m_PictureSumNs / 1e6 / m_PictureCount;
+    t.longestMs = m_PictureLongestNs / 1e6;
+    unsigned seen = 0;
+    bool low = false;
+    for (int i = 0; i < PICTURE_STEPS; i++)
+    {
+      seen += m_PictureSteps[i];
+      if (!low && seen >= m_PictureCount * 0.05)
+      {
+        low = true;
+        t.p5Ms = i / 10.0;
+      }
+      if (seen >= m_PictureCount * 0.95)
+      {
+        t.p95Ms = i / 10.0;
+        break;
+      }
+    }
+  }
+  std::fill(std::begin(m_PictureSteps), std::end(m_PictureSteps), 0u);
+  m_PictureCount = 0;
+  m_PictureSumNs = 0;
+  m_PictureLongestNs = 0;
+  return t;
+}
+
 void QRetro::setImagePtr(const void *data, unsigned width, unsigned height, unsigned pitch)
 {
 #if QRETRO_HAVE_VULKAN
@@ -646,6 +700,7 @@ void QRetro::setImagePtr(const void *data, unsigned width, unsigned height, unsi
       m_VulkanPresented =
         m_Vulkan->presentSoftware(data, width, height, pitch, m_PixelFormat, grab, &grabbed);
     m_Stats.presentNs = m_Stats.clock.nsecsElapsed() - present_start;
+    pictureShown(data != nullptr);
     if (grab && !grabbed.isNull())
     {
       m_GrabRequested = false;
@@ -659,7 +714,10 @@ void QRetro::setImagePtr(const void *data, unsigned width, unsigned height, unsi
 #endif
 
   if (!isExposed())
+  {
+    m_LastPictureNs = 0; /* nothing is shown, so there's no interval either */
     return;
+  }
 
   /**
    * If data is a valid pointer, treat it as image data.
@@ -674,6 +732,7 @@ void QRetro::setImagePtr(const void *data, unsigned width, unsigned height, unsi
       static_cast<int>(height), static_cast<int>(pitch), m_PixelFormat));
     /* Update on the GUI thread */
     QMetaObject::invokeMethod(this, [this]() { requestUpdate(); }, Qt::QueuedConnection);
+    pictureShown(true); /* handed over: the GUI thread draws it a little later */
 
     return;
   }
@@ -779,6 +838,7 @@ void QRetro::setImagePtr(const void *data, unsigned width, unsigned height, unsi
 
       m_OpenGlContextCore->swapBuffers(this);
       m_Stats.presentNs = m_Stats.clock.nsecsElapsed() - present_start;
+      pictureShown(data != nullptr);
     }
   }
 #endif
@@ -1660,6 +1720,7 @@ void QRetro::timing()
     {
       wasPaused = false;
       m_LastFrameEndNs = 0; /* the pause itself isn't a late frame */
+      m_LastPictureNs = 0;
       if (m_Audio)
         m_Audio->start();
     }
