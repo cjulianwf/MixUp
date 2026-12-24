@@ -1485,9 +1485,27 @@ void QRetro::frameFinished(void)
         m_Hitches.longestMs = gap;
       if (gap > HITCH_MS)
       {
+        /* Room for the longest ones only: once full, a longer frame takes the
+         * place of the shortest kept one, and the list stays in time order */
+        int slot = -1;
         if (m_Hitches.count < HITCH_KEEP)
+          slot = static_cast<int>(m_Hitches.count);
+        else
         {
-          Hitch &h = m_Hitches.kept[m_Hitches.count];
+          int shortest = 0;
+          for (int i = 1; i < HITCH_KEEP; i++)
+            if (m_Hitches.kept[i].gapMs < m_Hitches.kept[shortest].gapMs)
+              shortest = i;
+          if (gap > m_Hitches.kept[shortest].gapMs)
+          {
+            for (int i = shortest; i + 1 < HITCH_KEEP; i++)
+              m_Hitches.kept[i] = m_Hitches.kept[i + 1];
+            slot = HITCH_KEEP - 1;
+          }
+        }
+        if (slot >= 0)
+        {
+          Hitch &h = m_Hitches.kept[slot];
           h.endNs = now;
           h.gapMs = gap;
           h.runMs = (run_ns - s.presentNs) / 1e6f;

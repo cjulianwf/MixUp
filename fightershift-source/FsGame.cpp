@@ -2367,7 +2367,7 @@ void FsGame::onFrame()
                                       : QString());
           }
           if (late.count > QRetro::HITCH_KEEP)
-            parts << QString("and %1 more").arg(late.count - QRetro::HITCH_KEEP);
+            parts << QString("and %1 shorter ones").arg(late.count - QRetro::HITCH_KEEP);
           emit logMessage(QString("hitches: %1 frames over %2 ms, %3 of them while building shaders; longest %4 ms; %5 shaders built in all, %6 more in the background%7")
                             .arg(late.count).arg(QRetro::HITCH_MS).arg(late.withShaders)
                             .arg(late.longestMs, 0, 'f', 1).arg(late.shaders).arg(late.background)

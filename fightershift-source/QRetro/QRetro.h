@@ -374,7 +374,7 @@ public:
   static constexpr int HITCH_KEEP = 12;
   struct Hitches
   {
-    Hitch kept[HITCH_KEEP]; // the first ones, in order
+    Hitch kept[HITCH_KEEP]; // the longest ones, in the order they happened
     unsigned count = 0;     // all of them, kept or not
     unsigned withShaders = 0;
     unsigned shaders = 0;   // programs built in all frames, late or not
