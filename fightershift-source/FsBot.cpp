@@ -787,10 +787,9 @@ void FsGame::botSaveState()
 {
   if (!m_core || !m_booted)
     return;
-  const size_t size = m_core->serializeSize();
-  QByteArray data(static_cast<int>(size), 0);
+  QByteArray data;
 
-  if (size > 0 && m_core->serialize(data.data(), size))
+  if (m_core->serializeAll(&data))
   {
     m_fightState = data;
     m_botStateResult = 1;

@@ -991,6 +991,30 @@ bool QRetro::serialize(void *data, size_t size)
   }
 }
 
+bool QRetro::serializeAll(QByteArray *data)
+{
+  bool result = false;
+
+  data->clear();
+  execOnTimingThread([&]() {
+    /* No frame runs in here, so the size can't change by itself. Measuring once
+     * more afterwards catches a core whose state grew all the same. */
+    for (int attempt = 0; attempt < 3 && !result; attempt++)
+    {
+      const size_t size = m_Core.retro_serialize_size();
+      if (!size)
+        return;
+      data->fill(0, static_cast<int>(size));
+      if (!m_Core.retro_serialize(data->data(), size))
+        return;
+      result = m_Core.retro_serialize_size() <= size;
+    }
+  });
+  if (!result)
+    data->clear();
+  return result;
+}
+
 bool QRetro::unserialize(const void *data, size_t size, bool pauseIfFailed)
 {
   if (!data || !size)
@@ -1018,12 +1042,8 @@ bool QRetro::unserialize(const void *data, size_t size, bool pauseIfFailed)
 
 bool QRetro::serializeToFile(const QString &path, bool zipped)
 {
-  size_t sz = serializeSize();
-  if (!sz)
-    return false;
-
-  std::vector<unsigned char> buf(sz);
-  if (!serialize(buf.data(), sz))
+  QByteArray buf;
+  if (!serializeAll(&buf))
     return false;
 
 #if QRETRO_HAVE_ZIP
@@ -1031,8 +1051,7 @@ bool QRetro::serializeToFile(const QString &path, bool zipped)
   {
     QZipWriter zip(path);
     QFileInfo info(path);
-    zip.addFile(
-      info.completeBaseName(), QByteArray(reinterpret_cast<const char *>(buf.data()), sz));
+    zip.addFile(info.completeBaseName(), buf);
     return zip.status() == QZipWriter::NoError;
   }
 #else
@@ -1042,7 +1061,7 @@ bool QRetro::serializeToFile(const QString &path, bool zipped)
   QFile f(path);
   if (!f.open(QIODevice::WriteOnly))
     return false;
-  return f.write(reinterpret_cast<const char *>(buf.data()), sz) == static_cast<qint64>(sz);
+  return f.write(buf) == buf.size() && f.flush();
 }
 
 bool QRetro::unserializeFromFile(const QString &path, bool pauseIfFailed)
@@ -1085,15 +1104,19 @@ QString QRetro::saveStatePath(void)
 
 bool QRetro::stateSave(void)
 {
-  size_t sz = serializeSize();
-  if (!sz)
-    return false;
+  QByteArray data;
+  if (!serializeAll(&data))
+    return false; /* the last quick save stays */
 
+  auto *copy = static_cast<unsigned char *>(malloc(static_cast<size_t>(data.size())));
+  if (!copy)
+    return false;
+  memcpy(copy, data.constData(), static_cast<size_t>(data.size()));
   if (m_QuickSave)
     free(m_QuickSave);
-  m_QuickSave = (unsigned char *)calloc(1, sz);
-  m_QuickSaveSize = sz;
-  return serialize(m_QuickSave, m_QuickSaveSize);
+  m_QuickSave = copy;
+  m_QuickSaveSize = static_cast<size_t>(data.size());
+  return true;
 }
 
 bool QRetro::stateLoad(void)

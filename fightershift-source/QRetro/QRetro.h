@@ -107,8 +107,19 @@ public:
   void pushCoreLog(retro_log_level level, const QString &message)
   {
     m_Log.push(level, message);
+    /* A core that fails over and over sends thousands of errors a second. The
+     * first ones say what is wrong; the rest are only counted, so they don't
+     * pile up in the window's event queue. Dolphin's popups are errors too, but
+     * Mix-Up counts and limits those itself. */
+    if (level == RETRO_LOG_ERROR && !message.contains(QLatin1String("Suppressed popup")) &&
+        ++m_CoreErrors > CORE_ERRORS_SHOWN)
+      return;
     emit onCoreLog(level, message);
   }
+  static constexpr unsigned CORE_ERRORS_SHOWN = 50;
+  /// Errors the core has logged since resetCoreErrors(), shown or not
+  unsigned coreErrors(void) const { return m_CoreErrors; }
+  void resetCoreErrors(void) { m_CoreErrors = 0; }
   QRetroMessage *message(void) { return m_Message; }
   QRetroLocation *location(void) { return m_Location; }
   QRetroMicrophone *microphone(void) { return &m_Microphone; }
@@ -660,6 +671,11 @@ public:
 
   size_t serializeSize(void);
   bool serialize(void *data, size_t size);
+  /* The whole state, measured and written without a frame in between. A state
+   * can grow while the game runs, and one that no longer fits what was measured
+   * is cut off at the end without any error. False (and data empty) if that
+   * can't be avoided or the core refuses. */
+  bool serializeAll(QByteArray *data);
   /* pauseIfFailed: a core that fails partway may be left half changed, so don't
    * let it run one more frame; unload it (or unpause) afterwards */
   bool unserialize(const void *data, size_t size, bool pauseIfFailed = false);
@@ -1001,6 +1017,7 @@ private:
   /** @todo Configurable state size */
   unsigned char *m_QuickSave = nullptr;
   size_t m_QuickSaveSize = 0;
+  std::atomic<unsigned> m_CoreErrors{ 0 };
 
   QImage::Format m_PixelFormat = QImage::Format_RGB555;
 

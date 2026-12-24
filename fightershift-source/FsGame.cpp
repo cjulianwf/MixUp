@@ -166,7 +166,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   /* Runs on the core's timing thread */
   connect(m_core, &QRetro::frameBegin, this, [this]() { onFrame(); }, Qt::DirectConnection);
   /* Sound device messages (buffer size, restarts) go in mixup.log too */
-  connect(m_core, &QRetro::onCoreLog, this, [this](int, const QString &msg) {
+  connect(m_core, &QRetro::onCoreLog, this, [this](int level, const QString &msg) {
     /* Sound device messages, and QRetro's frame timing ones: whether frames
      * miss the display's refresh, and what the refresh is */
     m_coreLogCount++;
@@ -199,6 +199,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
         m_popupTimer.start();
       }
     }
+    /* Everything else Dolphin calls an error, such as why a checkpoint could
+     * not be loaded. QRetro lets only the first ones of each start through. */
+    else if (level == RETRO_LOG_ERROR && isDolphin())
+      emit logMessage("dolphin error: " + msg.trimmed().left(400));
   }, Qt::QueuedConnection);
   connect(this, &FsGame::profileChanged, this, &FsGame::saveProfile, Qt::QueuedConnection);
 }
@@ -672,6 +676,8 @@ bool FsGame::boot(QString *error)
   if (m_rom.core == "flycast")
     m_core->create();
 
+  m_core->resetCoreErrors();
+  m_coreErrorsTold = QRetro::CORE_ERRORS_SHOWN;
   if (!m_core->loadContent(m_rom.path.toUtf8().constData()))
   {
     m_core->unloadCore();
@@ -1001,7 +1007,12 @@ void FsGame::saveCheckpoint()
     emit logMessage(QString("checkpoint saved (%1 MB, %2 ms)").arg(bytes / 1048576).arg(timer.elapsed()));
   }
   else
+  {
     QFile::remove(tmp);
+    emit logMessage(QString("checkpoint not saved: the emulator could not give a complete save state, or the file "
+                            "could not be written%1")
+                      .arg(QFile::exists(path) ? QString("; the checkpoint from before is kept") : QString()));
+  }
 }
 
 void FsGame::fallbackBoot()
@@ -2333,6 +2344,12 @@ void FsGame::onFrame()
                           .arg(isDolphin() ? QString("; emulated processor %1%").arg(m_cpuClock) : QString())
                           .arg(coreLogs > 100 ? QString("; the emulator sent %1 log messages").arg(coreLogs) : QString())
                           .arg(spread));
+        if (isDolphin() && m_core->coreErrors() > m_coreErrorsTold)
+        {
+          m_coreErrorsTold = m_core->coreErrors();
+          emit logMessage(QString("dolphin error: %1 errors since the start (only the first %2 are shown)")
+                            .arg(m_coreErrorsTold.load()).arg(unsigned(QRetro::CORE_ERRORS_SHOWN)));
+        }
         /* Single late frames, which the average above hides. Collected in
          * memory and written here, once per 10 seconds. */
         const QRetro::Hitches late = m_core->takeHitches();
