@@ -936,7 +936,8 @@ QStringList FsGame::compatibleCoreStamps(const QString &stamp)
     { "md5:73e9598809a2e389bfe7ccf31f2c689f",    // dolphin_libretro.dll from derailleur
       "md5:5b61c1d8c5c853f62a5e1fe53f0739ab",    // Mix-Up's Dolphin core, faster hand-off
       "md5:9325a3b7a70c6313bc395110ec5fdb55",    // the same, with background shader building on Windows
-      "md5:7d49ad3cca5ac1e85837c1fa7e0e5f82" },  // the same, with a safer graphics queue and frame times in the log
+      "md5:7d49ad3cca5ac1e85837c1fa7e0e5f82",    // the same, with a safer graphics queue and frame times in the log
+      "md5:0246e11d27d730b0aaa77d339839567e" },  // the same, with a safer checkpoint load and a shorter graphics wait
   };
   for (const QStringList &group : groups)
     if (group.contains(stamp))

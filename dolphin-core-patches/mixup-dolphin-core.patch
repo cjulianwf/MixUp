@@ -1,3 +1,33 @@
+diff --git a/Source/Core/Common/IOFile.cpp b/Source/Core/Common/IOFile.cpp
+index f68bd04..335adc2 100644
+--- a/Source/Core/Common/IOFile.cpp
++++ b/Source/Core/Common/IOFile.cpp
+@@ -77,6 +77,13 @@ bool IOFile::Open(const std::string& filename, const char openmode[],
+     m_file = _tfsopen(UTF8ToTStr(filename).c_str(), UTF8ToTStr(openmode).c_str(), SH_DENYWR);
+     m_good = m_file != nullptr;
+   }
++  else if (sh == SharedAccess::ReadWrite)
++  {
++    // fopen_s asks for exclusive access, so it fails while a virus scanner or the search indexer
++    // looks at the file.
++    m_file = _tfsopen(UTF8ToTStr(filename).c_str(), UTF8ToTStr(openmode).c_str(), SH_DENYNO);
++    m_good = m_file != nullptr;
++  }
+ #else
+ #ifdef ANDROID
+   if (IsPathAndroidContent(filename))
+diff --git a/Source/Core/Common/IOFile.h b/Source/Core/Common/IOFile.h
+index 187cbee..aa8c530 100644
+--- a/Source/Core/Common/IOFile.h
++++ b/Source/Core/Common/IOFile.h
+@@ -24,6 +24,7 @@ enum class SharedAccess
+ {
+   Default,
+   Read,
++  ReadWrite,
+ };
+ 
+ // simple wrapper for cstdlib file functions to
 diff --git a/Source/Core/Common/MemArenaWin.cpp b/Source/Core/Common/MemArenaWin.cpp
 index 4c296da..eb4a0cb 100644
 --- a/Source/Core/Common/MemArenaWin.cpp
@@ -18,10 +48,10 @@ index 4c296da..eb4a0cb 100644
                          GetLowDWORD(size), UTF8ToTStr(name).c_str());
 diff --git a/Source/Core/Common/MixupFrameTimes.h b/Source/Core/Common/MixupFrameTimes.h
 new file mode 100644
-index 0000000..e1aa352
+index 0000000..2e67eff
 --- /dev/null
 +++ b/Source/Core/Common/MixupFrameTimes.h
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,48 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +
 +// Mix-Up: where the time of a frame goes, for a line in mixup.log every 10 s (see retro_run).
@@ -48,6 +78,9 @@ index 0000000..e1aa352
 +};
 +
 +inline std::array<std::atomic<u64>, PartCount> g_ns{};
++// How often the CPU thread waited for the graphics thread to finish, and how often it had to sleep.
++inline std::atomic<u64> g_graphics_waits{};
++inline std::atomic<u64> g_graphics_sleeps{};
 +
 +class Scope
 +{
@@ -91,6 +124,140 @@ index c84e082..5388b80 100644
  
        state_lock.lock();
        m_state_cpu_thread_active = false;
+diff --git a/Source/Core/Core/IOS/FS/HostBackend/FS.cpp b/Source/Core/Core/IOS/FS/HostBackend/FS.cpp
+index 8a058ab..46c40a1 100644
+--- a/Source/Core/Core/IOS/FS/HostBackend/FS.cpp
++++ b/Source/Core/Core/IOS/FS/HostBackend/FS.cpp
+@@ -20,6 +20,7 @@
+ #include "Common/Logging/Log.h"
+ #include "Common/NandPaths.h"
+ #include "Common/StringUtil.h"
++#include "Common/Thread.h"
+ #include "Common/Swap.h"
+ #include "Core/IOS/ES/ES.h"
+ #include "Core/IOS/IOS.h"
+@@ -384,7 +385,15 @@ ResultCode HostFileSystem::CreateFileOrDirectory(Uid uid, Gid gid, const std::st
+   if (File::Exists(host_path))
+     return ResultCode::AlreadyExists;
+ 
+-  const bool ok = is_file ? File::CreateEmptyFile(host_path) : File::CreateDir(host_path);
++  // Mix-Up: a file or folder that was just deleted keeps its name while another program still has it
++  // open, for example the virus scanner after a save state deleted /tmp. Give that up to two seconds.
++  bool ok = false;
++  for (int attempt = 0; !ok && attempt < 40; ++attempt)
++  {
++    if (attempt != 0)
++      Common::SleepCurrentThread(50);
++    ok = is_file ? File::CreateEmptyFile(host_path) : File::CreateDir(host_path);
++  }
+   if (!ok)
+   {
+     ERROR_LOG_FMT(IOS_FS, "Failed to create file or directory: {}", host_path);
+@@ -450,9 +459,21 @@ ResultCode HostFileSystem::Delete(Uid uid, Gid gid, const std::string& path)
+   if (File::IsFile(host_path) && !IsFileOpened(path))
+     File::Delete(host_path);
+   else if (File::IsDirectory(host_path) && !IsDirectoryInUse(path))
+-    File::DeleteDirRecursively(host_path);
++  {
++    // Mix-Up: another program (virus scanner, search indexer) can hold a file for a moment. Loading
++    // a save state deletes and recreates /tmp, and stops halfway if this leaves something behind.
++    for (int attempt = 0; attempt < 40; ++attempt)
++    {
++      if (attempt != 0)
++        Common::SleepCurrentThread(50);
++      if (File::DeleteDirRecursively(host_path) && !File::Exists(host_path))
++        break;
++    }
++  }
+   else
++  {
+     return ResultCode::InUse;
++  }
+ 
+   const auto it = std::ranges::find(parent->children, split_path.file_name, &FstEntry::name);
+   if (it != parent->children.end())
+diff --git a/Source/Core/Core/IOS/FS/HostBackend/File.cpp b/Source/Core/Core/IOS/FS/HostBackend/File.cpp
+index 5ae6d3c..d759532 100644
+--- a/Source/Core/Core/IOS/FS/HostBackend/File.cpp
++++ b/Source/Core/Core/IOS/FS/HostBackend/File.cpp
+@@ -4,13 +4,15 @@
+ #include "Core/IOS/FS/HostBackend/FS.h"
+ 
+ #include <algorithm>
++#include <cstdlib>
+ #include <expected>
+ #include <memory>
+ 
++#include "Common/CommonFuncs.h"
+ #include "Common/FileUtil.h"
+ #include "Common/IOFile.h"
+ #include "Common/Logging/Log.h"
+-#include "Common/MsgHandler.h"
++#include "Common/Thread.h"
+ 
+ namespace IOS::HLE::FS
+ {
+@@ -44,20 +46,27 @@ std::shared_ptr<File::IOFile> HostFileSystem::OpenHostFile(const std::string& ho
+   // All files are opened read/write. Actual access rights will be controlled per handle by the
+   // read/write functions below
+   File::IOFile file;
+-  while (!file.Open(host_path, "r+b"))
++  // Mix-Up: there is no window to ask "try again?" in, and the libretro port answers yes to every
++  // question, so the original loop here froze for good when a file stayed locked. Another program
++  // (virus scanner, search indexer) usually lets go within milliseconds; after two seconds the
++  // game is told that the file can't be opened.
++  constexpr int MAX_ATTEMPTS = 400;
++  for (int attempt = 1; !file.Open(host_path, "r+b", File::SharedAccess::ReadWrite); ++attempt)
+   {
+-    const bool try_again =
+-        PanicYesNoFmt("File \"{}\" could not be opened!\n"
+-                      "This may happen with improper permissions or use by another process.\n"
+-                      "Press \"Yes\" to make another attempt.",
+-                      host_path);
+-
+-    if (!try_again)
++    const std::string reason = Common::LastStrerrorString();
++#ifdef _WIN32
++    const unsigned long windows_error = _doserrno;
++#else
++    const unsigned long windows_error = 0;
++#endif
++    if (attempt == 1 || attempt == MAX_ATTEMPTS)
+     {
+-      // We've failed to open the file:
+-      ERROR_LOG_FMT(IOS_FS, "OpenHostFile {}", host_path);
+-      return nullptr;
++      ERROR_LOG_FMT(COMMON, "Wii file could not be opened (attempt {} of {}): {} ({}, error {})",
++                    attempt, MAX_ATTEMPTS, host_path, reason, windows_error);
+     }
++    if (attempt == MAX_ATTEMPTS)
++      return nullptr;
++    Common::SleepCurrentThread(5);
+   }
+ 
+   // This code will be called when all references to the shared pointer below have been removed.
+diff --git a/Source/Core/Core/IOS/IOS.cpp b/Source/Core/Core/IOS/IOS.cpp
+index d398677..9ce4826 100644
+--- a/Source/Core/Core/IOS/IOS.cpp
++++ b/Source/Core/Core/IOS/IOS.cpp
+@@ -870,8 +870,17 @@ void EmulationKernel::DoState(PointerWrap& p)
+   p.Do(m_ppc_uid);
+   p.Do(m_ppc_gid);
+ 
++  const bool reading = p.IsReadMode();
+   m_iosc.DoState(p);
+   m_fs->DoState(p);
++  // Mix-Up: when restoring the Wii files fails, nothing after this point is read from the state any
++  // more. The devices would work with whatever is in their variables; Bluetooth then looped over
++  // billions of made-up message parts, which froze the program.
++  if (reading && !p.IsReadMode())
++  {
++    ERROR_LOG_FMT(COMMON, "The Wii files in the save state could not be restored");
++    return;
++  }
+ 
+   if (m_title_id == Titles::MIOS)
+     return;
 diff --git a/Source/Core/DolphinLibretro/Audio.cpp b/Source/Core/DolphinLibretro/Audio.cpp
 index a966980..dbc21d9 100644
 --- a/Source/Core/DolphinLibretro/Audio.cpp
@@ -228,7 +395,7 @@ index 34b2e7c..87f17a7 100644
  
  if(MINGW AND CMAKE_BUILD_TYPE STREQUAL "Debug")
 diff --git a/Source/Core/DolphinLibretro/Main.cpp b/Source/Core/DolphinLibretro/Main.cpp
-index 3a95e8d..6621384 100644
+index 3a95e8d..e0ebd0d 100644
 --- a/Source/Core/DolphinLibretro/Main.cpp
 +++ b/Source/Core/DolphinLibretro/Main.cpp
 @@ -1,4 +1,7 @@
@@ -247,7 +414,7 @@ index 3a95e8d..6621384 100644
  #include "Common/Thread.h"
  #include "Common/scmrev.h"
  #include "Common/Version.h"
-@@ -174,8 +178,39 @@ void retro_reset(void)
+@@ -174,8 +178,43 @@ void retro_reset(void)
    Core::System::GetInstance().GetProcessorInterface().ResetButton_Tap();
  }
  
@@ -271,12 +438,16 @@ index 3a95e8d..6621384 100644
 +    ms[i] = (total - s_before[i]) / 1e6 / s_frames;
 +    s_before[i] = total;
 +  }
++  const u64 waits = g_graphics_waits.exchange(0, std::memory_order_relaxed);
++  const u64 sleeps = g_graphics_sleeps.exchange(0, std::memory_order_relaxed);
 +  NOTICE_LOG_FMT(VIDEO,
 +                 "Frame times: {:.2f} ms to prepare, {:.2f} ms to run (picture {:.2f} ms), sound "
-+                 "{:.2f} ms; game thread {:.2f} ms, of which {:.2f} ms waiting for graphics and "
++                 "{:.2f} ms; game thread {:.2f} ms, of which {:.2f} ms waiting for graphics "
++                 "({:.1f} waits, {:.1f} with sleep) and "
 +                 "{:.2f} ms handing over sound ({} frames)",
 +                 ms[Prepare], ms[Run], ms[Picture], ms[SoundOnLoop], ms[GameThread],
-+                 ms[GraphicsWait], ms[SoundInGame], s_frames);
++                 ms[GraphicsWait], double(waits) / s_frames, double(sleeps) / s_frames,
++                 ms[SoundInGame], s_frames);
 +  s_last = now;
 +  s_frames = 0;
 +}
@@ -287,7 +458,7 @@ index 3a95e8d..6621384 100644
    Libretro::Input::InitSensors();
    Libretro::Options::CheckForUpdatedVariables();
    Libretro::FrameTiming::CheckForFastForwarding();
-@@ -437,14 +472,23 @@ void retro_run(void)
+@@ -437,14 +476,23 @@ void retro_run(void)
    RETRO_PERFORMANCE_INIT(dolphin_main_func);
    RETRO_PERFORMANCE_START(dolphin_main_func);
  
@@ -318,7 +489,7 @@ index 3a95e8d..6621384 100644
    }
  
    RETRO_PERFORMANCE_STOP(dolphin_main_func);
-@@ -457,6 +501,7 @@ void retro_run(void)
+@@ -457,6 +505,7 @@ void retro_run(void)
        libretro_stream->PushAudioForFrame();
      }
    }
@@ -326,6 +497,41 @@ index 3a95e8d..6621384 100644
  
    if (Libretro::Input::g_has_microphone_support)
      poll_microphone();
+@@ -521,10 +570,21 @@ bool retro_unserialize(const void* data, size_t size)
+   if (!was_cpu)
+     Core::DeclareAsCPUThread();
+ 
+-  Core::RunOnCPUThread(Core::System::GetInstance(), [&] {
+-    PointerWrap p((u8**)&data, size, PointerWrap::Mode::Read);
+-    State::DoState(Core::System::GetInstance(), p);
+-  }, true);
++  // Mix-Up: Dolphin leaves read mode when part of a state can't be restored, for example because
++  // another program held one of the Wii's temporary files. The core is a mix of old and new then, so
++  // start over from the top, and tell the frontend if it still fails.
++  bool loaded = false;
++  for (int attempt = 1; !loaded && attempt <= 3; ++attempt)
++  {
++    Core::RunOnCPUThread(system, [&] {
++      u8* position = static_cast<u8*>(const_cast<void*>(data));
++      PointerWrap p(&position, size, PointerWrap::Mode::Read);
++      State::DoState(system, p);
++      loaded = p.IsReadMode();
++    }, true);
++    if (!loaded)
++      ERROR_LOG_FMT(COMMON, "Save state not restored completely (attempt {} of 3)", attempt);
++  }
+ 
+   if (!was_cpu)
+     Core::UndeclareAsCPUThread();
+@@ -532,7 +592,7 @@ bool retro_unserialize(const void* data, size_t size)
+   if (system.IsDualCoreMode())
+     ar->SetPassthrough(false);
+ 
+-  return true;
++  return loaded;
+ }
+ 
+ unsigned retro_get_region()
 diff --git a/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.cpp b/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.cpp
 index 1a42fb7..75a8e39 100644
 --- a/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.cpp
@@ -730,10 +936,10 @@ index 976592c..9371997 100644
    // STATE_TO_SAVE
    UCPStatusReg m_cp_status_reg;
 diff --git a/Source/Core/VideoCommon/Fifo.cpp b/Source/Core/VideoCommon/Fifo.cpp
-index d40bd0e..777d973 100644
+index d40bd0e..3b13d74 100644
 --- a/Source/Core/VideoCommon/Fifo.cpp
 +++ b/Source/Core/VideoCommon/Fifo.cpp
-@@ -3,8 +3,12 @@
+@@ -3,8 +3,14 @@
  
  #include "VideoCommon/Fifo.h"
  
@@ -743,10 +949,12 @@ index d40bd0e..777d973 100644
  #include <cstring>
 +#include <optional>
 +#include <thread>
++
++#include <emmintrin.h>
  
  #include "Common/Assert.h"
  #include "Common/BlockingLoop.h"
-@@ -12,7 +16,12 @@
+@@ -12,7 +18,12 @@
  #include "Common/Event.h"
  #include "Common/FPURoundMode.h"
  #include "Common/MemoryUtil.h"
@@ -759,7 +967,7 @@ index d40bd0e..777d973 100644
  
  #include "Core/Config/MainSettings.h"
  #include "Core/ConfigManager.h"
-@@ -136,6 +145,11 @@ void FifoManager::ExitGpuLoop()
+@@ -136,6 +147,11 @@ void FifoManager::ExitGpuLoop()
  }
  
  #ifdef __LIBRETRO__
@@ -771,7 +979,7 @@ index d40bd0e..777d973 100644
  void FifoManager::StopGpuLoop()
  {
    m_gpu_mainloop.Stop(Common::BlockingLoop::StopMode::NonBlock);
-@@ -290,6 +304,14 @@ void FifoManager::ResetVideoBuffer()
+@@ -290,6 +306,14 @@ void FifoManager::ResetVideoBuffer()
  
  // Description: Main FIFO update loop
  // Purpose: Keep the Core HW updated about the CPU-GPU distance
@@ -786,7 +994,7 @@ index d40bd0e..777d973 100644
  void FifoManager::RunGpuLoop()
  {
    m_gpu_mainloop.Run(
-@@ -320,27 +342,69 @@ void FifoManager::RunGpuLoop()
+@@ -320,27 +344,69 @@ void FifoManager::RunGpuLoop()
            auto& fifo = command_processor.GetFifo();
            command_processor.SetCPStatusFromGPU();
  
@@ -867,7 +1075,7 @@ index d40bd0e..777d973 100644
              ASSERT_MSG(COMMANDPROCESSOR, distance >= 0,
                         "Negative fifo.CPReadWriteDistance = {} in FIFO Loop !\nThat can produce "
                         "instability in the game. Please report it.",
-@@ -351,7 +415,9 @@ void FifoManager::RunGpuLoop()
+@@ -351,7 +417,9 @@ void FifoManager::RunGpuLoop()
                  DataReader(m_video_buffer_read_ptr, write_ptr), &cyclesExecuted);
  
              fifo.CPReadPointer.store(readPtr, std::memory_order_relaxed);
@@ -878,7 +1086,7 @@ index d40bd0e..777d973 100644
              if ((write_ptr - m_video_buffer_read_ptr) == 0)
              {
                fifo.SafeCPReadPointer.store(fifo.CPReadPointer.load(std::memory_order_relaxed),
-@@ -390,6 +456,31 @@ void FifoManager::RunGpuLoop()
+@@ -390,6 +458,31 @@ void FifoManager::RunGpuLoop()
            // Make sure VertexManager finishes drawing any primitives it has stored in it's buffer.
            g_vertex_manager->Flush();
            g_framebuffer_manager->RefreshPeekCache();
@@ -910,15 +1118,34 @@ index d40bd0e..777d973 100644
          }
        },
        100);
-@@ -400,6 +491,7 @@ void FifoManager::FlushGpu()
+@@ -400,6 +493,26 @@ void FifoManager::FlushGpu()
    if (!m_system.IsDualCoreMode() || m_use_deterministic_gpu_thread)
      return;
  
++  if (m_gpu_mainloop.IsDone())
++    return;
++
++  // Mix-Up: this runs every time the game goes idle, many times per frame, and the GPU thread is
++  // usually done within microseconds. Sleeping on an event for that costs two thread wake-ups per
++  // call (this thread, and the GPU thread that Wait() lets fall asleep), so spin first.
 +  MixupFrameTimes::Scope timer(MixupFrameTimes::GraphicsWait);
++  MixupFrameTimes::g_graphics_waits.fetch_add(1, std::memory_order_relaxed);
++  const auto spin_end = std::chrono::steady_clock::now() + std::chrono::microseconds(300);
++  do
++  {
++    for (int i = 0; i < 32; ++i)
++    {
++      if (m_gpu_mainloop.IsDone())
++        return;
++      _mm_pause();
++    }
++  } while (std::chrono::steady_clock::now() < spin_end);
++
++  MixupFrameTimes::g_graphics_sleeps.fetch_add(1, std::memory_order_relaxed);
    m_gpu_mainloop.Wait();
  }
  
-@@ -408,6 +500,37 @@ void FifoManager::GpuMaySleep()
+@@ -408,6 +521,37 @@ void FifoManager::GpuMaySleep()
    m_gpu_mainloop.AllowSleep();
  }
  
