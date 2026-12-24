@@ -7751,61 +7751,6 @@
    }
   ]
  },
- "Teenage Mutant Ninja Turtles - Smash-Up": {
-  "core": "dolphin",
-  "source": "GameFAQs Wii FAQ, default GameCube controls",
-  "rows": [
-   {
-    "buttons": [
-     "A"
-    ],
-    "action": "Light attack",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "B"
-    ],
-    "action": "Strong attack",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "Y"
-    ],
-    "action": "Jump",
-    "tip": "Or up on the D-pad"
-   },
-   {
-    "buttons": [
-     "X"
-    ],
-    "action": "Ninja power",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "Z"
-    ],
-    "action": "Grab",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "R"
-    ],
-    "action": "Guard",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
-   }
-  ]
- },
  "Tatsunoko vs. Capcom - Ultimate All-Stars": {
   "core": "dolphin",
   "source": "alteredgamer.com review and SuperCombo forum archive, GameCube controls",

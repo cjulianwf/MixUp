@@ -77,7 +77,7 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   XX Accent Core Plus, Mortal Kombat - Armageddon, Naruto - Clash of Ninja
   Revolution, Naruto - Clash of Ninja Revolution 2, Naruto Shippuden - Clash of
   Ninja Revolution 3, Super Smash Bros. Brawl, Tatsunoko vs. Capcom - Ultimate
-  All-Stars, Teenage Mutant Ninja Turtles - Smash-Up.
+  All-Stars.
 * N64: Bio F.R.E.A.K.S., ClayFighter - Sculptor's Cut, ClayFighter 63 1-3, Dark
   Rift, Deadly Arts, Dual Heroes, Fighters Destiny, Flying Dragon, G.A.S.P!!
   Fighters' NEXTream, Killer Instinct Gold, Mace - The Dark Age, Mortal Kombat

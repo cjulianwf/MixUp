@@ -474,7 +474,7 @@ bool FsGame::boot(QString *error)
     /* Wii games: which controller each player holds. Every Wii fighting game
      * in Mix-Up's list also takes the GameCube controller (Brawl, Tatsunoko
      * vs. Capcom, Tenkaichi 2 and 3, Clash of Ninja Revolution 1-3, MK
-     * Armageddon, Castlevania Judgment, Guilty Gear, TMNT Smash-Up, SNK
+     * Armageddon, Castlevania Judgment, Guilty Gear, SNK
      * collections...), the closest thing to an Xbox / PlayStation pad, so
      * that is the default rather than the core's upright Wii Remote.
      * mixup.ini [controls] wii_<game key>=classic gives one game the Classic

@@ -105,7 +105,6 @@ Wii  (not tried yet: Wii games may need their controller set up with F2)
 [ ] Guilty Gear XX Accent Core Plus (USA).rvz
 [ ] The King of Fighters Collection - The Orochi Saga (USA).rvz
 [ ] Samurai Shodown Anthology (USA).rvz
-[ ] Teenage Mutant Ninja Turtles - Smash-Up (USA).rvz
 [ ] Kamen Rider - Dragon Knight (USA).rvz
 [ ] Tournament of Legends (USA).rvz
 [ ] Cartoon Network - Punch Time Explosion XL (USA).rvz
