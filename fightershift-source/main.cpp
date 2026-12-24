@@ -25,14 +25,41 @@
 #include <QIcon>
 #include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QScreen>
 #include <QStackedWidget>
+#include <QTimer>
 
 #include <algorithm>
 #include <iterator>
+
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
+/* Milliseconds since Windows started this program: before main() that is
+ * Windows loading the exe and its DLLs (and antivirus checking them) */
+static qint64 fs_ms_since_launch()
+{
+#ifdef Q_OS_WIN
+  FILETIME created, unused, now;
+  if (GetProcessTimes(GetCurrentProcess(), &created, &unused, &unused, &unused))
+  {
+    GetSystemTimeAsFileTime(&now);
+    const auto ticks = [](const FILETIME &t) {
+      return static_cast<qint64>((static_cast<quint64>(t.dwHighDateTime) << 32) | t.dwLowDateTime);
+    };
+    return (ticks(now) - ticks(created)) / 10000;
+  }
+#endif
+  return 0;
+}
 
 /* The one folder for BIOS files: each file is copied to the place its
  * emulator reads, told apart by name and size. The original stays in bios and
@@ -247,6 +274,11 @@ private:
 
 int main(int argc, char *argv[])
 {
+  /* How long each part of starting took, for mixup.log */
+  const qint64 loadMs = fs_ms_since_launch();
+  QElapsedTimer startTimer;
+  startTimer.start();
+
   /* Use X11/XWayland on Linux for OpenGL context juggling, as derailleur does */
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
   if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
@@ -317,6 +349,8 @@ int main(int argc, char *argv[])
     }
   }
 
+  const qint64 setupMs = startTimer.elapsed();
+
   /* Console folders in roms and saves; loose files are moved into them */
   QStringList saveLog = fs_organize_folders(baseDir);
 
@@ -332,9 +366,12 @@ int main(int argc, char *argv[])
         logFile.write((QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") + line + "\n").toUtf8());
   }
 
+  const qint64 savesMs = startTimer.elapsed();
+
   /* derailleur's layout: a window of pages (New match, Game Filter,
    * Settings, Log), and the game in its own window once a match starts */
   FsWindow window(baseDir);
+  const qint64 gamesMs = startTimer.elapsed();
   FsToolWindow tools;
   auto *log = new QPlainTextEdit();
   QStringList names;
@@ -516,5 +553,19 @@ int main(int argc, char *argv[])
   /* Start on the main screen; Windows otherwise may pick another one */
   fs_center_on(&tools, QGuiApplication::primaryScreen());
   tools.show();
+
+  /* Once the window has been drawn */
+  QTimer::singleShot(0, &tools, [&]() {
+    const qint64 shownMs = startTimer.elapsed();
+    const QString line = QDateTime::currentDateTime().toString("hh:mm:ss.zzz  ") +
+      QString("startup: window open %1 ms after launch (loading the program %2, setting up %3, "
+              "folders and saves %4, %5 games %6, pages %7)")
+        .arg(loadMs + shownMs).arg(loadMs).arg(setupMs).arg(savesMs - setupMs)
+        .arg(window.games().size()).arg(gamesMs - savesMs).arg(shownMs - gamesMs);
+    QFile logFile(baseDir + "/mixup.log");
+    if (logFile.open(QIODevice::Append | QIODevice::Text))
+      logFile.write((line + "\n").toUtf8());
+    log->appendPlainText(line);
+  });
   return app.exec();
 }

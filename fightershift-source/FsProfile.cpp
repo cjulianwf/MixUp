@@ -314,9 +314,19 @@ bool FsProfile::save(const QString &path) const
   root["bot_fps"] = botFps;
   root["rules_version"] = manualScoring ? 3 : 2;
 
+  const QByteArray json = QJsonDocument(root).toJson(QJsonDocument::Compact);
   QFile f(path);
+
+  /* Every game's profile is saved at each start: one that hasn't changed is
+   * left alone */
+  if (f.open(QIODevice::ReadOnly))
+  {
+    const bool same = f.size() == json.size() && f.readAll() == json;
+    f.close();
+    if (same)
+      return true;
+  }
   if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
     return false;
-  f.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
-  return true;
+  return f.write(json) == json.size();
 }

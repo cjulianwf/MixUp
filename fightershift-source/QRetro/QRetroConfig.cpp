@@ -455,7 +455,12 @@ QRetroConfig::QRetroConfig(QRetro *owner)
     QTimer::singleShot(5000, this, [this]() { m_MemoryReady = true; });
   });
 
-  update();
+  /* Mix-Up: the dialog's widgets are built when it is first shown (showEvent),
+   * not here. Mix-Up makes one QRetro per game at startup, and building every
+   * hidden dialog, with its default microphone lookup, held up its window.
+   * This is the one part of update() that matters without the dialog: the
+   * keyboard plays as Player 1 when no controller is connected. */
+  refreshGamepadCombos();
   setWindowTitle(tr("QRetro Settings"));
 }
 
