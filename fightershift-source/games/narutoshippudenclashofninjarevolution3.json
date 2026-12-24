@@ -1,55 +1,45 @@
 {
  "fixed": {
-  "source": "The game's own match record (RNEEDA): pointer 0x8038FD0C, +0x14 rounds won by team 1 (P1), +0x18 by team 2 (P2), +0x30 rounds needed, written by the round result code at 0x80058900 (knockout or time up; a time up with equal health gives both one). Same layout as RetroAchievements game 34699 (Clash of Ninja Revolution 2). The addresses used before (0x92AAB04C / 0x92D4B06C) come from codes for online matches; offline the fighters sit elsewhere",
+  "source": "The game's own match record (RNEEDA): pointer 0x8038FD0C, +0x24 team 1 (P1) won this round, +0x25 team 2 (P2) won it. The winner flags are set by the round result code at 0x80058900 and cleared when the next round is set up. Knockout and time up both count. A drawn round sets both flags, unless it ends the match, and then only the match winner's flag stays on. The rounds won are only logged: they can't tell a drawn round from one that ties the match",
   "core": "dolphin",
   "p1_lost": [
    {
     "addr": "0x8038fd0c",
+    "type": "u8",
     "follow": [
-     "0x18"
+     "0x25"
     ],
-    "type": "u32",
-    "op": "rises"
+    "op": "!=",
+    "value": 0
    },
    {
     "addr": "0x8038fd0c",
+    "type": "u8",
     "follow": [
-     "0x18"
+     "0x24"
     ],
-    "type": "u32",
-    "op": ">",
-    "than": {
-     "addr": "0x8038fd0c",
-     "follow": [
-      "0x14"
-     ],
-     "type": "u32"
-    }
+    "op": "==",
+    "value": 0
    }
   ],
   "p2_lost": [
    {
     "addr": "0x8038fd0c",
+    "type": "u8",
     "follow": [
-     "0x14"
+     "0x24"
     ],
-    "type": "u32",
-    "op": "rises"
+    "op": "!=",
+    "value": 0
    },
    {
     "addr": "0x8038fd0c",
+    "type": "u8",
     "follow": [
-     "0x14"
+     "0x25"
     ],
-    "type": "u32",
-    "op": ">",
-    "than": {
-     "addr": "0x8038fd0c",
-     "follow": [
-      "0x18"
-     ],
-     "type": "u32"
-    }
+    "op": "==",
+    "value": 0
    }
   ],
   "also_log": [
@@ -60,6 +50,22 @@
      "0x10"
     ],
     "name": "match state"
+   },
+   {
+    "addr": "0x8038fd0c",
+    "type": "u32",
+    "follow": [
+     "0x14"
+    ],
+    "name": "P1 rounds won"
+   },
+   {
+    "addr": "0x8038fd0c",
+    "type": "u32",
+    "follow": [
+     "0x18"
+    ],
+    "name": "P2 rounds won"
    },
    {
     "addr": "0x8038fd0c",

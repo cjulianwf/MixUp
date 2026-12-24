@@ -73,6 +73,7 @@ bool FsFixed::load(const QJsonObject &o)
   traceSeconds = o.value("trace_seconds").toInt(0);
   snapshots = o.value("snapshots").toBool(false);
   holdFrames = static_cast<int>(o.value("hold_seconds").toDouble(0) * 60.0);
+  drawRestarts = o.value("draw_restarts").toBool(false);
   dualCore = o.value("dual_core").toBool(false);
   singleCore = o.value("dual_core").isBool() && !dualCore;
   patches.clear();

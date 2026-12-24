@@ -1632,6 +1632,7 @@ void FsGame::enterPhase(Phase phase, quint32 frame)
     m_hpSeen.clear();
     m_fixedAlive[0] = m_fixedAlive[1] = false;
     m_fixedBase.clear();
+    m_fixedDraw = 0;
     m_fixedLast[0] = m_fixedLast[1] = -2;
     m_fixedLogs = 0;
 
@@ -2794,6 +2795,18 @@ void FsGame::onFrame()
         m_streak[r] = active[r] ? m_streak[r] + 1 : 0;
       /* A game file can ask for the result to hold longer ("hold_seconds") */
       const int hold = m_fixed.holdFrames > 0 ? m_fixed.holdFrames : FS_STREAK_FRAMES;
+      /* A drawn round ("draw_restarts"): both counters went up. Nobody won, and
+       * the next round counts from the new values. */
+      if (m_fixed.drawRestarts)
+      {
+        m_fixedDraw = lost[0] == 1 && lost[1] == 1 ? m_fixedDraw + 1 : 0;
+        if (m_fixedDraw >= hold)
+        {
+          emit logMessage(QString("fixed: drawn round at frame %1, nobody won%2").arg(frame).arg(fixedShow()));
+          m_fixedBase.clear();
+          m_fixedDraw = 0;
+        }
+      }
       if (m_streak[0] >= hold || m_streak[1] >= hold)
       {
         const int winner = m_streak[0] >= hold ? 1 : 2;
@@ -3100,6 +3113,7 @@ void FsGame::onFrame()
       m_hpSeen.clear();
       m_fixedAlive[0] = m_fixedAlive[1] = false;
       m_fixedBase.clear();
+      m_fixedDraw = 0;
       m_fixedLogs = 0;
       m_phase = Playing;
     }

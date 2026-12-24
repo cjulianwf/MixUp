@@ -110,6 +110,9 @@ struct FsFixed
   /* "hold_seconds": a player has only lost once the test stays true this
    * long (0: the usual 10 frames) */
   int holdFrames = 0;
+  /* "draw_restarts": a round that raises both players' counters is a draw, and
+   * the "rises" tests then count on from there instead of from the old values */
+  bool drawRestarts = false;
   /* "dual_core": Dolphin's dual core from the first launch (games measured
    * too slow on one CPU thread) */
   bool dualCore = false;

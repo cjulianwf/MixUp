@@ -264,6 +264,7 @@ private:
   bool m_fixedAlive[2] = { false, false }; /* the player was seen not lost this fight */
   int m_fixedLast[2] = { -2, -2 };         /* last state logged: -1 unreadable, 0 in, 1 lost */
   QHash<int, double> m_fixedBase;         /* "rises" tests: the counter at the start of this fight */
+  int m_fixedDraw = 0;                     /* frames in a row that both players read as lost */
   int m_fixedLogs = 0;                     /* "fixed:" lines this fight (capped) */
   bool readFixed(const FsFixedValue &v, double *out);
   bool readFixedU32(quint32 addr, quint32 *out);
