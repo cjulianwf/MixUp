@@ -1,0 +1,1017 @@
+diff --git a/Source/Core/Common/MemArenaWin.cpp b/Source/Core/Common/MemArenaWin.cpp
+index 4c296da..eb4a0cb 100644
+--- a/Source/Core/Common/MemArenaWin.cpp
++++ b/Source/Core/Common/MemArenaWin.cpp
+@@ -118,9 +118,12 @@ static DWORD GetLowDWORD(u64 value)
+   return static_cast<DWORD>(value);
+ }
+ 
++// Mix-Up: one per loaded copy of the core
++static const char s_mixup_instance_anchor = 0;
++
+ void MemArena::GrabSHMSegment(size_t size, std::string_view base_name)
+ {
+-  const std::string name = fmt::format("{}.{}", base_name, GetCurrentProcessId());
++  const std::string name = fmt::format("{}.{}.{:x}", base_name, GetCurrentProcessId(), reinterpret_cast<uintptr_t>(&s_mixup_instance_anchor));
+   m_memory_handle =
+       CreateFileMapping(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, GetHighDWORD(size),
+                         GetLowDWORD(size), UTF8ToTStr(name).c_str());
+diff --git a/Source/Core/Common/MixupFrameTimes.h b/Source/Core/Common/MixupFrameTimes.h
+new file mode 100644
+index 0000000..e1aa352
+--- /dev/null
++++ b/Source/Core/Common/MixupFrameTimes.h
+@@ -0,0 +1,45 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++// Mix-Up: where the time of a frame goes, for a line in mixup.log every 10 s (see retro_run).
++#pragma once
++
++#include <array>
++#include <atomic>
++#include <chrono>
++
++#include "Common/CommonTypes.h"
++
++namespace MixupFrameTimes
++{
++enum Part
++{
++  Prepare,       // retro_run before the emulated frame starts
++  Run,           // the frame itself, as the graphics thread sees it
++  GameThread,    // dual core: the CPU thread running game code, waits included
++  Picture,       // handing the finished picture to the frontend
++  SoundOnLoop,   // handing sound over at the end of retro_run
++  SoundInGame,   // handing sound over from the CPU thread
++  GraphicsWait,  // the CPU thread waiting for the graphics thread
++  PartCount
++};
++
++inline std::array<std::atomic<u64>, PartCount> g_ns{};
++
++class Scope
++{
++public:
++  explicit Scope(Part part) : m_part(part), m_start(std::chrono::steady_clock::now()) {}
++  ~Scope()
++  {
++    const auto elapsed = std::chrono::steady_clock::now() - m_start;
++    g_ns[m_part].fetch_add(std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed).count(),
++                           std::memory_order_relaxed);
++  }
++  Scope(const Scope&) = delete;
++  Scope& operator=(const Scope&) = delete;
++
++private:
++  Part m_part;
++  std::chrono::steady_clock::time_point m_start;
++};
++}  // namespace MixupFrameTimes
+diff --git a/Source/Core/Core/HW/CPU.cpp b/Source/Core/Core/HW/CPU.cpp
+index c84e082..5388b80 100644
+--- a/Source/Core/Core/HW/CPU.cpp
++++ b/Source/Core/Core/HW/CPU.cpp
+@@ -9,6 +9,7 @@
+ 
+ #include "AudioCommon/AudioCommon.h"
+ #include "Common/Event.h"
++#include "Common/MixupFrameTimes.h"
+ #include "Common/Thread.h"
+ #include "Common/Timer.h"
+ #include "Core/CPUThreadConfigCallback.h"
+@@ -155,7 +156,10 @@ void CPUManager::Run()
+       }
+ 
+       // Enter a fast runloop
+-      power_pc.RunLoop();
++      {
++        MixupFrameTimes::Scope timer(MixupFrameTimes::GameThread);
++        power_pc.RunLoop();
++      }
+ 
+       state_lock.lock();
+       m_state_cpu_thread_active = false;
+diff --git a/Source/Core/DolphinLibretro/Audio.cpp b/Source/Core/DolphinLibretro/Audio.cpp
+index a966980..dbc21d9 100644
+--- a/Source/Core/DolphinLibretro/Audio.cpp
++++ b/Source/Core/DolphinLibretro/Audio.cpp
+@@ -1,8 +1,11 @@
+ #include <libretro.h>
+ #include "Audio.h"
+ #include "Common/Logging/Log.h"
++#include "Common/MixupFrameTimes.h"
+ #include "Common/Thread.h"
+ #include "Core/Config/MainSettings.h"
++#include "Core/HW/AudioInterface.h"
++#include "Core/System.h"
+ #include "AudioCommon/AudioCommon.h"
+ #include "VideoCommon/Present.h"
+ #include "DolphinLibretro/Common/Globals.h"
+@@ -150,6 +153,13 @@ bool Stream::IsValid()
+   return false;
+ }
+ 
++static void PushSamples(const s16* samples, size_t frames)
++{
++  MixupFrameTimes::Scope timer(Core::IsCPUThread() ? MixupFrameTimes::SoundInGame :
++                                                     MixupFrameTimes::SoundOnLoop);
++  batch_cb(samples, frames);
++}
++
+ void Stream::Update(unsigned int num_samples)
+ {
+   if (g_use_call_back_audio != CallBackMode::PUSH_SAMPLES) {
+@@ -159,6 +169,28 @@ void Stream::Update(unsigned int num_samples)
+   if (!m_mixer || !batch_cb)
+     return;
+ 
++  // Mix-Up: num_samples counts samples at the rate the game feeds the audio DMA, but the mixer
++  // hands them out at m_sample_rate. When a game switches the DMA to 48 kHz (X-Men: Next
++  // Dimension), taking one out per one in drains the mixer 1.5x too fast: it pads the sound with
++  // repeats and the frontend gets 48043 samples per second of what was announced as 32029 Hz.
++  // Games whose DMA already runs at the output rate (within 1%) are passed through unchanged.
++  static u64 remainder = 0;
++  const u64 input_divisor =
++      Core::System::GetInstance().GetAudioInterface().GetAIDSampleRateDivisor();
++  const u64 out_scaled = static_cast<u64>(m_sample_rate) * input_divisor;
++  constexpr u64 dividend = Mixer::FIXED_SAMPLE_RATE_DIVIDEND;
++  const u64 difference = out_scaled > dividend ? out_scaled - dividend : dividend - out_scaled;
++  if (difference > dividend / 100)
++  {
++    remainder += num_samples * out_scaled;
++    num_samples = static_cast<unsigned int>(remainder / dividend);
++    remainder %= dividend;
++  }
++  else
++  {
++    remainder = 0;
++  }
++
+   static unsigned pending = 0;
+   pending += num_samples;
+ 
+@@ -170,20 +202,20 @@ void Stream::Update(unsigned int num_samples)
+ 
+   // First push the minimum threshold block
+   m_mixer->Mix(m_buffer, MIN_SAMPLES);
+-  batch_cb(m_buffer, MIN_SAMPLES);
++  PushSamples(m_buffer, MIN_SAMPLES);
+   avail -= MIN_SAMPLES;
+ 
+   // Then push any remaining in MAX_SAMPLES chunks
+   while (avail > MAX_SAMPLES)
+   {
+     m_mixer->Mix(m_buffer, MAX_SAMPLES);
+-    batch_cb(m_buffer, MAX_SAMPLES);
++    PushSamples(m_buffer, MAX_SAMPLES);
+     avail -= MAX_SAMPLES;
+   }
+   if (avail)
+   {
+     m_mixer->Mix(m_buffer, avail);
+-    batch_cb(m_buffer, avail);
++    PushSamples(m_buffer, avail);
+   }
+ }
+ 
+@@ -202,14 +234,14 @@ void Stream::MixAndPush(unsigned int num_samples)
+   while (avail >= MAX_SAMPLES)
+   {
+     m_mixer->Mix(m_buffer, MAX_SAMPLES);
+-    batch_cb(m_buffer, MAX_SAMPLES);
++    PushSamples(m_buffer, MAX_SAMPLES);
+     avail -= MAX_SAMPLES;
+   }
+   
+   if (avail >= MIN_SAMPLES)
+   {
+     m_mixer->Mix(m_buffer, avail);
+-    batch_cb(m_buffer, avail);
++    PushSamples(m_buffer, avail);
+   }
+   else if (avail > 0)
+   {
+@@ -284,7 +316,7 @@ void Stream::ProcessCallBack()
+     // Use frame time to decide how much to push
+     unsigned to_mix = GetSamplesForFrame(m_sample_rate);
+     m_mixer->Mix(m_buffer, to_mix);
+-    batch_cb(m_buffer, to_mix);
++    PushSamples(m_buffer, to_mix);
+ 
+     return;
+   }
+@@ -293,7 +325,7 @@ void Stream::ProcessCallBack()
+   // Clamp to sane range
+   to_mix = std::clamp(to_mix, MIN_SAMPLES, MAX_SAMPLES);
+   m_mixer->Mix(m_buffer, to_mix);
+-  batch_cb(m_buffer, to_mix);
++  PushSamples(m_buffer, to_mix);
+ }
+ } // namespace Audio
+ 
+diff --git a/Source/Core/DolphinLibretro/CMakeLists.txt b/Source/Core/DolphinLibretro/CMakeLists.txt
+index 34b2e7c..87f17a7 100644
+--- a/Source/Core/DolphinLibretro/CMakeLists.txt
++++ b/Source/Core/DolphinLibretro/CMakeLists.txt
+@@ -80,6 +80,13 @@ endif()
+ 
+ if(MINGW OR LIBRETRO_STATIC OR WEBOS)
+ 	target_link_options(dolphin_libretro PRIVATE -static-libgcc -static-libstdc++)
++	if(MINGW)
++		# Mix-Up: also link winpthread statically, so the DLL needs no MinGW runtime DLLs (as in MXE builds)
++		target_link_options(dolphin_libretro PRIVATE -static)
++		# Mix-Up: GCC 13 IPA-SRA under LTO miscompiles std::vector<std::pair<u8*,u8*>> growth (copies 4 of 8 bytes of
++		# JitBlock near_begin/far_begin), which crashed Def Jam. Same family as GCC bug 113359.
++		target_link_options(dolphin_libretro PRIVATE -fno-ipa-sra)
++	endif()
+ endif()
+ 
+ if(MINGW AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+diff --git a/Source/Core/DolphinLibretro/Main.cpp b/Source/Core/DolphinLibretro/Main.cpp
+index 3a95e8d..6621384 100644
+--- a/Source/Core/DolphinLibretro/Main.cpp
++++ b/Source/Core/DolphinLibretro/Main.cpp
+@@ -1,4 +1,7 @@
+ 
++#include <array>
++#include <atomic>
++#include <chrono>
+ #include <cstdint>
+ #include <libretro.h>
+ #include <string>
+@@ -14,6 +17,7 @@
+ #include "Common/FileUtil.h"
+ #include "Common/GL/GLContext.h"
+ #include "Common/Logging/LogManager.h"
++#include "Common/MixupFrameTimes.h"
+ #include "Common/Thread.h"
+ #include "Common/scmrev.h"
+ #include "Common/Version.h"
+@@ -174,8 +178,39 @@ void retro_reset(void)
+   Core::System::GetInstance().GetProcessorInterface().ResetButton_Tap();
+ }
+ 
++// Mix-Up: every 10 s, how long each step of a frame took on average.
++static void LogFrameTimes()
++{
++  using namespace MixupFrameTimes;
++  static auto s_last = std::chrono::steady_clock::now();
++  static std::array<u64, PartCount> s_before{};
++  static unsigned s_frames = 0;
++
++  ++s_frames;
++  const auto now = std::chrono::steady_clock::now();
++  if (now - s_last < std::chrono::seconds(10))
++    return;
++
++  std::array<double, PartCount> ms{};
++  for (int i = 0; i < PartCount; ++i)
++  {
++    const u64 total = g_ns[i].load(std::memory_order_relaxed);
++    ms[i] = (total - s_before[i]) / 1e6 / s_frames;
++    s_before[i] = total;
++  }
++  NOTICE_LOG_FMT(VIDEO,
++                 "Frame times: {:.2f} ms to prepare, {:.2f} ms to run (picture {:.2f} ms), sound "
++                 "{:.2f} ms; game thread {:.2f} ms, of which {:.2f} ms waiting for graphics and "
++                 "{:.2f} ms handing over sound ({} frames)",
++                 ms[Prepare], ms[Run], ms[Picture], ms[SoundOnLoop], ms[GameThread],
++                 ms[GraphicsWait], ms[SoundInGame], s_frames);
++  s_last = now;
++  s_frames = 0;
++}
++
+ void retro_run(void)
+ {
++  const auto mixup_run_start = std::chrono::steady_clock::now();
+   Libretro::Input::InitSensors();
+   Libretro::Options::CheckForUpdatedVariables();
+   Libretro::FrameTiming::CheckForFastForwarding();
+@@ -437,14 +472,23 @@ void retro_run(void)
+   RETRO_PERFORMANCE_INIT(dolphin_main_func);
+   RETRO_PERFORMANCE_START(dolphin_main_func);
+ 
+-  if (system.IsDualCoreMode())
++  MixupFrameTimes::g_ns[MixupFrameTimes::Prepare].fetch_add(
++      std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() -
++                                                           mixup_run_start)
++          .count(),
++      std::memory_order_relaxed);
+   {
+-    Core::DoFrameStep(system);
+-    system.GetFifo().RunGpuLoop();
+-  }
+-  else
+-  {
+-    system.GetCPU().RunSingleFrame();
++    MixupFrameTimes::Scope timer(MixupFrameTimes::Run);
++    if (system.IsDualCoreMode())
++    {
++      system.GetFifo().PrepareGpuLoop();
++      Core::DoFrameStep(system);
++      system.GetFifo().RunGpuLoop();
++    }
++    else
++    {
++      system.GetCPU().RunSingleFrame();
++    }
+   }
+ 
+   RETRO_PERFORMANCE_STOP(dolphin_main_func);
+@@ -457,6 +501,7 @@ void retro_run(void)
+       libretro_stream->PushAudioForFrame();
+     }
+   }
++  LogFrameTimes();
+ 
+   if (Libretro::Input::g_has_microphone_support)
+     poll_microphone();
+diff --git a/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.cpp b/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.cpp
+index 1a42fb7..75a8e39 100644
+--- a/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.cpp
++++ b/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.cpp
+@@ -1,5 +1,6 @@
+ #include "GLContextLR.h"
+ #include "Common/Logging/Log.h"
++#include "Common/MixupFrameTimes.h"
+ #include "Core/Config/MainSettings.h"
+ #include "VideoCommon/VideoCommon.h"
+ #include "VideoCommon/Present.h"
+@@ -7,6 +8,196 @@
+ #include "DolphinLibretro/VideoContexts/ContextStatus.h"
+ #include "DolphinLibretro/Video.h"
+ 
++#ifdef _WIN32
++#include <array>
++#include <type_traits>
++
++#include <windows.h>
++
++#include "Common/GL/GLExtensions/GLExtensions.h"
++
++namespace
++{
++// From wglext.h, which not every toolchain ships.
++constexpr int DRAW_TO_PBUFFER = 0x202D;
++constexpr int SUPPORT_OPENGL = 0x2010;
++constexpr int PIXEL_TYPE = 0x2013;
++constexpr int TYPE_RGBA = 0x202B;
++constexpr int ACCELERATION = 0x2003;
++constexpr int FULL_ACCELERATION = 0x2027;
++constexpr int CONTEXT_MAJOR_VERSION = 0x2091;
++constexpr int CONTEXT_MINOR_VERSION = 0x2092;
++constexpr int CONTEXT_FLAGS = 0x2094;
++constexpr int CONTEXT_PROFILE_MASK = 0x9126;
++constexpr int CONTEXT_CORE_PROFILE_BIT = 0x1;
++constexpr int CONTEXT_COMPATIBILITY_PROFILE_BIT = 0x2;
++constexpr int CONTEXT_ES2_PROFILE_BIT = 0x4;
++
++struct WGL
++{
++  // opengl32.dll exports
++  HGLRC(WINAPI* GetCurrentContext)() = nullptr;
++  HDC(WINAPI* GetCurrentDC)() = nullptr;
++  BOOL(WINAPI* MakeCurrent)(HDC, HGLRC) = nullptr;
++  BOOL(WINAPI* DeleteContext)(HGLRC) = nullptr;
++  PROC(WINAPI* GetProcAddress)(LPCSTR) = nullptr;
++  // Extensions
++  BOOL(WINAPI* ChoosePixelFormat)(HDC, const int*, const FLOAT*, UINT, int*, UINT*) = nullptr;
++  HGLRC(WINAPI* CreateContextAttribs)(HDC, HGLRC, const int*) = nullptr;
++  HANDLE(WINAPI* CreatePbuffer)(HDC, int, int, int, const int*) = nullptr;
++  HDC(WINAPI* GetPbufferDC)(HANDLE) = nullptr;
++  int(WINAPI* ReleasePbufferDC)(HANDLE, HDC) = nullptr;
++  BOOL(WINAPI* DestroyPbuffer)(HANDLE) = nullptr;
++
++  // The frontend's context must be current, since WGL extensions are looked up through it.
++  bool Load()
++  {
++    const HMODULE gl = GetModuleHandleW(L"opengl32.dll");
++    if (!gl)
++      return false;
++
++    const auto from_dll = [gl](auto& func, const char* name) {
++      func = reinterpret_cast<std::remove_reference_t<decltype(func)>>(
++          reinterpret_cast<void*>(::GetProcAddress(gl, name)));
++      return func != nullptr;
++    };
++    if (!from_dll(GetCurrentContext, "wglGetCurrentContext") ||
++        !from_dll(GetCurrentDC, "wglGetCurrentDC") || !from_dll(MakeCurrent, "wglMakeCurrent") ||
++        !from_dll(DeleteContext, "wglDeleteContext") ||
++        !from_dll(GetProcAddress, "wglGetProcAddress"))
++    {
++      return false;
++    }
++
++    const auto from_driver = [this](auto& func, const char* name) {
++      func = reinterpret_cast<std::remove_reference_t<decltype(func)>>(
++          reinterpret_cast<void*>(GetProcAddress(name)));
++      return func != nullptr;
++    };
++    return from_driver(ChoosePixelFormat, "wglChoosePixelFormatARB") &&
++           from_driver(CreateContextAttribs, "wglCreateContextAttribsARB") &&
++           from_driver(CreatePbuffer, "wglCreatePbufferARB") &&
++           from_driver(GetPbufferDC, "wglGetPbufferDCARB") &&
++           from_driver(ReleasePbufferDC, "wglReleasePbufferDCARB") &&
++           from_driver(DestroyPbuffer, "wglDestroyPbufferARB");
++  }
++};
++
++class GLContextLRSharedWGL final : public GLContext
++{
++public:
++  GLContextLRSharedWGL(Mode mode, const WGL& wgl, HANDLE pbuffer, HDC dc, HGLRC rc)
++      : m_wgl(wgl), m_pbuffer(pbuffer), m_dc(dc), m_rc(rc)
++  {
++    m_opengl_mode = mode;
++    m_is_shared = true;
++  }
++
++  ~GLContextLRSharedWGL() override
++  {
++    if (m_wgl.GetCurrentContext() == m_rc)
++      ClearCurrent();
++    m_wgl.DeleteContext(m_rc);
++    m_wgl.ReleasePbufferDC(m_pbuffer, m_dc);
++    m_wgl.DestroyPbuffer(m_pbuffer);
++  }
++
++  bool IsHeadless() const override { return true; }
++  bool MakeCurrent() override { return m_wgl.MakeCurrent(m_dc, m_rc) == TRUE; }
++  bool ClearCurrent() override { return m_wgl.MakeCurrent(nullptr, nullptr) == TRUE; }
++
++  void* GetFuncAddress(const std::string& name) override
++  {
++    return reinterpret_cast<void*>(Libretro::Video::hw_render.get_proc_address(name.c_str()));
++  }
++
++private:
++  WGL m_wgl;
++  HANDLE m_pbuffer;
++  HDC m_dc;
++  HGLRC m_rc;
++};
++
++std::unique_ptr<GLContext> CreateSharedWGL(GLContext::Mode mode)
++{
++  WGL wgl;
++  if (!wgl.Load())
++  {
++    WARN_LOG_FMT(VIDEO, "Shared context: WGL or a required extension is missing");
++    return nullptr;
++  }
++
++  const HGLRC share = wgl.GetCurrentContext();
++  const HDC share_dc = wgl.GetCurrentDC();
++  if (!share || !share_dc)
++  {
++    WARN_LOG_FMT(VIDEO, "Shared context: no frontend context is current on this thread");
++    return nullptr;
++  }
++
++  // WGL has no surfaceless contexts, so the worker gets a 1x1 pbuffer that is never drawn to.
++  constexpr std::array<int, 9> format_attribs = {DRAW_TO_PBUFFER, 1, SUPPORT_OPENGL, 1,
++                                                 PIXEL_TYPE,      TYPE_RGBA,
++                                                 ACCELERATION,    FULL_ACCELERATION, 0};
++  int format = 0;
++  UINT num_formats = 0;
++  if (!wgl.ChoosePixelFormat(share_dc, format_attribs.data(), nullptr, 1, &format, &num_formats) ||
++      num_formats == 0)
++  {
++    WARN_LOG_FMT(VIDEO, "Shared context: no pixel format supports pbuffers");
++    return nullptr;
++  }
++
++  constexpr int no_attribs = 0;
++  const HANDLE pbuffer = wgl.CreatePbuffer(share_dc, format, 1, 1, &no_attribs);
++  if (!pbuffer)
++  {
++    WARN_LOG_FMT(VIDEO, "Shared context: wglCreatePbufferARB failed ({:#x})", GetLastError());
++    return nullptr;
++  }
++  const HDC dc = wgl.GetPbufferDC(pbuffer);
++  if (!dc)
++  {
++    WARN_LOG_FMT(VIDEO, "Shared context: wglGetPbufferDCARB failed ({:#x})", GetLastError());
++    wgl.DestroyPbuffer(pbuffer);
++    return nullptr;
++  }
++
++  // Match the frontend's version, profile and flags, so programs behave the same in both.
++  GLint major = 0, minor = 0, flags = 0, profile = 0;
++  glGetIntegerv(GL_MAJOR_VERSION, &major);
++  glGetIntegerv(GL_MINOR_VERSION, &minor);
++  int profile_bit = CONTEXT_ES2_PROFILE_BIT;
++  if (mode != GLContext::Mode::OpenGLES)
++  {
++    glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
++    if (major > 3 || (major == 3 && minor >= 2))
++      glGetIntegerv(GL_CONTEXT_PROFILE_MASK, &profile);
++    profile_bit = (profile & GL_CONTEXT_CORE_PROFILE_BIT) ? CONTEXT_CORE_PROFILE_BIT :
++                                                            CONTEXT_COMPATIBILITY_PROFILE_BIT;
++  }
++  // GL and WGL give the debug and forward-compatible bits opposite values.
++  const int wgl_flags = ((flags & 1) ? 2 : 0) | ((flags & 2) ? 1 : 0);
++  const std::array<int, 9> context_attribs = {CONTEXT_MAJOR_VERSION, major,
++                                              CONTEXT_MINOR_VERSION, minor,
++                                              CONTEXT_FLAGS,         wgl_flags,
++                                              CONTEXT_PROFILE_MASK,  profile_bit, 0};
++  const HGLRC rc = wgl.CreateContextAttribs(dc, share, context_attribs.data());
++  if (!rc)
++  {
++    WARN_LOG_FMT(VIDEO, "Shared context: wglCreateContextAttribsARB {}.{} failed ({:#x})", major,
++                 minor, GetLastError());
++    wgl.ReleasePbufferDC(pbuffer, dc);
++    wgl.DestroyPbuffer(pbuffer);
++    return nullptr;
++  }
++
++  NOTICE_LOG_FMT(VIDEO, "Created WGL {}.{} shared context for shader compiling", major, minor);
++  return std::make_unique<GLContextLRSharedWGL>(mode, wgl, pbuffer, dc, rc);
++}
++}  // namespace
++#endif  // _WIN32
++
+ GLContextLR::GLContextLR()
+ {
+ }
+@@ -50,6 +241,7 @@ bool GLContextLR::Initialize(const WindowSystemInfo& wsi, bool stereo, bool core
+ 
+ void GLContextLR::Swap()
+ {
++  MixupFrameTimes::Scope timer(MixupFrameTimes::Picture);
+   Libretro::Video::video_cb(VideoCommon::g_is_duplicate_frame ? nullptr : RETRO_HW_FRAME_BUFFER_VALID,
+         m_backbuffer_width, m_backbuffer_height, 0);
+ }
+@@ -58,3 +250,12 @@ void GLContextLR::Shutdown()
+ {
+   m_initialized = false;
+ }
++
++std::unique_ptr<GLContext> GLContextLR::CreateSharedContext()
++{
++#ifdef _WIN32
++  return CreateSharedWGL(m_opengl_mode);
++#else
++  return nullptr;
++#endif
++}
+diff --git a/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.h b/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.h
+index 84238cb..8c672b0 100644
+--- a/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.h
++++ b/Source/Core/DolphinLibretro/VideoContexts/GLContextLR.h
+@@ -1,5 +1,7 @@
+ #pragma once
+ 
++#include <memory>
++
+ #include <libretro.h>
+ #include "Common/GL/GLContext.h"
+ 
+@@ -17,6 +19,10 @@ public:
+   bool IsInitialized() const { return m_initialized; }
+   void Shutdown();
+ 
++  // libretro has no API for additional contexts, so on Windows this creates one directly
++  // through WGL, sharing with the frontend context current on the calling thread.
++  std::unique_ptr<GLContext> CreateSharedContext() override;
++
+ private:
+   bool m_initialized = false;
+ };
+diff --git a/Source/Core/VideoCommon/AsyncRequests.cpp b/Source/Core/VideoCommon/AsyncRequests.cpp
+index 7348724..72f1100 100644
+--- a/Source/Core/VideoCommon/AsyncRequests.cpp
++++ b/Source/Core/VideoCommon/AsyncRequests.cpp
+@@ -40,6 +40,7 @@ void AsyncRequests::QueueEvent(Event&& event)
+ 
+ void AsyncRequests::WaitForEmptyQueue()
+ {
++  MixupFrameTimes::Scope timer(MixupFrameTimes::GraphicsWait);
+   m_queue.WaitForEmpty();
+ }
+ 
+diff --git a/Source/Core/VideoCommon/AsyncRequests.h b/Source/Core/VideoCommon/AsyncRequests.h
+index 2c3e84f..94b32ac 100644
+--- a/Source/Core/VideoCommon/AsyncRequests.h
++++ b/Source/Core/VideoCommon/AsyncRequests.h
+@@ -8,6 +8,7 @@
+ #include <future>
+ 
+ #include "Common/Functional.h"
++#include "Common/MixupFrameTimes.h"
+ #include "Common/SPSCQueue.h"
+ 
+ struct EfbPokeData;
+@@ -45,6 +46,7 @@ public:
+     std::packaged_task task{std::forward<F>(callback)};
+     QueueEvent(Event{[&] { task(); }});
+ 
++    MixupFrameTimes::Scope timer(MixupFrameTimes::GraphicsWait);
+     return task.get_future().get();
+   }
+ 
+diff --git a/Source/Core/VideoCommon/CommandProcessor.cpp b/Source/Core/VideoCommon/CommandProcessor.cpp
+index 1dbf466..78a0864 100644
+--- a/Source/Core/VideoCommon/CommandProcessor.cpp
++++ b/Source/Core/VideoCommon/CommandProcessor.cpp
+@@ -81,6 +81,19 @@ void SCPFifoStruct::DoState(PointerWrap& p)
+   p.Do(bFF_HiWatermark);
+ }
+ 
++void SCPFifoStruct::UpdateWatermarks()
++{
++  // Both threads come here for every burst, and the answer rarely changes. Storing it anyway would
++  // take the cache line away from the other thread each time.
++  const u32 distance = CPReadWriteDistance.load(std::memory_order_relaxed);
++  const u32 high = distance > CPHiWatermark;
++  const u32 low = distance < CPLoWatermark;
++  if (bFF_HiWatermark.load(std::memory_order_relaxed) != high)
++    bFF_HiWatermark.store(high, std::memory_order_relaxed);
++  if (bFF_LoWatermark.load(std::memory_order_relaxed) != low)
++    bFF_LoWatermark.store(low, std::memory_order_relaxed);
++}
++
+ void CommandProcessorManager::DoState(PointerWrap& p)
+ {
+   p.Do(m_cp_status_reg);
+@@ -476,12 +489,7 @@ void CommandProcessorManager::SetCPStatusFromGPU()
+   }
+ 
+   // overflow & underflow check
+-  m_fifo.bFF_HiWatermark.store(
+-      (m_fifo.CPReadWriteDistance.load(std::memory_order_relaxed) > m_fifo.CPHiWatermark),
+-      std::memory_order_relaxed);
+-  m_fifo.bFF_LoWatermark.store(
+-      (m_fifo.CPReadWriteDistance.load(std::memory_order_relaxed) < m_fifo.CPLoWatermark),
+-      std::memory_order_relaxed);
++  m_fifo.UpdateWatermarks();
+ 
+   bool bpInt = m_fifo.bFF_Breakpoint.load(std::memory_order_relaxed) &&
+                m_fifo.bFF_BPInt.load(std::memory_order_relaxed);
+@@ -514,12 +522,7 @@ void CommandProcessorManager::SetCPStatusFromGPU()
+ void CommandProcessorManager::SetCPStatusFromCPU()
+ {
+   // overflow & underflow check
+-  m_fifo.bFF_HiWatermark.store(
+-      (m_fifo.CPReadWriteDistance.load(std::memory_order_relaxed) > m_fifo.CPHiWatermark),
+-      std::memory_order_relaxed);
+-  m_fifo.bFF_LoWatermark.store(
+-      (m_fifo.CPReadWriteDistance.load(std::memory_order_relaxed) < m_fifo.CPLoWatermark),
+-      std::memory_order_relaxed);
++  m_fifo.UpdateWatermarks();
+ 
+   bool bpInt = m_fifo.bFF_Breakpoint.load(std::memory_order_relaxed) &&
+                m_fifo.bFF_BPInt.load(std::memory_order_relaxed);
+@@ -578,7 +581,11 @@ void CommandProcessorManager::SetCpControlRegister()
+   {
+     m_system.GetFifo().SyncGPUForRegisterAccess();
+   }
+-  m_fifo.bFF_GPReadEnable.store(m_cp_ctrl_reg.GPReadEnable, std::memory_order_relaxed);
++  const bool stop_reads =
++      m_fifo.bFF_GPReadEnable.exchange(m_cp_ctrl_reg.GPReadEnable, std::memory_order_seq_cst) &&
++      !m_cp_ctrl_reg.GPReadEnable;
++  if (stop_reads)
++    m_system.GetFifo().WaitForGpuBatch();
+   m_fifo.bFF_BPInt.store(m_cp_ctrl_reg.BPInt, std::memory_order_relaxed);
+   m_fifo.bFF_BPEnable.store(m_cp_ctrl_reg.BPEnable, std::memory_order_relaxed);
+   m_fifo.bFF_HiWatermarkInt.store(m_cp_ctrl_reg.FifoOverflowIntEnable, std::memory_order_relaxed);
+diff --git a/Source/Core/VideoCommon/CommandProcessor.h b/Source/Core/VideoCommon/CommandProcessor.h
+index 976592c..9371997 100644
+--- a/Source/Core/VideoCommon/CommandProcessor.h
++++ b/Source/Core/VideoCommon/CommandProcessor.h
+@@ -26,16 +26,15 @@ namespace CommandProcessor
+ {
+ struct SCPFifoStruct
+ {
++  // Mix-Up: the CPU and GPU threads both go through this struct for every 32 bytes of graphics
++  // commands. What each of them writes on that path has a cache line of its own, and everything
++  // that only changes when the game touches a CP register shares the first ones.
+   // fifo registers
+-  std::atomic<u32> CPBase = 0;
++  alignas(64) std::atomic<u32> CPBase = 0;
+   std::atomic<u32> CPEnd = 0;
+   u32 CPHiWatermark = 0;
+   u32 CPLoWatermark = 0;
+-  std::atomic<u32> CPReadWriteDistance = 0;
+-  std::atomic<u32> CPWritePointer = 0;
+-  std::atomic<u32> CPReadPointer = 0;
+   std::atomic<u32> CPBreakpoint = 0;
+-  std::atomic<u32> SafeCPReadPointer = 0;
+ 
+   std::atomic<u32> bFF_GPLinkEnable = 0;
+   std::atomic<u32> bFF_GPReadEnable = 0;
+@@ -46,9 +45,19 @@ struct SCPFifoStruct
+   std::atomic<u32> bFF_LoWatermarkInt = 0;
+   std::atomic<u32> bFF_HiWatermarkInt = 0;
+ 
++  // Written only when they change, see UpdateWatermarks.
+   std::atomic<u32> bFF_LoWatermark = 0;
+   std::atomic<u32> bFF_HiWatermark = 0;
+ 
++  // Written by both threads.
++  alignas(64) std::atomic<u32> CPReadWriteDistance = 0;
++  // Written by the CPU thread.
++  alignas(64) std::atomic<u32> CPWritePointer = 0;
++  // Written by the GPU thread.
++  alignas(64) std::atomic<u32> CPReadPointer = 0;
++  std::atomic<u32> SafeCPReadPointer = 0;
++
++  void UpdateWatermarks();
+   void Init();
+   void DoState(PointerWrap& p);
+ };
+@@ -191,7 +200,7 @@ public:
+ private:
+   SCPFifoStruct m_fifo;
+ 
+-  CoreTiming::EventType* m_event_type_update_interrupts = nullptr;
++  alignas(64) CoreTiming::EventType* m_event_type_update_interrupts = nullptr;
+ 
+   // STATE_TO_SAVE
+   UCPStatusReg m_cp_status_reg;
+diff --git a/Source/Core/VideoCommon/Fifo.cpp b/Source/Core/VideoCommon/Fifo.cpp
+index d40bd0e..777d973 100644
+--- a/Source/Core/VideoCommon/Fifo.cpp
++++ b/Source/Core/VideoCommon/Fifo.cpp
+@@ -3,8 +3,12 @@
+ 
+ #include "VideoCommon/Fifo.h"
+ 
++#include <algorithm>
+ #include <atomic>
++#include <chrono>
+ #include <cstring>
++#include <optional>
++#include <thread>
+ 
+ #include "Common/Assert.h"
+ #include "Common/BlockingLoop.h"
+@@ -12,7 +16,12 @@
+ #include "Common/Event.h"
+ #include "Common/FPURoundMode.h"
+ #include "Common/MemoryUtil.h"
++#include "Common/MixupFrameTimes.h"
+ #include "Common/MsgHandler.h"
++#include "Common/Thread.h"
++#ifdef _WIN32
++#include <windows.h>
++#endif
+ 
+ #include "Core/Config/MainSettings.h"
+ #include "Core/ConfigManager.h"
+@@ -136,6 +145,11 @@ void FifoManager::ExitGpuLoop()
+ }
+ 
+ #ifdef __LIBRETRO__
++void FifoManager::PrepareGpuLoop()
++{
++  m_gpu_mainloop.Prepare();
++}
++
+ void FifoManager::StopGpuLoop()
+ {
+   m_gpu_mainloop.Stop(Common::BlockingLoop::StopMode::NonBlock);
+@@ -290,6 +304,14 @@ void FifoManager::ResetVideoBuffer()
+ 
+ // Description: Main FIFO update loop
+ // Purpose: Keep the Core HW updated about the CPU-GPU distance
++extern "C" unsigned long long mixup_gpu_busy_ns = 0;
++extern "C" unsigned long long mixup_gpu_passes = 0;
++static unsigned long long s_mixup_gpu_bytes = 0;
++// Mix-Up: most 32-byte FIFO bursts the GPU loop takes in one pass
++#ifndef MIXUP_FIFO_BATCH
++#define MIXUP_FIFO_BATCH 128u
++#endif
++
+ void FifoManager::RunGpuLoop()
+ {
+   m_gpu_mainloop.Run(
+@@ -320,27 +342,69 @@ void FifoManager::RunGpuLoop()
+           auto& fifo = command_processor.GetFifo();
+           command_processor.SetCPStatusFromGPU();
+ 
++          const auto mixup_t0 = std::chrono::steady_clock::now();
++          bool mixup_worked = false;
+           // check if we are able to run this buffer
+-          while (!command_processor.IsInterruptWaiting() &&
+-                 fifo.bFF_GPReadEnable.load(std::memory_order_relaxed) &&
+-                 fifo.CPReadWriteDistance.load(std::memory_order_relaxed) &&
+-                 !AtBreakpoint(m_system))
++          // Mix-Up: raise the flag before looking at the FIFO, so a CPU thread that has just switched
++          // reads off either sees it and waits, or is seen here (see WaitForGpuBatch). It stays up
++          // until this loop stops reading, which is at most one batch after reads are switched off.
++#ifdef _WIN32
++          // The full barrier this needs is paid by the CPU thread, which rarely switches reads off.
++          m_gpu_in_batch.store(true, std::memory_order_relaxed);
++          std::atomic_signal_fence(std::memory_order_seq_cst);
++#else
++          m_gpu_in_batch.store(true, std::memory_order_seq_cst);
++#endif
++          while (true)
+           {
+-            if (m_config_sync_gpu && m_sync_ticks.load() < m_config_sync_gpu_min_distance)
++            if (command_processor.IsInterruptWaiting() ||
++                !fifo.bFF_GPReadEnable.load(std::memory_order_seq_cst) ||
++                !fifo.CPReadWriteDistance.load(std::memory_order_relaxed) ||
++                AtBreakpoint(m_system) ||
++                (m_config_sync_gpu && m_sync_ticks.load() < m_config_sync_gpu_min_distance))
++            {
++              m_gpu_in_batch.store(false, std::memory_order_release);
+               break;
++            }
+ 
++            mixup_worked = true;
++            ++mixup_gpu_passes;
+             u32 cyclesExecuted = 0;
+             u32 readPtr = fifo.CPReadPointer.load(std::memory_order_relaxed);
+-            ReadDataFromFifo(readPtr);
+ 
+-            if (readPtr == fifo.CPEnd.load(std::memory_order_relaxed))
+-              readPtr = fifo.CPBase.load(std::memory_order_relaxed);
+-            else
+-              readPtr += GPFifo::GATHER_PIPE_SIZE;
++            // Mix-Up: take every 32-byte burst the CPU has already written (up to
++            // MIXUP_FIFO_BATCH of them) in one pass. The counters shared with the CPU
++            // thread (read/write distance, CP status) are then touched once per batch
++            // instead of once per 32 bytes. Exact one-burst steps are kept where they
++            // matter: FIFO breakpoints and the sync-GPU-thread mode.
++            u32 bursts = fifo.CPReadWriteDistance.load(std::memory_order_relaxed) /
++                         GPFifo::GATHER_PIPE_SIZE;
++            if (bursts == 0 || m_config_sync_gpu ||
++                fifo.bFF_BPEnable.load(std::memory_order_relaxed) != 0)
++            {
++              bursts = 1;
++            }
++            bursts = std::min<u32>(bursts, MIXUP_FIFO_BATCH);
++            for (u32 burst = 0; burst < bursts; ++burst)
++            {
++              // A FIFO breakpoint switched on by the CPU while this batch runs: stop
++              // here, so the next pass steps one burst at a time again.
++              if (burst != 0 && fifo.bFF_BPEnable.load(std::memory_order_relaxed) != 0)
++              {
++                bursts = burst;
++                break;
++              }
++              ReadDataFromFifo(readPtr);
++
++              if (readPtr == fifo.CPEnd.load(std::memory_order_relaxed))
++                readPtr = fifo.CPBase.load(std::memory_order_relaxed);
++              else
++                readPtr += GPFifo::GATHER_PIPE_SIZE;
++            }
+ 
+             const s32 distance =
+                 static_cast<s32>(fifo.CPReadWriteDistance.load(std::memory_order_relaxed)) -
+-                GPFifo::GATHER_PIPE_SIZE;
++                static_cast<s32>(bursts * GPFifo::GATHER_PIPE_SIZE);
+             ASSERT_MSG(COMMANDPROCESSOR, distance >= 0,
+                        "Negative fifo.CPReadWriteDistance = {} in FIFO Loop !\nThat can produce "
+                        "instability in the game. Please report it.",
+@@ -351,7 +415,9 @@ void FifoManager::RunGpuLoop()
+                 DataReader(m_video_buffer_read_ptr, write_ptr), &cyclesExecuted);
+ 
+             fifo.CPReadPointer.store(readPtr, std::memory_order_relaxed);
+-            fifo.CPReadWriteDistance.fetch_sub(GPFifo::GATHER_PIPE_SIZE, std::memory_order_seq_cst);
++            fifo.CPReadWriteDistance.fetch_sub(bursts * GPFifo::GATHER_PIPE_SIZE,
++                                               std::memory_order_seq_cst);
++            s_mixup_gpu_bytes += bursts * GPFifo::GATHER_PIPE_SIZE;
+             if ((write_ptr - m_video_buffer_read_ptr) == 0)
+             {
+               fifo.SafeCPReadPointer.store(fifo.CPReadPointer.load(std::memory_order_relaxed),
+@@ -390,6 +456,31 @@ void FifoManager::RunGpuLoop()
+           // Make sure VertexManager finishes drawing any primitives it has stored in it's buffer.
+           g_vertex_manager->Flush();
+           g_framebuffer_manager->RefreshPeekCache();
++          if (mixup_worked)
++          {
++            const auto mixup_t1 = std::chrono::steady_clock::now();
++            mixup_gpu_busy_ns +=
++                std::chrono::duration_cast<std::chrono::nanoseconds>(mixup_t1 - mixup_t0).count();
++            // Mix-Up: a line in mixup.log every 10 s with the game's graphics command volume,
++            // how busy this thread was, and how much each hand-off took on average
++            static auto s_last = mixup_t1;
++            static unsigned long long s_bytes0 = 0, s_busy0 = 0, s_passes0 = 0;
++            const double secs = std::chrono::duration<double>(mixup_t1 - s_last).count();
++            if (secs >= 10.0)
++            {
++              const unsigned long long bytes = s_mixup_gpu_bytes - s_bytes0;
++              const unsigned long long passes = mixup_gpu_passes - s_passes0;
++              NOTICE_LOG_FMT(VIDEO,
++                             "GameCube graphics: {:.1f} MB of commands per second, graphics thread "
++                             "busy {:.0f} percent of the time, {:.0f} bytes per hand-off (last {:.0f} s)",
++                             bytes / secs / 1e6, (mixup_gpu_busy_ns - s_busy0) / (secs * 1e7),
++                             passes ? double(bytes) / passes : 0.0, secs);
++              s_last = mixup_t1;
++              s_bytes0 = s_mixup_gpu_bytes;
++              s_busy0 = mixup_gpu_busy_ns;
++              s_passes0 = mixup_gpu_passes;
++            }
++          }
+         }
+       },
+       100);
+@@ -400,6 +491,7 @@ void FifoManager::FlushGpu()
+   if (!m_system.IsDualCoreMode() || m_use_deterministic_gpu_thread)
+     return;
+ 
++  MixupFrameTimes::Scope timer(MixupFrameTimes::GraphicsWait);
+   m_gpu_mainloop.Wait();
+ }
+ 
+@@ -408,6 +500,37 @@ void FifoManager::GpuMaySleep()
+   m_gpu_mainloop.AllowSleep();
+ }
+ 
++void FifoManager::WaitForGpuBatch()
++{
++  if (!m_system.IsDualCoreMode() || m_use_deterministic_gpu_thread)
++    return;
++
++  // Games switch reads off to point the GP at another FIFO or to rewind this one. If the GPU thread
++  // were still in a batch, it would then overwrite the new read pointer and take the old batch off
++  // the new distance, and the GP would never catch up again. A batch is at most a few KB.
++#ifdef _WIN32
++  FlushProcessWriteBuffers();
++#endif
++  using Clock = std::chrono::steady_clock;
++  std::optional<Clock::time_point> deadline;
++  for (u32 spins = 0; m_gpu_in_batch.load(std::memory_order_seq_cst); ++spins)
++  {
++    if (spins < 1000)
++    {
++      Common::YieldCPU();
++      continue;
++    }
++    std::this_thread::yield();
++    if (!deadline)
++      deadline = Clock::now() + std::chrono::milliseconds(200);
++    else if (Clock::now() > *deadline)
++    {
++      WARN_LOG_FMT(VIDEO, "The GPU thread did not finish its FIFO batch in time");
++      return;
++    }
++  }
++}
++
+ bool AtBreakpoint(Core::System& system)
+ {
+   auto& command_processor = system.GetCommandProcessor();
+diff --git a/Source/Core/VideoCommon/Fifo.h b/Source/Core/VideoCommon/Fifo.h
+index e5cb6bd..0889257 100644
+--- a/Source/Core/VideoCommon/Fifo.h
++++ b/Source/Core/VideoCommon/Fifo.h
+@@ -69,6 +69,9 @@ public:
+   void* PopFifoAuxBuffer(size_t size);
+ 
+   void FlushGpu();
++  // Dual core: after the CPU thread has switched GP reads off, waits until the GPU thread has
++  // published the read pointer and distance of the batch it was working on.
++  void WaitForGpuBatch();
+   void RunGpu();
+   void GpuMaySleep();
+   void RunGpuLoop();
+@@ -76,6 +79,9 @@ public:
+   void EmulatorState(bool running);
+   void ResetVideoBuffer();
+ #ifdef __LIBRETRO__
++  // Call before letting the CPU thread run a frame: a StopGpuLoop that comes before RunGpuLoop has
++  // started is then remembered instead of lost, which would leave RunGpuLoop waiting forever.
++  void PrepareGpuLoop();
+   void StopGpuLoop();
+ #endif
+ 
+@@ -93,8 +99,12 @@ private:
+ 
+   Common::Flag m_emu_running_state;
+ 
++  // True while the GPU thread holds FIFO data it has not yet reported back as read.
++  // On cache lines of its own: the CPU thread touches the members around it on every burst.
++  alignas(64) std::atomic<bool> m_gpu_in_batch = false;
++
+   // Most of this array is unlikely to be faulted in...
+-  u8 m_fifo_aux_data[FIFO_SIZE]{};
++  alignas(64) u8 m_fifo_aux_data[FIFO_SIZE]{};
+   u8* m_fifo_aux_write_ptr = nullptr;
+   u8* m_fifo_aux_read_ptr = nullptr;
+ 
+@@ -104,8 +114,10 @@ private:
+ 
+   CoreTiming::EventType* m_event_sync_gpu = nullptr;
+ 
++  // The GPU thread writes these pointers on every burst. The CPU thread reads the members before
++  // and after them just as often, so they get cache lines of their own.
+   // STATE_TO_SAVE
+-  u8* m_video_buffer = nullptr;
++  alignas(64) u8* m_video_buffer = nullptr;
+   u8* m_video_buffer_read_ptr = nullptr;
+   std::atomic<u8*> m_video_buffer_write_ptr = nullptr;
+   std::atomic<u8*> m_video_buffer_seen_ptr = nullptr;
+@@ -122,7 +134,7 @@ private:
+   // polls, it's just atomic.
+   // - The pp_read_ptr is the CPU preprocessing version of the read_ptr.
+ 
+-  std::atomic<int> m_sync_ticks = 0;
++  alignas(64) std::atomic<int> m_sync_ticks = 0;
+   bool m_syncing_suspended = false;
+   Common::Event m_sync_wakeup_event;
+ 
