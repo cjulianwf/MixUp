@@ -642,7 +642,10 @@ void QRetro::pictureShown(bool fresh)
   if (m_LastPictureNs)
   {
     const qint64 gap = now - m_LastPictureNs;
-    m_PictureSteps[qBound<qint64>(0, (gap + 50000) / 100000, PICTURE_STEPS - 1)]++;
+    qint64 step = (gap + 50000) / 100000; /* tenths of a millisecond; the clock never runs backwards */
+    if (step >= PICTURE_STEPS)
+      step = PICTURE_STEPS - 1;
+    m_PictureSteps[step]++;
     m_PictureCount++;
     m_PictureSumNs += gap;
     m_PictureLongestNs = qMax(m_PictureLongestNs, gap);
