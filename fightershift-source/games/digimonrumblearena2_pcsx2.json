@@ -1,0 +1,82 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 21436 (PlayStation 2, NTSC-U addresses): finishing position P1 0x53ce70, P2 0x53cea0 (-1 = not finished, 0 = 1st, 1 = 2nd, 2 = 3rd, 3 = 4th). The lower place lost, in every match type. Not played in Mix-Up yet",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x53ce70",
+    "type": "s32",
+    "op": "in",
+    "values": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "addr": "0x53cea0",
+    "type": "s32",
+    "op": ">=",
+    "value": 0
+   },
+   {
+    "addr": "0x53ce70",
+    "type": "s32",
+    "op": ">",
+    "than": {
+     "addr": "0x53cea0",
+     "type": "s32"
+    }
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x53cea0",
+    "type": "s32",
+    "op": "in",
+    "values": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "addr": "0x53ce70",
+    "type": "s32",
+    "op": ">=",
+    "value": 0
+   },
+   {
+    "addr": "0x53cea0",
+    "type": "s32",
+    "op": ">",
+    "than": {
+     "addr": "0x53ce70",
+     "type": "s32"
+    }
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x53ce6c",
+    "type": "s32",
+    "name": "P1 match score"
+   },
+   {
+    "addr": "0x53ce9c",
+    "type": "s32",
+    "name": "P2 match score"
+   },
+   {
+    "addr": "0x53cfac",
+    "type": "u8",
+    "name": "match type"
+   },
+   {
+    "addr": "0x53aaff",
+    "type": "u8",
+    "name": "in a match"
+   }
+  ]
+ }
+}

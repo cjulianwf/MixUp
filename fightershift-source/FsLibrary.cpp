@@ -343,26 +343,23 @@ QString fs_core_for_file(const QFileInfo &info)
    * GameCube disc in "PlayStation 2") goes by its contents */
   if (!contents.isEmpty())
     return contents;
-  if (!folder.isEmpty())
-  {
-    /* Only a console that reads this type of file */
-    static const QHash<QString, QSet<QString>> reads = {
-      { "dolphin", { "iso", "ciso" } },
-      { "flycast", { "chd" } },
-      { "swanstation", { "chd", "cue", "bin", "img", "m3u", "iso" } },
-      { "pcsx2", { "iso", "ciso", "chd", "cue", "bin", "img", "m3u" } },
-    };
-    if (reads.value(folder).contains(ext))
-      return folder;
-  }
+  /* Only a console that reads this type of file */
+  static const QHash<QString, QSet<QString>> reads = {
+    { "dolphin", { "iso", "ciso" } },
+    { "flycast", { "chd" } },
+    { "swanstation", { "chd", "cue", "bin", "img", "m3u", "iso" } },
+    { "pcsx2", { "iso", "ciso", "chd", "cue", "bin", "img", "m3u" } },
+  };
+  if (!folder.isEmpty() && reads.value(folder).contains(ext))
+    return folder;
 
-  /* 3. The games list, by name */
+  /* 3. The games list, by name (the same name can be on two consoles) */
   const QString key = fs_match_key(info.completeBaseName());
   for (const FsCatalogGame &g : fs_catalog())
     if (fs_match_key(g.file) == key)
     {
       const QString core = fs_core_for_system(g.system);
-      if (!core.isEmpty())
+      if (reads.value(core).contains(ext))
         return core;
     }
 

@@ -7909,5 +7909,243 @@
     "tip": ""
    }
   ]
+ },
+ "Def Jam - Vendetta pcsx2": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Strike",
+    "tip": "Hold for a heavy strike"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Grapple",
+    "tip": "Hold for a heavy grapple; submission on a downed foe"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Run",
+    "tip": "Hold; also climbs the turnbuckle"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Block",
+    "tip": "Also lifts a downed opponent"
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Dodge / pin",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "RSTICK"
+    ],
+    "action": "Taunt / special",
+    "tip": "Special when Blazin' is full"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "In or out of ring",
+    "tip": "Add a direction"
+   }
+  ]
+ },
+ "Digimon Rumble Arena 2": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Special attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Grab / throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Digivolve",
+    "tip": "Also the ultra attack"
+   }
+  ]
+ },
+ "Shonen Jump's One Piece - Grand Battle": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Attack forward",
+    "tip": "Also throws an item"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Attack up",
+    "tip": "Also throws an item up"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Throw",
+    "tip": "Also picks up items"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Jump",
+    "tip": "Twice to double jump"
+   },
+   {
+    "buttons": [
+     "R1",
+     "R2"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "L2"
+    ],
+    "action": "Super attack",
+    "tip": ""
+   }
+  ]
+ },
+ "Shonen Jump's One Piece - Grand Adventure": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Attack forward",
+    "tip": "Also throws an item"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Attack up",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Throw",
+    "tip": "Also picks up items"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": "Twice to double jump"
+   },
+   {
+    "buttons": [
+     "R1",
+     "R2"
+    ],
+    "action": "Guard",
+    "tip": "Add the stick to dash"
+   },
+   {
+    "buttons": [
+     "L1",
+     "L2"
+    ],
+    "action": "Skill Gauge attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Character action",
+    "tip": ""
+   }
+  ]
  }
 }

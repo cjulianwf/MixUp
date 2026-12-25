@@ -1,0 +1,34 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 21976 (PlayStation 2, USA): match result 0x47e118 (0 = during the match, 2 = P1 win, 3 = P2 win, 4 = quit, 5 = pick fighters again, 6 = forfeit). Not played in Mix-Up yet",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x47e118",
+    "type": "u8",
+    "op": "==",
+    "value": 3
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x47e118",
+    "type": "u8",
+    "op": "==",
+    "value": 2
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x47e11c",
+    "type": "u32",
+    "name": "round 1 time (frames)"
+   },
+   {
+    "addr": "0x47e15c",
+    "type": "u32",
+    "name": "round 2 time (frames)"
+   }
+  ]
+ }
+}

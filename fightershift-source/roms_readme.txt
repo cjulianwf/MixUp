@@ -278,6 +278,11 @@ BIOS file in the "system\pcsx2\bios" folder. .iso or .chd, one file per game)
 [ ] War of the Monsters (USA).iso
 [ ] World Heroes Anthology (USA, Canada).iso
 [ ] MTV Celebrity Deathmatch (USA).iso
+[ ] Def Jam - Vendetta (USA).iso
+[ ] Digimon Rumble Arena 2 (USA).iso
+[ ] Shonen Jump's One Piece - Grand Battle (USA).iso
+[ ] Shonen Jump's One Piece - Grand Adventure (USA).iso
+[ ] Tom and Jerry in War of the Whiskers (USA) (En,Es).iso
 [ ] Fighter Maker 2 (USA).iso
 [ ] Mobile Suit Gundam - Federation vs. Zeon (USA).iso
 [ ] Mobile Suit Gundam - Gundam vs. Zeta Gundam (USA).iso
@@ -300,9 +305,10 @@ Notes
    Drop them in the "bios" folder and start Mix-Up: PlayStation needs a
    512 KB file such as scph5501.bin, PlayStation 2 a 4 MB file. Mix-Up
    says so if one is missing.
- - Two PS2 games in the list came on CD, so their copies are usually
-   .cue/.bin: SNK vs. Capcom - SVC Chaos and Samurai Shodown V. Keep the .bin
-   next to the .cue, or convert them to one .chd.
+ - Three PS2 games in the list came on CD, so their copies are usually
+   .cue/.bin: SNK vs. Capcom - SVC Chaos, Samurai Shodown V and Tom and Jerry
+   in War of the Whiskers. Keep the .bin next to the .cue, or convert them to
+   one .chd.
  - PlayStation games on several discs: put the discs and an .m3u list in one
    folder (only disc 1 is needed for the fights).
  - To redo a game's setup, delete its file in the "profiles" folder.

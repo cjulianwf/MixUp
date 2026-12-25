@@ -48,6 +48,14 @@
 #define FS_WARMUP_MIN 30             // idle frames after a state load (so the RNG differs)
 #define FS_WARMUP_RANGE 150
 
+/* The built-in game file of a title. One that is on two consoles has a file
+ * for each: "<key>_<core>.json" is used first, then "<key>.json". */
+static QString fs_game_file(const QString &key, const QString &core)
+{
+  const QString own = ":/mixup/games/" + key + "_" + core + ".json";
+  return QFile::exists(own) ? own : ":/mixup/games/" + key + ".json";
+}
+
 FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   : QObject(parent)
   , m_rom(rom)
@@ -113,7 +121,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
    * so nothing is learned for it, and rules learned before are not used. */
   {
     FsProfile builtin;
-    const QString path = ":/mixup/games/" + relearnKey + ".json";
+    const QString path = fs_game_file(relearnKey, m_rom.core);
 
     if (QFile::exists(path) && builtin.load(path) && builtin.fixed.valid() &&
         (builtin.fixed.core.isEmpty() || builtin.fixed.core == m_rom.core))
@@ -141,7 +149,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
   if (!m_profile.hasRules)
   {
     FsProfile builtin;
-    const QString path = ":/mixup/games/" + relearnKey + ".json";
+    const QString path = fs_game_file(relearnKey, m_rom.core);
 
     if (QFile::exists(path) && builtin.load(path) && builtin.hasRules)
     {
@@ -233,7 +241,9 @@ bool FsGame::usesAnalogStick(const QString &key)
                                          "dragonballzbudokaitenkaichi", "superdragonballz",
                                          "saintseiyathesanctuary", "saintseiyathehades",
                                          "warofthemonsters", "mobilesuitgundamfederationvszeon",
-                                         "mobilesuitgundamgundamvszetagundam" };
+                                         "mobilesuitgundamgundamvszetagundam",
+                                         "shonenjumpsonepiecegrandadventure",
+                                         "shonenjumpsonepiecegrandbattle" };
   for (const char *g : analogGames)
     if (key == QLatin1String(g))
       return true;
@@ -422,7 +432,7 @@ bool FsGame::boot(QString *error)
     bool fastmem = QSettings(QDir::current().filePath("mixup.ini"), QSettings::IniFormat)
                      .value("dolphin/fastmem", false).toBool();
     {
-      QFile gameFile(":/mixup/games/" + fs_match_key(m_rom.name) + ".json");
+      QFile gameFile(fs_game_file(fs_match_key(m_rom.name), m_rom.core));
       if (gameFile.open(QIODevice::ReadOnly) &&
           QJsonDocument::fromJson(gameFile.readAll()).object().value("fixed").toObject().value("fastmem").toBool(false))
         fastmem = true;

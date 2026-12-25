@@ -179,5 +179,10 @@
     <file>games/zerodivide.json</file>
     <file>games/zerodivide2thesecretwish.json</file>
     <file>games/zoidsbattlelegends.json</file>
+    <file>games/defjamvendetta_pcsx2.json</file>
+    <file>games/digimonrumblearena2_pcsx2.json</file>
+    <file>games/shonenjumpsonepiecegrandadventure_pcsx2.json</file>
+    <file>games/shonenjumpsonepiecegrandbattle_pcsx2.json</file>
+    <file>games/tomandjerryinwarofthewhiskers_pcsx2.json</file>
   </qresource>
 </RCC>

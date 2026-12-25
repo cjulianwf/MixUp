@@ -121,7 +121,9 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   The King of Fighters - Neowave, The King of Fighters 2000, The King of
   Fighters 2001, The King of Fighters 2002 - Challenge to Ultimate Battle, The
   King of Fighters 2003, The King of Fighters 2006, The King of Fighters XI,
-  Virtua Fighter 4, Virtua Fighter 4 - Evolution, War of the Monsters.
+  Virtua Fighter 4, Virtua Fighter 4 - Evolution, War of the Monsters, and the
+  PS2 versions of Def Jam - Vendetta, Digimon Rumble Arena 2, One Piece - Grand
+  Adventure, One Piece - Grand Battle and Tom and Jerry in War of the Whiskers.
 
 Games without a built-in game file keep memory snapshots while you set them
 up: each time F5 or F6 is pressed after a fight of at least 15 seconds, Mix-Up

@@ -327,7 +327,12 @@ static QString fs_box_art_path(const FsGame *game)
   if (it != g_boxArtPath.constEnd())
     return *it;
   /* A picture named like the game, or like its file in roms */
-  QString path = g_boxArt.value(fs_match_key(game->rom().name));
+  QString path;
+  /* The PS2 cover of a title that is on another console too: "<name> PS2" */
+  if (game->rom().core == QLatin1String("pcsx2"))
+    path = g_boxArt.value(fs_match_key(game->rom().name) + "ps2");
+  if (path.isEmpty())
+    path = g_boxArt.value(fs_match_key(game->rom().name));
   if (path.isEmpty())
     path = g_boxArt.value(fs_match_key(QFileInfo(game->rom().path).completeBaseName()));
   g_boxArtPath.insert(game, path);
@@ -641,7 +646,11 @@ FsControls fs_controls_for(const FsGame *game)
   if (!game)
     return FsControls();
   const QJsonObject &db = fs_controls_db();
-  QJsonValue v = db.value(fs_match_key(game->rom().name));
+  /* "<name> pcsx2" is the entry for the PS2 version of a title that has one
+   * for another console too */
+  QJsonValue v = db.value(fs_match_key(game->rom().name) + game->rom().core);
+  if (v.isUndefined())
+    v = db.value(fs_match_key(game->rom().name));
   if (v.isUndefined())
     v = db.value(fs_match_key(QFileInfo(game->rom().path).completeBaseName()));
   FsControls plain = fs_console_controls(game);
