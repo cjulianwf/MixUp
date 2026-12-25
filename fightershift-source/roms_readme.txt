@@ -96,7 +96,6 @@ Wii  (not tried yet: Wii games may need their controller set up with F2)
 [ ] Naruto Shippuden - Clash of Ninja Revolution 3 (USA).rvz
 [ ] Dragon Ball Z - Budokai Tenkaichi 2 (USA).rvz
 [ ] Castlevania Judgment (USA).rvz
-[ ] Guilty Gear XX Accent Core (USA).rvz
 [ ] Guilty Gear XX Accent Core Plus (USA).rvz
 [ ] Samurai Shodown Anthology (USA).rvz
 [ ] Kamen Rider - Dragon Knight (USA).rvz
