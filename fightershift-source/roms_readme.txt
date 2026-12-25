@@ -102,7 +102,6 @@ Wii  (not tried yet: Wii games may need their controller set up with F2)
 [ ] Castlevania Judgment (USA).rvz
 [ ] Guilty Gear XX Accent Core (USA).rvz
 [ ] Guilty Gear XX Accent Core Plus (USA).rvz
-[ ] The King of Fighters Collection - The Orochi Saga (USA).rvz
 [ ] Samurai Shodown Anthology (USA).rvz
 [ ] Kamen Rider - Dragon Knight (USA).rvz
 [ ] Tournament of Legends (USA).rvz
@@ -130,8 +129,6 @@ Sonic Shuffle. .chd is the easiest format: one file per game)
 [ ] Virtua Fighter 3tb (USA).chd
 [ ] The Last Blade 2 - Heart of the Samurai (USA).chd
 [ ] Fatal Fury - Mark of the Wolves (USA).chd
-[ ] The King of Fighters - Dream Match 1999 (USA).chd
-[ ] The King of Fighters '99 - Evolution (USA).chd
 [ ] Psychic Force 2012 (USA).chd
 [ ] Heavy Metal - Geomatrix (USA).chd
 [ ] Cyber Troopers - Virtual-On - Oratorio Tangram (USA).chd
@@ -170,7 +167,6 @@ file per game)
 [ ] Inuyasha - A Feudal Fairy Tale (USA).chd
 [ ] Kensei - Sacred Fist (USA).chd
 [ ] King of Fighters '95, The (USA).chd
-[ ] King of Fighters '99, The (USA).chd
 [ ] Marvel Super Heroes (USA).chd
 [ ] Marvel Super Heroes vs. Street Fighter (USA).chd
 [ ] Mortal Kombat 3 (USA).chd
@@ -239,14 +235,8 @@ BIOS file in the "system\pcsx2\bios" folder. .iso or .chd, one file per game)
 [ ] Guilty Gear X2 (USA).iso
 [ ] Inuyasha - Feudal Combat (USA).iso
 [ ] King of Fighters '98, The - Ultimate Match (USA).iso
-[ ] King of Fighters 2000, The (USA).iso
-[ ] King of Fighters 2001, The (USA).iso
 [ ] King of Fighters 2002, The - Challenge to Ultimate Battle (USA).iso
-[ ] King of Fighters 2003, The (USA).iso
-[ ] King of Fighters 2006, The (USA).iso
 [ ] King of Fighters XI, The (USA, Canada).iso
-[ ] KOF - Maximum Impact (USA).iso
-[ ] King of Fighters, The - Neowave (Europe, Australia).iso
 [ ] Naruto - Ultimate Ninja (USA).iso
 [ ] Naruto - Ultimate Ninja 2 (USA).iso
 [ ] Naruto - Ultimate Ninja 3 (USA).iso

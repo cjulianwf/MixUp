@@ -90,8 +90,7 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   Capcom 2 - New Age of Heroes, Mortal Kombat Gold, Plasma Sword - Nightmare of
   Bilstein, Power Stone, Power Stone 2, Project Justice, Psychic Force 2012,
   Soulcalibur, Street Fighter Alpha 3, Street Fighter III - 3rd Strike, Street
-  Fighter III - Double Impact, Tech Romancer, The King of Fighters '99 -
-  Evolution, Virtua Fighter 3tb.
+  Fighter III - Double Impact, Tech Romancer, Virtua Fighter 3tb.
 * PlayStation (new, not tried yet): Battle Arena Toshinden, Bloody Roar, Bloody
   Roar II, BoomBots, Bushido Blade 2, Cardinal Syn, Darkstalkers - The Night
   Warriors, Darkstalkers 3, Dead or Alive, Destrega, Dragon Ball GT - Final
@@ -106,7 +105,7 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   Kasi, Street Fighter - The Movie, Street Fighter Alpha - Warriors' Dreams,
   Street Fighter Alpha 2, Street Fighter Collection 2, Street Fighter EX Plus
   Alpha, Street Fighter EX2 Plus, Tekken, Tekken 2, Tekken 3, The King of
-  Fighters '95, The King of Fighters '99, Tobal No. 1, Toshinden 4, Vs.,
+  Fighters '95, Tobal No. 1, Toshinden 4, Vs.,
   Wu-Tang - Shaolin Style, X-Men - Children of the Atom, X-Men - Mutant
   Academy, X-Men - Mutant Academy 2, Zero Divide, Zero Divide 2 - The Secret
   Wish.
@@ -118,9 +117,8 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   Ultimate Ninja 5, NeoGeo Battle Coliseum, Saint Seiya - The Sanctuary, SNK
   vs. Capcom - SVC Chaos, Soulcalibur III, Super Dragon Ball Z, Tekken 4,
   Tekken 5, Tekken Tag Tournament, The King of Fighters '98 - Ultimate Match,
-  The King of Fighters - Neowave, The King of Fighters 2000, The King of
-  Fighters 2001, The King of Fighters 2002 - Challenge to Ultimate Battle, The
-  King of Fighters 2003, The King of Fighters 2006, The King of Fighters XI,
+  The King of Fighters 2002 - Challenge to Ultimate Battle, The King of
+  Fighters XI,
   Virtua Fighter 4, Virtua Fighter 4 - Evolution, War of the Monsters, and the
   PS2 versions of Digimon Rumble Arena 2, One Piece - Grand
   Adventure, One Piece - Grand Battle and Tom and Jerry in War of the Whiskers.
