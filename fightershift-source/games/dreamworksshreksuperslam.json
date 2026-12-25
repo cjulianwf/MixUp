@@ -1,0 +1,292 @@
+{
+ "fixed": {
+  "source": "The game's own win check, read from its code on the USA disc (G2RE52): global_machine pointer 0x8047a758; +0x8f0 mode (1 = Melee), +0x9c0 the controller of each fighter, +0x5c, +0x10, +0x10, +0x14 = the loaded Melee mode file, with its Game::Mode at +0x3d0. In there +0x90 per fighter: bit 1 = lost, bit 2 = won, set by 0x80064be8 on the frame the match ends and cleared while fighting; +0x30 slams, +0x670 state (3 = fighting, 4 = match over). It covers slams, lives and time. A tie sets both players' bit 2 and goes to Sudden Death. The object names come from ShrekBoards/shrek-superslam, and the same offsets fit RetroAchievements' PS2 notes. Not played in Mix-Up yet",
+  "core": "dolphin",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x8f0"
+     ],
+     "op": "in",
+     "values": [
+      1,
+      155,
+      156
+     ]
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x9c0"
+     ],
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x9c4"
+     ],
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "u32",
+     "follow": [
+      "0x5c",
+      "0x10",
+      "0x10",
+      "0x14",
+      "0x464"
+     ],
+     "mask": "0x2",
+     "op": "!=",
+     "value": 0
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "u32",
+     "follow": [
+      "0x5c",
+      "0x10",
+      "0x10",
+      "0x14",
+      "0x460"
+     ],
+     "mask": "0x2",
+     "op": "==",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x8f0"
+     ],
+     "op": "in",
+     "values": [
+      1,
+      155,
+      156
+     ]
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x9c4"
+     ],
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x9c0"
+     ],
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "u32",
+     "follow": [
+      "0x5c",
+      "0x10",
+      "0x10",
+      "0x14",
+      "0x460"
+     ],
+     "mask": "0x2",
+     "op": "!=",
+     "value": 0
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "u32",
+     "follow": [
+      "0x5c",
+      "0x10",
+      "0x10",
+      "0x14",
+      "0x464"
+     ],
+     "mask": "0x2",
+     "op": "==",
+     "value": 0
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x8f0"
+     ],
+     "op": "in",
+     "values": [
+      1,
+      155,
+      156
+     ]
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x9c0"
+     ],
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x9c4"
+     ],
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "u32",
+     "follow": [
+      "0x5c",
+      "0x10",
+      "0x10",
+      "0x14",
+      "0x464"
+     ],
+     "mask": "0x2",
+     "op": "!=",
+     "value": 0
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "u32",
+     "follow": [
+      "0x5c",
+      "0x10",
+      "0x10",
+      "0x14",
+      "0x460"
+     ],
+     "mask": "0x2",
+     "op": "==",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x8f0"
+     ],
+     "op": "in",
+     "values": [
+      1,
+      155,
+      156
+     ]
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x9c4"
+     ],
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "s32",
+     "follow": [
+      "0x9c0"
+     ],
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "u32",
+     "follow": [
+      "0x5c",
+      "0x10",
+      "0x10",
+      "0x14",
+      "0x460"
+     ],
+     "mask": "0x2",
+     "op": "!=",
+     "value": 0
+    },
+    {
+     "addr": "0x8047a758",
+     "type": "u32",
+     "follow": [
+      "0x5c",
+      "0x10",
+      "0x10",
+      "0x14",
+      "0x464"
+     ],
+     "mask": "0x2",
+     "op": "==",
+     "value": 0
+    }
+   ]
+  ],
+  "also_log": [
+   {
+    "addr": "0x8047a758",
+    "type": "f32",
+    "follow": [
+     "0x5c",
+     "0x10",
+     "0x10",
+     "0x14",
+     "0x400"
+    ],
+    "name": "slams, fighter 1"
+   },
+   {
+    "addr": "0x8047a758",
+    "type": "f32",
+    "follow": [
+     "0x5c",
+     "0x10",
+     "0x10",
+     "0x14",
+     "0x404"
+    ],
+    "name": "slams, fighter 2"
+   },
+   {
+    "addr": "0x8047a758",
+    "type": "u32",
+    "follow": [
+     "0x5c",
+     "0x10",
+     "0x10",
+     "0x14",
+     "0xa40"
+    ],
+    "name": "match state"
+   }
+  ]
+ }
+}

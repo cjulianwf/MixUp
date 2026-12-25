@@ -8023,5 +8023,68 @@
     "tip": ""
    }
   ]
+ },
+ "DreamWorks Shrek - SuperSlam": {
+  "core": "dolphin",
+  "source": "almarsguides.com GameCube controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Fast attack",
+    "tip": "Also throws or uses a held item"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Strong attack",
+    "tip": "Hold to charge"
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Slam",
+    "tip": "When the slam meter is full"
+   },
+   {
+    "buttons": [
+     "X",
+     "Z"
+    ],
+    "action": "Grab / throw",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Jump",
+    "tip": "Twice to double jump"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Block",
+    "tip": "Add the stick to dash away; in the air: fast drop"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Weapon in or out",
+    "tip": ""
+   }
+  ]
  }
 }

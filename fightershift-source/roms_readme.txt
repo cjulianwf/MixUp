@@ -322,9 +322,6 @@ How each game is won (for the automatic setup)
  - Stocks with health bars: the bot empties a health bar per stock and
    finds the stock count:
      Digimon Rumble Arena 2
- - Won on points, not knockouts: the bot can't set these up, so they use
-   the setup by hand (F5 / F6 after each match):
-     DreamWorks Shrek - SuperSlam
  Every other game is checked during setup: if only the loser's health comes
  back after a knockout, it is a stock game; if both players' health comes
  back, it plays rounds.

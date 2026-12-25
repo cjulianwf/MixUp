@@ -27,7 +27,6 @@ FsGameStyle fs_game_style(const QString &matchKey)
     { "supersmashbrosbrawl", FsStyleDamage },
     { "cartoonnetworkpunchtimeexplosionxl", FsStyleDamage },
     { "digimonrumblearena2", FsStyleStocks },
-    { "dreamworksshreksuperslam", FsStylePoints },
   };
   for (const auto &s : styles)
     if (matchKey == QLatin1String(s.key))
