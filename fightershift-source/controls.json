@@ -1,28 +1,42 @@
 {
  "Super Smash Bros.": {
   "core": "mupen64plus",
-  "source": "N64 instruction booklet (archive.org: super-smash-bros-n64-manual, nale-e)",
+  "source": "N64 instruction booklet, page 4 (archive.org: super-smash-bros-n64-manual)",
   "rows": [
    {
     "buttons": [
      "STICK"
     ],
     "action": "Move",
-    "tip": "Tap to dash"
+    "tip": "Tap to dash, up jumps, down crouches"
    },
    {
     "buttons": [
      "A"
     ],
     "action": "Attack",
-    "tip": "Add the stick for stronger hits"
+    "tip": "Tilt or tap the stick for stronger hits"
    },
    {
     "buttons": [
      "B"
     ],
     "action": "Special",
-    "tip": ""
+    "tip": "Add up or down for other specials"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Jump",
+    "tip": "Again in the air to double jump"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Shield",
+    "tip": "Tap left or right to roll"
    },
    {
     "buttons": [
@@ -30,13 +44,6 @@
     ],
     "action": "Grab",
     "tip": "Also drops an item"
-   },
-   {
-    "buttons": [
-     "Z"
-    ],
-    "action": "Item throw",
-    "tip": "{Z} + {A} drops or throws"
    },
    {
     "buttons": [
@@ -121,21 +128,21 @@
      "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Moves in 8 directions"
    },
    {
     "buttons": [
      "A"
     ],
     "action": "Horizontal",
-    "tip": ""
+    "tip": "Catches side steps; {A} + {B} close throws"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "Vertical",
-    "tip": ""
+    "tip": "{Y} + {B} close throws another way"
    },
    {
     "buttons": [
@@ -149,7 +156,7 @@
      "B"
     ],
     "action": "Guard",
-    "tip": "Hold with up to jump"
+    "tip": "Hold with up to jump, down guards low"
    }
   ]
  },
@@ -162,21 +169,21 @@
      "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Back guards; tap up or down to side step"
    },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Left punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} close throws"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Right punch",
-    "tip": ""
+    "tip": "{TRIANGLE} + {CIRCLE} throws another way"
    },
    {
     "buttons": [
@@ -203,14 +210,14 @@
      "STICK"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Push any way as they hit to dodge"
    },
    {
     "buttons": [
      "X"
     ],
     "action": "Attack",
-    "tip": ""
+    "tip": "Tap it for a combo"
    },
    {
     "buttons": [
@@ -224,7 +231,7 @@
      "B"
     ],
     "action": "Action",
-    "tip": ""
+    "tip": "Pick up, catch, or use objects near you"
    },
    {
     "buttons": [
@@ -238,76 +245,83 @@
      "L"
     ],
     "action": "Power Fusion 1",
-    "tip": ""
+    "tip": "After 3 stones transform you"
    },
    {
     "buttons": [
      "R"
     ],
     "action": "Power Fusion 2",
-    "tip": ""
+    "tip": "After 3 stones transform you"
    }
   ]
  },
  "Marvel vs. Capcom 2 - New Age of Heroes": {
   "core": "flycast",
-  "source": "GameFAQs DC guide, default controls",
+  "source": "Dreamcast instruction booklet (archive.org SEGADreamcastManuals_201812)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks, toward twice dashes"
+   },
    {
     "buttons": [
      "X"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "Twice = medium; {X} + {A} swaps to partner 1"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "Heavy punch",
-    "tip": ""
+    "tip": "{Y} + {B} swaps to partner 2"
    },
    {
     "buttons": [
      "A"
     ],
     "action": "Light kick",
-    "tip": ""
+    "tip": "Tap twice for a medium kick"
    },
    {
     "buttons": [
      "B"
     ],
     "action": "Heavy kick",
-    "tip": ""
+    "tip": "Toward + {B} or {Y} close throws"
    },
    {
     "buttons": [
      "L"
     ],
-    "action": "Assist 1",
-    "tip": ""
+    "action": "Partner 1 assist",
+    "tip": "Jumps in for one attack"
    },
    {
     "buttons": [
      "R"
     ],
-    "action": "Assist 2",
-    "tip": ""
-   },
+    "action": "Partner 2 assist",
+    "tip": "Jumps in for one attack"
+   }
+  ]
+ },
+ "Marvel vs. Capcom - Clash of Super Heroes": {
+  "core": "flycast",
+  "source": "Dreamcast instruction booklet (archive.org SEGADreamcastManuals_201812)",
+  "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
     "tip": "Back blocks"
-   }
-  ]
- },
- "Marvel vs. Capcom - Clash of Super Heroes": {
-  "core": "flycast",
-  "source": "GameFAQs DC guide, button mapping",
-  "rows": [
+   },
    {
     "buttons": [
      "X"
@@ -320,14 +334,14 @@
      "Y"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "{Y} + {B} calls your guest helper"
    },
    {
     "buttons": [
      "L"
     ],
     "action": "Hard punch",
-    "tip": ""
+    "tip": "{L} + {R} swaps in your partner"
    },
    {
     "buttons": [
@@ -348,34 +362,34 @@
      "R"
     ],
     "action": "Hard kick",
-    "tip": ""
-   },
+    "tip": "Toward + {L} close throws"
+   }
+  ]
+ },
+ "Capcom vs. SNK": {
+  "core": "flycast",
+  "source": "Dreamcast instruction booklet (archive.org SEGADreamcastManuals_201812)",
+  "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
     "tip": "Back blocks"
-   }
-  ]
- },
- "Capcom vs. SNK": {
-  "core": "flycast",
-  "source": "GameFAQs DC move list",
-  "rows": [
+   },
    {
     "buttons": [
      "X"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "{X} + {A} rolls past attacks"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "Fierce punch",
-    "tip": ""
+    "tip": "Toward or back + {Y} close throws"
    },
    {
     "buttons": [
@@ -389,41 +403,55 @@
      "B"
     ],
     "action": "Roundhouse kick",
+    "tip": "Toward or back + {B} close throws"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Both punches",
     "tip": ""
    },
    {
     "buttons": [
-     "DPAD"
+     "R"
     ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "action": "Both kicks",
+    "tip": ""
    }
   ]
  },
  "Street Fighter III - 3rd Strike": {
   "core": "flycast",
-  "source": "GameFAQs DC button mapping",
+  "source": "Dreamcast instruction booklet, page 4 (archive.org SEGADreamcastManuals_201812)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; tap toward as they hit to parry"
+   },
    {
     "buttons": [
      "X"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "{X} + {A} close throws"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "{Y} + {B} leaps and hits crouching foes"
    },
    {
     "buttons": [
      "L"
     ],
     "action": "Hard punch",
-    "tip": ""
+    "tip": "{L} + {R} taunts"
    },
    {
     "buttons": [
@@ -445,20 +473,20 @@
     ],
     "action": "Hard kick",
     "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Back blocks"
    }
   ]
  },
  "Street Fighter III - Double Impact": {
   "core": "flycast",
-  "source": "GameFAQs DC guide",
+  "source": "Dreamcast instruction booklet, page 4 (archive.org SEGADreamcastManuals_201812)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; tap toward as they hit to parry"
+   },
    {
     "buttons": [
      "X"
@@ -500,26 +528,26 @@
     ],
     "action": "Hard kick",
     "tip": ""
-   },
+   }
+  ]
+ },
+ "Street Fighter Alpha 3": {
+  "core": "flycast",
+  "source": "Dreamcast instruction booklet (archive.org SEGADreamcastManuals_201812)",
+  "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
     "tip": "Back blocks"
-   }
-  ]
- },
- "Street Fighter Alpha 3": {
-  "core": "flycast",
-  "source": "Instruction booklet (archive.org SEGADreamcastManuals_201812)",
-  "rows": [
+   },
    {
     "buttons": [
      "X"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "{X} + {Y} close throws"
    },
    {
     "buttons": [
@@ -540,7 +568,7 @@
      "A"
     ],
     "action": "Light kick",
-    "tip": ""
+    "tip": "{A} + {B} close throws another way"
    },
    {
     "buttons": [
@@ -555,33 +583,34 @@
     ],
     "action": "Heavy kick",
     "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Back blocks"
    }
   ]
  },
  "Soulcalibur": {
   "core": "flycast",
-  "source": "GameFAQs DC move list",
+  "source": "Dreamcast instruction booklet (archive.org SEGADreamcastManuals_201812)",
   "rows": [
+   {
+    "buttons": [
+     "STICK",
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Hold any direction to run around them"
+   },
    {
     "buttons": [
      "X"
     ],
     "action": "Horizontal attack",
-    "tip": ""
+    "tip": "{X} + {A} close throws"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "Vertical attack",
-    "tip": ""
+    "tip": "{Y} + {A} close throws another way"
    },
    {
     "buttons": [
@@ -595,21 +624,28 @@
      "A"
     ],
     "action": "Guard",
-    "tip": ""
+    "tip": "Tap with toward to repel, back to parry"
    },
    {
     "buttons": [
-     "DPAD"
+     "R"
     ],
-    "action": "Move",
-    "tip": ""
+    "action": "All three attacks",
+    "tip": "{X} + {Y} + {B} in one button"
    }
   ]
  },
  "Dead or Alive 2": {
   "core": "flycast",
-  "source": "GameFAQs DC move list, Controls",
+  "source": "Dreamcast instruction booklet (archive.org SEGADreamcastManuals_201812)",
   "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Back guards"
+   },
    {
     "buttons": [
      "X"
@@ -629,27 +665,27 @@
      "B"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press as they grab you to escape"
    },
    {
     "buttons": [
      "A"
     ],
     "action": "Free",
-    "tip": "Hold to guard and counter"
+    "tip": "Guards; add a direction as they hit to counter"
    },
    {
     "buttons": [
-     "STICK"
+     "L"
     ],
     "action": "Free step",
-    "tip": "L trigger also free steps"
+    "tip": "Hold with a direction to walk around them"
    }
   ]
  },
  "Power Stone": {
   "core": "flycast",
-  "source": "GameFAQs DC strategy guide",
+  "source": "Dreamcast instruction booklet (archive.org SEGADreamcastManuals_201812)",
   "rows": [
    {
     "buttons": [
@@ -663,14 +699,14 @@
      "X"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "Also throws what you are holding"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "Kick",
-    "tip": ""
+    "tip": "Also uses a weapon you are holding"
    },
    {
     "buttons": [
@@ -683,35 +719,42 @@
     "buttons": [
      "B"
     ],
-    "action": "Throw",
-    "tip": ""
+    "action": "Grab / throw",
+    "tip": "Also picks up weapons"
    },
    {
     "buttons": [
      "L"
     ],
-    "action": "Super move 1",
-    "tip": ""
+    "action": "Power Fusion 1",
+    "tip": "After 3 stones transform you"
    },
    {
     "buttons": [
      "R"
     ],
-    "action": "Super move 2",
-    "tip": ""
+    "action": "Power Fusion 2",
+    "tip": "After 3 stones transform you"
    }
   ]
  },
  "Project Justice": {
   "core": "flycast",
-  "source": "GameFAQs DC guide, button layout",
+  "source": "GameFAQs DC guides, button layout and PTsai's system notes",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; toward twice dashes, hold to run"
+   },
    {
     "buttons": [
      "X"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "{X} + {Y} close throws, or breaks a throw"
    },
    {
     "buttons": [
@@ -725,7 +768,7 @@
      "A"
     ],
     "action": "Light kick",
-    "tip": ""
+    "tip": "{A} + {B} side steps, add down for the other way"
    },
    {
     "buttons": [
@@ -736,58 +779,66 @@
    },
    {
     "buttons": [
-     "DPAD"
+     "L",
+     "R"
     ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "action": "Throw",
+    "tip": "Same as {X} + {Y}"
    }
   ]
  },
  "Mortal Kombat Gold": {
   "core": "flycast",
-  "source": "GameFAQs DC move list, default buttons",
+  "source": "Dreamcast instruction booklet (archive.org SEGADreamcastManuals_201812)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Up jumps, down crouches"
+   },
    {
     "buttons": [
      "X"
     ],
     "action": "High punch",
-    "tip": ""
+    "tip": "Down + {X} is an uppercut"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "High kick",
-    "tip": ""
+    "tip": "Away + {Y} is a roundhouse"
    },
    {
     "buttons": [
      "A"
     ],
     "action": "Low punch",
-    "tip": ""
+    "tip": "Throws up close"
    },
    {
     "buttons": [
      "B"
     ],
     "action": "Low kick",
-    "tip": ""
+    "tip": "Away + {B} is a sweep"
    },
    {
     "buttons": [
      "R"
     ],
     "action": "Run",
-    "tip": ""
+    "tip": "Hold with toward; tap twice to side step"
    },
    {
     "buttons": [
      "L"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Add down to block low"
    }
   ]
  },
@@ -795,6 +846,13 @@
   "core": "flycast",
   "source": "Instruction booklet (archive.org SEGADreamcastManuals_201812)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; toward twice dashes, hold to run"
+   },
    {
     "buttons": [
      "X"
@@ -807,7 +865,7 @@
      "Y"
     ],
     "action": "Horizontal slash",
-    "tip": ""
+    "tip": "Catches side steps"
    },
    {
     "buttons": [
@@ -821,7 +879,7 @@
      "A"
     ],
     "action": "Sidestep",
-    "tip": ""
+    "tip": "Up or down picks the side"
    },
    {
     "buttons": [
@@ -832,30 +890,30 @@
    },
    {
     "buttons": [
-     "DPAD"
+     "R"
     ],
-    "action": "Move",
+    "action": "Both slashes",
     "tip": ""
    }
   ]
  },
  "Tech Romancer": {
   "core": "flycast",
-  "source": "Instruction booklet and almarsguides.com DC controls",
+  "source": "Instruction booklet; almarsguides.com DC controls; GameFAQs DC guides",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Toward twice and hold to run"
    },
    {
     "buttons": [
      "A"
     ],
     "action": "Jump",
-    "tip": ""
+    "tip": "Jumps higher while running"
    },
    {
     "buttons": [
@@ -876,27 +934,27 @@
      "X"
     ],
     "action": "Guard",
-    "tip": ""
+    "tip": "Hold it and dash for a stunning Steel Dash"
    },
    {
     "buttons": [
      "R"
     ],
     "action": "Counterstrike",
-    "tip": "Attack B + guard"
+    "tip": "Steps aside, then hits back"
    },
    {
     "buttons": [
      "L"
     ],
     "action": "Change items",
-    "tip": ""
+    "tip": "Picks which found weapon you use"
    }
   ]
  },
  "JoJo's Bizarre Adventure": {
   "core": "flycast",
-  "source": "almarsguides.com DC controls; instruction booklet",
+  "source": "almarsguides.com DC controls; instruction booklet; GameFAQs DC guides",
   "rows": [
    {
     "buttons": [
@@ -931,27 +989,27 @@
      "A"
     ],
     "action": "Stand on / off",
-    "tip": ""
+    "tip": "With the Stand out, attacks are the Stand's"
    }
   ]
  },
  "Virtua Fighter 3tb": {
   "core": "flycast",
-  "source": "almarsguides.com DC controls; instruction booklet",
+  "source": "Dreamcast instruction booklet; almarsguides.com DC controls",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "The stick is not used"
    },
    {
     "buttons": [
      "X"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "Up + {X} pounces on a downed foe"
    },
    {
     "buttons": [
@@ -965,34 +1023,41 @@
      "A"
     ],
     "action": "Guard",
-    "tip": ""
+    "tip": "{A} + {X} close throws"
    },
    {
     "buttons": [
      "B"
     ],
     "action": "Evade",
-    "tip": ""
+    "tip": "Up or down picks the side"
    }
   ]
  },
  "Fatal Fury - Mark of the Wolves": {
   "core": "flycast",
-  "source": "GameFAQs DC move list",
+  "source": "Dreamcast instruction booklet (archive.org SEGADreamcastManuals_201812)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Block at the last moment to win back health"
+   },
    {
     "buttons": [
      "X"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "{X} + {A} breaks out of a special"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "Hard punch",
-    "tip": ""
+    "tip": "Toward or back + {Y} close throws"
    },
    {
     "buttons": [
@@ -1006,27 +1071,34 @@
      "B"
     ],
     "action": "Hard kick",
-    "tip": ""
+    "tip": "{Y} + {B} is a T.O.P. attack when it glows"
    },
    {
     "buttons": [
-     "DPAD"
+     "R"
     ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "action": "Both light attacks",
+    "tip": "Same as {X} + {A}"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Taunt",
+    "tip": ""
    }
   ]
  },
  "Cyber Troopers - Virtual-On - Oratorio Tangram": {
   "core": "flycast",
-  "source": "almarsguides.com DC controls; the stick checked in the game's own code",
+  "source": "almarsguides.com DC controls; the stick checked in the game's own code; GameFAQs DC guides",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Add a turbo to dash"
    },
    {
     "buttons": [
@@ -1047,14 +1119,14 @@
      "R"
     ],
     "action": "Right weapon",
-    "tip": ""
+    "tip": "{L} + {R} fires the center weapon"
    },
    {
     "buttons": [
      "X"
     ],
     "action": "Left turbo",
-    "tip": ""
+    "tip": "Add a weapon for a different shot"
    },
    {
     "buttons": [
@@ -1068,14 +1140,14 @@
      "Y"
     ],
     "action": "Jump",
-    "tip": ""
+    "tip": "Turns you to face them again"
    },
    {
     "buttons": [
      "A"
     ],
     "action": "Crouch / guard",
-    "tip": ""
+    "tip": "Close up, it guards"
    }
   ]
  },
@@ -1088,7 +1160,7 @@
      "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "You fly, so every direction works"
    },
    {
     "buttons": [
@@ -1102,14 +1174,23 @@
      "B"
     ],
     "action": "Strong attack",
-    "tip": ""
+    "tip": "Shoots from range"
    },
    {
     "buttons": [
      "X"
     ],
     "action": "Guard",
-    "tip": "{X} + {Y} throws"
+    "tip": "Hold for a barrier; {X} + {Y} throws"
+   },
+   {
+    "buttons": [
+     "X",
+     "Y",
+     "B"
+    ],
+    "action": "Charge",
+    "tip": "Press all three to refill your psycho meter"
    }
   ]
  },
@@ -1149,7 +1230,7 @@
  },
  "Naruto - Clash of Ninja": {
   "core": "dolphin",
-  "source": "almarsguides.com GameCube controls",
+  "source": "GameCube instruction booklet, pages 4 to 13 (archive.org NintendoGameCubeManuals)",
   "rows": [
    {
     "buttons": [
@@ -1163,28 +1244,28 @@
      "B"
     ],
     "action": "Taijutsu attack",
-    "tip": ""
+    "tip": "Quick; tap it to start combos"
    },
    {
     "buttons": [
      "A"
     ],
     "action": "Ninjutsu attack",
-    "tip": ""
+    "tip": "Slower and stronger"
    },
    {
     "buttons": [
      "X"
     ],
     "action": "Special jutsu",
-    "tip": "Needs a full chakra gauge"
+    "tip": "Get close with a full chakra gauge"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press it close to them"
    },
    {
     "buttons": [
@@ -1192,7 +1273,7 @@
      "R"
     ],
     "action": "Side step",
-    "tip": ""
+    "tip": "Press when hit to substitute (uses chakra)"
    }
   ]
  },
@@ -1295,14 +1376,14 @@
  },
  "Dragon Ball Z - Budokai": {
   "core": "dolphin",
-  "source": "almarsguides.com GameCube controls",
+  "source": "GameCube instruction booklet (archive.org NintendoGameCubeManuals)",
   "rows": [
    {
     "buttons": [
      "STICK"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Tap twice to dash"
    },
    {
     "buttons": [
@@ -1316,7 +1397,7 @@
      "Y"
     ],
     "action": "Kick",
-    "tip": ""
+    "tip": "{Y} + {B} is a power kick"
    },
    {
     "buttons": [
@@ -1330,21 +1411,21 @@
      "B"
     ],
     "action": "Guard",
-    "tip": ""
+    "tip": "Hold it, then tap away twice to charge ki"
    },
    {
     "buttons": [
      "R"
     ],
     "action": "Punch + kick",
-    "tip": ""
+    "tip": "One button for both"
    },
    {
     "buttons": [
      "L"
     ],
     "action": "Punch + guard",
-    "tip": ""
+    "tip": "Grapples up close"
    }
   ]
  },
@@ -1391,7 +1472,7 @@
  },
  "Mortal Kombat - Deadly Alliance": {
   "core": "dolphin",
-  "source": "GameFAQs GameCube controls list",
+  "source": "GameCube instruction booklet, page 5 (archive.org NintendoGameCubeManuals)",
   "rows": [
    {
     "buttons": [
@@ -1434,28 +1515,36 @@
      "Z"
     ],
     "action": "Special attack",
-    "tip": ""
+    "tip": "Changes with your fighting style"
    },
    {
     "buttons": [
      "R"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Add down to block low"
    },
    {
     "buttons": [
      "L"
     ],
     "action": "Change style",
-    "tip": ""
+    "tip": "Works in the middle of a combo"
    }
   ]
  },
  "Mortal Kombat - Deception": {
   "core": "dolphin",
-  "source": "GameFAQs GameCube controls list",
+  "source": "GameCube instruction booklet, page 5 (archive.org NintendoGameCubeManuals)",
   "rows": [
+   {
+    "buttons": [
+     "STICK",
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Up or down side steps"
+   },
    {
     "buttons": [
      "B"
@@ -1489,41 +1578,41 @@
      "R"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Add toward them for a combo breaker"
    },
    {
     "buttons": [
      "Z"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press it close to them"
    },
    {
     "buttons": [
      "L"
     ],
     "action": "Change style",
-    "tip": ""
+    "tip": "Works in the middle of a combo"
    },
    {
     "buttons": [
      "CSTICK"
     ],
     "action": "Stage weapon",
-    "tip": "Picks it up"
+    "tip": "Picks it up when you stand near one"
    }
   ]
  },
  "Bloody Roar - Primal Fury": {
   "core": "dolphin",
-  "source": "GameFAQs GameCube guide, Controls section",
+  "source": "GameCube instruction booklet, pages 3 and 18 to 20 (archive.org NintendoGameCubeManuals)",
   "rows": [
    {
     "buttons": [
      "STICK"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Tap toward them twice to dash"
    },
    {
     "buttons": [
@@ -1544,21 +1633,21 @@
      "X"
     ],
     "action": "Beast transform",
-    "tip": ""
+    "tip": "When \"Beast Change\" shows; then attacks"
    },
    {
     "buttons": [
      "Y"
     ],
-    "action": "Block",
-    "tip": ""
+    "action": "Block / throw",
+    "tip": "Tap just before a hit to evade it"
    },
    {
     "buttons": [
      "Z"
     ],
     "action": "Hyper beast",
-    "tip": ""
+    "tip": "Stronger beast form"
    },
    {
     "buttons": [
@@ -1566,7 +1655,7 @@
      "R"
     ],
     "action": "Side step",
-    "tip": "L out of the screen, R in"
+    "tip": "{L} toward the camera, {R} away"
    }
   ]
  },
@@ -1696,14 +1785,14 @@
  },
  "X-Men - Next Dimension": {
   "core": "dolphin",
-  "source": "GameFAQs GameCube guide button key",
+  "source": "GameCube instruction booklet, pages 2 and 10 to 12 (archive.org NintendoGameCubeManuals)",
   "rows": [
    {
     "buttons": [
      "STICK"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Back blocks; tap up or down to side step"
    },
    {
     "buttons": [
@@ -1717,7 +1806,7 @@
      "A"
     ],
     "action": "Heavy punch",
-    "tip": ""
+    "tip": "Pops you up when knocked down"
    },
    {
     "buttons": [
@@ -1738,14 +1827,28 @@
      "L"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Works in the air too"
    },
    {
     "buttons": [
      "R"
     ],
     "action": "Counter",
-    "tip": ""
+    "tip": "Toward stops punches, back stops kicks"
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Move super power",
+    "tip": "{Z} + {B}, {Y} or {X} picks the meter"
+   },
+   {
+    "buttons": [
+     "CSTICK"
+    ],
+    "action": "Fly",
+    "tip": "Tap up to fly, down twice to land"
    }
   ]
  },
@@ -1916,14 +2019,21 @@
  },
  "Zoids - Battle Legends": {
   "core": "dolphin",
-  "source": "GameFAQs GameCube guide, battle controls",
+  "source": "GameFAQs GameCube guide, battle controls (video-games-museum.com copy)",
   "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "A"
     ],
     "action": "Fire weapon",
-    "tip": ""
+    "tip": "{A} + {X} when the EX meter is full"
    },
    {
     "buttons": [
@@ -1936,8 +2046,8 @@
     "buttons": [
      "X"
     ],
-    "action": "Physical attack",
-    "tip": ""
+    "action": "Close attack",
+    "tip": "Best right next to them"
    },
    {
     "buttons": [
@@ -1948,23 +2058,30 @@
    },
    {
     "buttons": [
+     "Z"
+    ],
+    "action": "Use extra part",
+    "tip": "Booster or shield, if you have one fitted"
+   },
+   {
+    "buttons": [
      "CSTICK"
     ],
-    "action": "Side jump",
-    "tip": ""
+    "action": "Jump dodge",
+    "tip": "Dodge while you stay aimed at them"
    },
    {
     "buttons": [
      "R"
     ],
     "action": "Lock on",
-    "tip": ""
+    "tip": "Only when they are in weapon range"
    },
    {
     "buttons": [
      "L"
     ],
-    "action": "Free view",
+    "action": "Cancel lock-on",
     "tip": ""
    }
   ]
@@ -2063,7 +2180,7 @@
      "STICK"
     ],
     "action": "Move",
-    "tip": "Away blocks"
+    "tip": "Away blocks, down and away blocks low"
    },
    {
     "buttons": [
@@ -2083,21 +2200,35 @@
     "buttons": [
      "C"
     ],
-    "action": "Medium and fierce",
-    "tip": "Punches and kicks"
+    "action": "Medium attacks",
+    "tip": "Right stick left = punch, down = kick"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Fierce attacks",
+    "tip": "Right stick up = punch, right = kick"
    }
   ]
  },
  "Mortal Kombat Trilogy": {
   "core": "mupen64plus",
-  "source": "GameFAQs N64 move list by iceout0002",
+  "source": "N64 instruction booklet, page 5 (archive.org Nintendo64Manuals_201812)",
   "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Up jumps, down crouches"
+   },
    {
     "buttons": [
      "B"
     ],
     "action": "High punch",
-    "tip": ""
+    "tip": "Down + {B} is an uppercut"
    },
    {
     "buttons": [
@@ -2110,70 +2241,84 @@
     "buttons": [
      "C"
     ],
-    "action": "High / low kick",
-    "tip": "Right stick up = high, right = low"
+    "action": "High kick",
+    "tip": "Right stick up; add away for a roundhouse"
    },
    {
     "buttons": [
      "C"
     ],
-    "action": "Block / run",
-    "tip": "Right stick left = block, down = run"
+    "action": "Low kick",
+    "tip": "Right stick right; add away for a sweep"
    },
    {
     "buttons": [
      "R"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Right stick left also blocks"
    },
    {
     "buttons": [
      "L"
     ],
     "action": "Run",
-    "tip": ""
+    "tip": "Hold it with toward"
    }
   ]
  },
  "Mortal Kombat 4": {
   "core": "mupen64plus",
-  "source": "GameFAQs N64 move list by MDuck9",
+  "source": "N64 instruction booklet, pages 15 and 16 (archive.org Nintendo64Manuals_201812)",
   "rows": [
    {
     "buttons": [
-     "A"
+     "STICK"
     ],
-    "action": "Low punch",
-    "tip": ""
+    "action": "Move",
+    "tip": "Up jumps, down crouches"
    },
    {
     "buttons": [
      "B"
     ],
     "action": "High punch",
-    "tip": ""
+    "tip": "Down + {B} is an uppercut"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Low punch",
+    "tip": "Throws up close"
    },
    {
     "buttons": [
      "C"
     ],
-    "action": "High / low kick",
-    "tip": "Right stick up = high, right = low"
+    "action": "High kick",
+    "tip": "Right stick up"
    },
    {
     "buttons": [
      "C"
     ],
-    "action": "Block / run",
-    "tip": "Right stick left = block, down = run"
+    "action": "Low kick",
+    "tip": "Right stick right; bonebreaker up close"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Run",
+    "tip": "Hold right stick down with toward"
    },
    {
     "buttons": [
      "Z"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Right stick left also blocks"
    },
    {
     "buttons": [
@@ -2181,7 +2326,7 @@
      "R"
     ],
     "action": "Side step",
-    "tip": ""
+    "tip": "{L} steps in, {R} steps out"
    }
   ]
  },
@@ -2269,7 +2414,7 @@
  },
  "Mace - The Dark Age": {
   "core": "mupen64plus",
-  "source": "GameFAQs N64 move list by CLandgraf",
+  "source": "N64 instruction booklet, page 5 (archive.org Nintendo64Manuals_201812)",
   "rows": [
    {
     "buttons": [
@@ -2290,8 +2435,15 @@
     "buttons": [
      "C"
     ],
-    "action": "Strong / kick",
-    "tip": "Right stick left or down = strong, up or right = kick"
+    "action": "Strong attack",
+    "tip": "Right stick left or down"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Kick",
+    "tip": "Right stick up or right"
    },
    {
     "buttons": [
@@ -2300,7 +2452,7 @@
      "Z"
     ],
     "action": "Evade",
-    "tip": ""
+    "tip": "Hold with a direction to step around"
    }
   ]
  },
@@ -2403,43 +2555,50 @@
  },
  "Bio F.R.E.A.K.S.": {
   "core": "mupen64plus",
-  "source": "almarsguides.com N64 controls",
+  "source": "N64 instruction booklet, pages 5 and 6 (archive.org Nintendo64Manuals_201812)",
   "rows": [
    {
     "buttons": [
      "STICK"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Back blocks, back twice dashes back"
    },
    {
     "buttons": [
      "C"
     ],
-    "action": "Punches and kicks",
-    "tip": "Left/down = left, up/right = right"
+    "action": "Punches",
+    "tip": "Right stick left = left, up = right"
+   },
+   {
+    "buttons": [
+     "C"
+    ],
+    "action": "Kicks",
+    "tip": "Right stick down = left, right = right"
    },
    {
     "buttons": [
      "A"
     ],
     "action": "Fire",
-    "tip": ""
+    "tip": "Also works while you get up"
    },
    {
     "buttons": [
      "B"
     ],
     "action": "Hover",
-    "tip": ""
+    "tip": "Toward twice while hovering charges them"
    },
    {
     "buttons": [
      "L",
      "R"
     ],
-    "action": "Dodge left / right",
-    "tip": ""
+    "action": "Dodge",
+    "tip": "{L} or {R} + {A} shoots as you dodge"
    }
   ]
  },
@@ -2543,14 +2702,14 @@
      "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Up at a wall wall-jumps"
    },
    {
     "buttons": [
      "B"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "{B} + {R} close throws"
    },
    {
     "buttons": [
@@ -2571,27 +2730,27 @@
      "C"
     ],
     "action": "Sway / dodge",
-    "tip": "Right stick left or right"
+    "tip": "Right stick left or right; add up/down to dodge"
    }
   ]
  },
  "G.A.S.P!! Fighters' NEXTream": {
   "core": "mupen64plus",
-  "source": "almarsguides.com (same game as Deadly Arts)",
+  "source": "almarsguides.com N64 controls (same game as Deadly Arts)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Up at a wall wall-jumps"
    },
    {
     "buttons": [
      "B"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "{B} + {R} close throws"
    },
    {
     "buttons": [
@@ -2612,13 +2771,13 @@
      "C"
     ],
     "action": "Sway / dodge",
-    "tip": "Right stick left or right"
+    "tip": "Right stick left or right; add up/down to dodge"
    }
   ]
  },
  "Tom and Jerry in Fists of Furry": {
   "core": "mupen64plus",
-  "source": "Instruction booklet (archive.org Nintendo64Manuals_201812)",
+  "source": "N64 instruction booklet, pages 4 and 5 (archive.org Nintendo64Manuals_201812)",
   "rows": [
    {
     "buttons": [
@@ -2632,7 +2791,7 @@
      "B"
     ],
     "action": "Attack",
-    "tip": "Uses your weapon; hold to charge it"
+    "tip": "Hold to charge a weapon; red stars = max"
    },
    {
     "buttons": [
@@ -2643,17 +2802,18 @@
    },
    {
     "buttons": [
-     "C"
+     "C",
+     "Z"
     ],
     "action": "Pick up / catch",
-    "tip": ""
+    "tip": "Time it to catch what they throw"
    },
    {
     "buttons": [
      "L"
     ],
     "action": "Duck",
-    "tip": ""
+    "tip": "Lets flying objects pass over you"
    }
   ]
  },
@@ -2845,21 +3005,28 @@
  },
  "Battle Arena Toshinden": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list, default controls",
+  "source": "GameFAQs PS move list, default controls; RetroAchievements guide; Sony PlayStation Classic manual for the moves",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; toward twice dashes"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Weak slash",
-    "tip": ""
+    "tip": "Fast, hard to miss"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
-    "action": "Hard slash",
-    "tip": ""
+    "action": "Strong slash",
+    "tip": "Close with back held: throw"
    },
    {
     "buttons": [
@@ -2872,7 +3039,7 @@
     "buttons": [
      "CIRCLE"
     ],
-    "action": "Hard kick",
+    "action": "Strong kick",
     "tip": ""
    },
    {
@@ -2880,22 +3047,77 @@
      "L1",
      "R1"
     ],
-    "action": "Roll out",
-    "tip": ""
+    "action": "Roll toward you",
+    "tip": "Slips past attacks"
    },
    {
     "buttons": [
      "L2",
      "R2"
     ],
-    "action": "Roll in",
-    "tip": ""
+    "action": "Roll away",
+    "tip": "Slips past attacks"
    }
   ]
  },
  "Bushido Blade 2": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list, General Moves",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "No block button: parry by attacking"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Front attack",
+    "tip": "One clean hit can end the fight"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Reverse attack",
+    "tip": "Use it right after yours is knocked away"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Change stance",
+    "tip": "Three stances for each weapon"
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Run",
+    "tip": "Hold it and pick a direction"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Raise / jump",
+    "tip": "Lifts your stance; also climbs"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Lower / crouch",
+    "tip": "Drops your stance"
+   }
+  ]
+ },
+ "Cardinal Syn": {
+  "core": "swanstation",
+  "source": "GameFAQs PS move list by CooperTeam",
   "rows": [
    {
     "buttons": [
@@ -2904,54 +3126,6 @@
     "action": "Move",
     "tip": ""
    },
-   {
-    "buttons": [
-     "CIRCLE"
-    ],
-    "action": "Vertical attack",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "CROSS"
-    ],
-    "action": "Horizontal attack",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "SQUARE"
-    ],
-    "action": "Change stance",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "R1"
-    ],
-    "action": "Hop",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "R2"
-    ],
-    "action": "Duck / pick up",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "L1"
-    ],
-    "action": "Run",
-    "tip": ""
-   }
-  ]
- },
- "Cardinal Syn": {
-  "core": "swanstation",
-  "source": "GameFAQs PS move list by CooperTeam",
-  "rows": [
    {
     "buttons": [
      "SQUARE"
@@ -3005,14 +3179,21 @@
  },
  "Dead or Alive": {
   "core": "swanstation",
-  "source": "GameFAQs PS button layout",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back guards"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Hold",
-    "tip": "{SQUARE} + {CROSS} throws"
+    "tip": "Catches high and mid hits, add down for low"
    },
    {
     "buttons": [
@@ -3020,7 +3201,7 @@
      "CROSS"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "{SQUARE} + {TRIANGLE} close throws"
    },
    {
     "buttons": [
@@ -3034,14 +3215,14 @@
      "L1"
     ],
     "action": "Hold + punch",
-    "tip": ""
+    "tip": "A throw in one button"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "Hold+punch+kick",
-    "tip": ""
+    "tip": "Escapes a hold"
    },
    {
     "buttons": [
@@ -3061,8 +3242,15 @@
  },
  "Destrega": {
   "core": "swanstation",
-  "source": "GameFAQs PS guide, button assignments",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Run around them; get close to use your weapon"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -3096,14 +3284,14 @@
      "R1"
     ],
     "action": "Dash",
-    "tip": ""
+    "tip": "Add a direction"
    },
    {
     "buttons": [
      "L1"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Only halves the damage from far magic"
    }
   ]
  },
@@ -3111,6 +3299,13 @@
   "core": "swanstation",
   "source": "GameFAQs PS move list, basic controls",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "SQUARE"
@@ -3151,35 +3346,42 @@
  },
  "Dragon Ball Z - Ultimate Battle 22": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "Close with left or right: grab"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Kick",
-    "tip": "Hold to charge ki"
+    "tip": ""
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Ki blast",
-    "tip": ""
+    "tip": "Hold {SQUARE} + {CIRCLE} + {CROSS} to charge ki"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Fly",
-    "tip": ""
+    "tip": "Press again to land"
    },
    {
     "buttons": [
@@ -3201,6 +3403,13 @@
   "core": "swanstation",
   "source": "GameFAQs PS move list (US buttons)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back or no direction blocks high and mid hits"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -3247,17 +3456,18 @@
  },
  "Ehrgeiz - God Bless the Ring": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list, Basic Controls",
+  "source": "PlayStation instruction booklet, page 3 (archive.org SonyPlaystationManuals)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Run",
-    "tip": ""
+    "tip": "Runs any way; tap a direction twice to jump"
    },
    {
     "buttons": [
+     "SQUARE",
      "TRIANGLE"
     ],
     "action": "High attack",
@@ -3275,18 +3485,20 @@
      "CIRCLE"
     ],
     "action": "Special",
-    "tip": ""
+    "tip": "Each fighter's own weapon or shot"
    },
    {
     "buttons": [
-     "L1"
+     "L1",
+     "L2"
     ],
     "action": "Jump",
     "tip": ""
    },
    {
     "buttons": [
-     "R1"
+     "R1",
+     "R2"
     ],
     "action": "Guard",
     "tip": ""
@@ -3295,21 +3507,28 @@
  },
  "Gundam Battle Assault": {
   "core": "swanstation",
-  "source": "GameFAQs PS guide, basic controls",
+  "source": "GameFAQs PS guide, basic controls; almarsguides.com PS1 controls",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "Any two attack buttons together dodge"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Hard punch",
-    "tip": ""
+    "tip": "Toward + {TRIANGLE} close stuns"
    },
    {
     "buttons": [
@@ -3331,21 +3550,21 @@
      "R2"
     ],
     "action": "Thrusters",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Hold to fly"
    }
   ]
  },
  "Inuyasha - A Feudal Fairy Tale": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list, Controls",
+  "source": "GameFAQs PS move list, Controls; psxdatacenter.com SLUS-01534",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Up jumps"
+   },
    {
     "buttons": [
      "TRIANGLE"
@@ -3365,14 +3584,14 @@
      "SQUARE"
     ],
     "action": "Special attack",
-    "tip": ""
+    "tip": "Uses your spirit meter"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Counter / guard",
-    "tip": ""
+    "tip": "Time it to turn their hit around"
    },
    {
     "buttons": [
@@ -3380,28 +3599,35 @@
      "R1"
     ],
     "action": "Dash attack",
-    "tip": ""
+    "tip": "{L1} steps out, {R1} steps in"
    },
    {
     "buttons": [
      "L2"
     ],
     "action": "Switch characters",
-    "tip": ""
+    "tip": "Two-fighter matches only"
    },
    {
     "buttons": [
      "R2"
     ],
     "action": "Team attack",
-    "tip": ""
+    "tip": "Two-fighter matches only"
    }
   ]
  },
  "Rival Schools - United by Fate": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list",
+  "source": "GameFAQs PS move list and FAQ 146",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -3428,21 +3654,21 @@
      "CIRCLE"
     ],
     "action": "Hard kick",
-    "tip": ""
+    "tip": "Down-toward + {CIRCLE} launches with many fighters"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "Sidestep",
-    "tip": ""
+    "tip": "Gets you out of the way of projectiles"
    },
    {
     "buttons": [
      "R2"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press it close to them"
    },
    {
     "buttons": [
@@ -3450,14 +3676,7 @@
      "L2"
     ],
     "action": "Burning Vigor",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Super move, uses your vigor gauge"
    }
   ]
  },
@@ -3465,6 +3684,13 @@
   "core": "swanstation",
   "source": "GameFAQs PS character guide",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "SQUARE"
@@ -3511,14 +3737,14 @@
  },
  "Street Fighter Alpha - Warriors' Dreams": {
   "core": "swanstation",
-  "source": "GameFAQs move list, PlayStation versions",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Back blocks, also in the air"
    },
    {
     "buttons": [
@@ -3532,7 +3758,7 @@
      "TRIANGLE"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "Toward + {TRIANGLE} close throws"
    },
    {
     "buttons": [
@@ -3553,27 +3779,48 @@
      "CIRCLE"
     ],
     "action": "Medium kick",
+    "tip": "Toward + {CIRCLE} close throws"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy kick",
     "tip": ""
    },
    {
     "buttons": [
      "L2"
     ],
-    "action": "Heavy kick",
+    "action": "All punches",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "All kicks",
     "tip": ""
    }
   ]
  },
  "Tekken": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list; Tekken button notation",
+  "source": "GameFAQs PS move list; Tekken button notation; Tekken 2 PS booklet for the shared throws",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back guards; toward twice dashes in"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Left punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} close throws"
    },
    {
     "buttons": [
@@ -3595,33 +3842,33 @@
     ],
     "action": "Right kick",
     "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Back guards"
    }
   ]
  },
  "Wu-Tang - Shaolin Style": {
   "core": "swanstation",
-  "source": "GameFAQs PS guide, default 3 button setup",
+  "source": "GameFAQs PS guide, default 3 button setup; almarsguides.com PS1 controls",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Tap a direction twice to dash"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Punch 1",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} throws"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Punch 2",
-    "tip": ""
+    "tip": "{TRIANGLE} + {CIRCLE} throws another way"
    },
    {
     "buttons": [
@@ -3635,7 +3882,7 @@
      "CIRCLE"
     ],
     "action": "Kick 2",
-    "tip": ""
+    "tip": "{SQUARE} + {CIRCLE} reverses their attack"
    },
    {
     "buttons": [
@@ -3650,13 +3897,30 @@
     ],
     "action": "Crouch",
     "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE",
+     "TRIANGLE",
+     "CROSS",
+     "CIRCLE"
+    ],
+    "action": "Rage",
+    "tip": "All four at once when the Rage meter is full"
    }
   ]
  },
  "X-Men - Mutant Academy": {
   "core": "swanstation",
-  "source": "GameFAQs PS character guide",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -3704,21 +3968,28 @@
      "L1"
     ],
     "action": "Counter",
-    "tip": ""
+    "tip": "Only three in each match"
    },
    {
     "buttons": [
      "L2"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press it close to them"
    }
   ]
  },
  "Zero Divide 2 - The Secret Wish": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list",
+  "source": "GameFAQs PS move list; psxdatacenter.com SCES-01094",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "CROSS"
@@ -3735,91 +4006,99 @@
    },
    {
     "buttons": [
-     "SQUARE"
+     "SQUARE",
+     "TRIANGLE"
     ],
     "action": "Guard",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
+    "tip": "Hits to the same spot break armor off"
    }
   ]
  },
  "Kensei - Sacred Fist": {
   "core": "swanstation",
-  "source": "Instruction booklet (archive.org)",
+  "source": "PlayStation instruction booklet, pages 3 and 9 to 11 (archive.org)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Tap toward twice to dash in"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Punch",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "CROSS"
-    ],
-    "action": "Kick",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "CIRCLE"
-    ],
-    "action": "Catch",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
-   }
-  ]
- },
- "Evil Zone": {
-  "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
-  "rows": [
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
     "tip": ""
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
-    "action": "Attack",
-    "tip": "Add a direction to step in; hold to charge"
+    "action": "Kick",
+    "tip": "Slides when you are running"
    },
    {
     "buttons": [
-     "SQUARE"
+     "CIRCLE"
     ],
-    "action": "Guard",
-    "tip": ""
+    "action": "Catch",
+    "tip": "A close grab that beats blocking"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Defense",
+    "tip": "Add down to block low"
    }
   ]
  },
- "Darkstalkers - The Night Warriors": {
+ "Evil Zone": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; PlayStation booklet text (archive.org SonyPlaystationManuals)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Toward twice runs"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Attack",
+    "tip": "Tap for combos, add a direction to step in"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Charge",
+    "tip": "Hold it to fill your power crystal"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Guard",
+    "tip": "Time it right to knock their attack back"
+   }
+  ]
+ },
+ "Darkstalkers - The Night Warriors": {
+  "core": "swanstation",
+  "source": "PlayStation booklet text (archive.org SonyPlaystationManuals); almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; tap twice either way to dash"
    },
    {
     "buttons": [
@@ -3833,7 +4112,7 @@
      "TRIANGLE"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "Toward + {TRIANGLE} close throws"
    },
    {
     "buttons": [
@@ -3867,8 +4146,15 @@
  },
  "Darkstalkers 3": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "PlayStation instruction booklet; almarsguides.com PS1 controls",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; tap an attack to push them off"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -3916,34 +4202,41 @@
      "L2"
     ],
     "action": "Dark Force 1",
-    "tip": ""
+    "tip": "Power mode, uses special stock"
    },
    {
     "buttons": [
      "R2"
     ],
     "action": "Dark Force 2",
-    "tip": ""
+    "tip": "Power mode, uses special stock"
    }
   ]
  },
  "Soul Blade": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls (Type A)",
+  "source": "PlayStation instruction booklet, type A (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Tap up or down twice to side step"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Horizontal slash",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} close throws"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Vertical slash",
-    "tip": ""
+    "tip": "{TRIANGLE} + {CROSS} throws another way"
    },
    {
     "buttons": [
@@ -3957,27 +4250,20 @@
      "CROSS"
     ],
     "action": "Guard",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
+    "tip": "Blocking wears down your weapon gauge"
    }
   ]
  },
  "Marvel Super Heroes vs. Street Fighter": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "PlayStation instruction booklet, pages 6 to 12 (archive.org SonyPlaystationManuals)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Back blocks, also in the air"
    },
    {
     "buttons": [
@@ -3991,14 +4277,14 @@
      "TRIANGLE"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "{TRIANGLE} + {CIRCLE} calls your partner to hit"
    },
    {
     "buttons": [
      "L1"
     ],
     "action": "Heavy punch",
-    "tip": ""
+    "tip": "Toward + {L1} close throws"
    },
    {
     "buttons": [
@@ -4027,6 +4313,13 @@
   "core": "swanstation",
   "source": "almarsguides.com PS1 controls",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "CROSS"
@@ -4066,55 +4359,69 @@
  },
  "Tobal No. 1": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; GameFAQs guide (video-games-museum.com copy)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Tap toward twice to dash, hold to run"
+   },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "High attack",
-    "tip": ""
+    "tip": "{R1} + {TRIANGLE} hits harder"
    },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Mid attack",
-    "tip": ""
+    "tip": "{R1} + {SQUARE} grabs, again to throw"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Low attack",
-    "tip": ""
+    "tip": "{R1} + {CROSS} hits harder"
    },
    {
     "buttons": [
      "L1"
     ],
     "action": "Jump",
-    "tip": ""
+    "tip": "Tap for a short hop, hold for a long jump"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "Guard",
-    "tip": ""
+    "tip": "Add down to guard low"
    }
   ]
  },
  "Bloody Roar": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "PlayStation instruction booklet; almarsguides.com PS1 controls",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; up right after a block side steps"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} close throws"
    },
    {
     "buttons": [
@@ -4128,28 +4435,28 @@
      "CIRCLE"
     ],
     "action": "Beast transform",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "SQUARE"
-    ],
-    "action": "Throw",
-    "tip": "{SQUARE} + {CROSS}"
+    "tip": "Needs a full gauge; then beast attacks"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Rave",
-    "tip": "In beast form"
+    "tip": "In beast form: faster attacks for a while"
    }
   ]
  },
  "Bloody Roar II": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list; almarsguides.com (Bloody Roar layout)",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Let go or hold back for a light block"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -4169,36 +4476,35 @@
      "CIRCLE"
     ],
     "action": "Beast transform",
-    "tip": ""
+    "tip": "When the gauge shows B; then beast attacks"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press it close to them"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "Heavy guard",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "L1",
-     "L2"
-    ],
-    "action": "Slant move",
-    "tip": ""
+    "tip": "Holds against moves that break a light block"
    }
   ]
  },
  "Fatal Fury - Wild Ambition": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; psxdatacenter.com SLUS-01001; EX_Andy's arcade guide (GameFAQs archive)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; toward twice dashes"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -4225,14 +4531,14 @@
      "TRIANGLE"
     ],
     "action": "Dodge",
-    "tip": ""
+    "tip": "Rolls to the side, add down for the other side"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "Fierce attack",
-    "tip": ""
+    "tip": "Toward + {R1} close throws"
    },
    {
     "buttons": [
@@ -4245,21 +4551,28 @@
  },
  "Star Wars - Masters of Teras Kasi": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; toward twice dashes"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Left punch",
-    "tip": ""
+    "tip": "With a weapon: left strike"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Right punch",
-    "tip": ""
+    "tip": "With a weapon: overhead strike"
    },
    {
     "buttons": [
@@ -4273,7 +4586,7 @@
      "CIRCLE"
     ],
     "action": "Right kick",
-    "tip": ""
+    "tip": "With a weapon: right strike"
    },
    {
     "buttons": [
@@ -4287,15 +4600,22 @@
     "buttons": [
      "R2"
     ],
-    "action": "Draw weapon",
+    "action": "Weapon in or out",
     "tip": ""
    }
   ]
  },
  "Zero Divide": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; Wikipedia and theouterhaven.net on the ring edge",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Hanging from the edge? Climb back up"
+   },
    {
     "buttons": [
      "CROSS"
@@ -4316,14 +4636,7 @@
      "SQUARE"
     ],
     "action": "Guard",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
+    "tip": "Falling off the ring loses, mind the edge"
    }
   ]
  },
@@ -4333,24 +4646,31 @@
   "rows": [
    {
     "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
      "SQUARE"
     ],
-    "action": "Fire gun",
-    "tip": ""
+    "action": "Rapid-fire gun",
+    "tip": "Hold for longer bursts"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
-    "action": "Homing rocket",
+    "action": "Lob a missile",
     "tip": ""
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
-    "action": "Guided missile",
-    "tip": ""
+    "action": "Guided bomb",
+    "tip": "Hold it and steer the bomb"
    },
    {
     "buttons": [
@@ -4365,7 +4685,7 @@
      "R1"
     ],
     "action": "Kick away missile",
-    "tip": ""
+    "tip": "Time it as the missile reaches you"
    },
    {
     "buttons": [
@@ -4373,41 +4693,48 @@
      "R2"
     ],
     "action": "Grab and pummel",
-    "tip": ""
+    "tip": "Press it close to them"
    }
   ]
  },
  "Robo Pit": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; GameFAQs guides (Saturn, archive.org); the-pixels.com review",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Left arm attack",
-    "tip": ""
+    "tip": "Win a match and take one of their arms"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Right arm attack",
-    "tip": ""
+    "tip": "Each arm is its own weapon"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Jump",
-    "tip": ""
+    "tip": "Jump over them and hit their back"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Defend",
-    "tip": ""
+    "tip": "Weakens the hit"
    },
    {
     "buttons": [
@@ -4415,7 +4742,7 @@
      "R1"
     ],
     "action": "Slide",
-    "tip": ""
+    "tip": "Circle around them, there is no lock-on"
    },
    {
     "buttons": [
@@ -4423,14 +4750,21 @@
      "R2"
     ],
     "action": "Special attack",
-    "tip": ""
+    "tip": "When the special bar is full"
    }
   ]
  },
  "Killing Zone": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Tap toward twice to dash"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -4465,7 +4799,7 @@
      "R1"
     ],
     "action": "Guard",
-    "tip": ""
+    "tip": "Add down to guard low"
    },
    {
     "buttons": [
@@ -4479,14 +4813,21 @@
  },
  "Guilty Gear": {
   "core": "swanstation",
-  "source": "GameFAQs PS FAQ and move list (default buttons)",
+  "source": "GameFAQs PS FAQ and move list (default buttons); Wikipedia",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "Chain punch, kick, slash, hard slash"
    },
    {
     "buttons": [
@@ -4507,48 +4848,48 @@
      "CIRCLE"
     ],
     "action": "Hard slash",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Slowest and strongest"
    }
   ]
  },
  "Pocket Fighter": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list; Japanese booklet",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; tap twice to dash"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} close throws"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Kick",
-    "tip": ""
+    "tip": "Mix with punches after one lands for a combo"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Special attack",
-    "tip": ""
+    "tip": "Breaks a block and knocks gems loose"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Taunt / item",
-    "tip": ""
+    "tip": "Changes the item; {CROSS} + {CIRCLE} throws it"
    }
   ]
  },
@@ -4561,14 +4902,14 @@
      "DPAD"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Back blocks, down and back blocks low"
    },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "Quick, low damage"
    },
    {
     "buttons": [
@@ -4582,14 +4923,14 @@
      "R1"
     ],
     "action": "Heavy punch",
-    "tip": ""
+    "tip": "Slow, high damage"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Light kick",
-    "tip": ""
+    "tip": "Quick, low damage"
    },
    {
     "buttons": [
@@ -4603,34 +4944,34 @@
      "R2"
     ],
     "action": "Heavy kick",
-    "tip": ""
+    "tip": "Slow, high damage"
    }
   ]
  },
  "Street Fighter EX2 Plus": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; GameFAQs move list 552",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Back blocks, down and back blocks low"
    },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} breaks a block"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "{TRIANGLE} + {CIRCLE} starts an Excel combo"
    },
    {
     "buttons": [
@@ -4664,14 +5005,14 @@
  },
  "Street Fighter Alpha 2": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; Goh_Billy's guide (GameFAQs archive)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Back blocks, also in the air"
    },
    {
     "buttons": [
@@ -4685,7 +5026,7 @@
      "TRIANGLE"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "Toward or back + {TRIANGLE} close throws"
    },
    {
     "buttons": [
@@ -4706,7 +5047,7 @@
      "CIRCLE"
     ],
     "action": "Medium kick",
-    "tip": ""
+    "tip": "Toward or back + {CIRCLE} close throws"
    },
    {
     "buttons": [
@@ -4714,12 +5055,26 @@
     ],
     "action": "Heavy kick",
     "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "All punches",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "All kicks",
+    "tip": ""
    }
   ]
  },
  "Street Fighter - The Movie": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; GameFAQs Saturn guides (video-games-museum.com copy)",
   "rows": [
    {
     "buttons": [
@@ -4733,14 +5088,14 @@
      "SQUARE"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "Press when thrown to land on your feet"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "Toward or back + {TRIANGLE} close throws"
    },
    {
     "buttons": [
@@ -4774,14 +5129,14 @@
  },
  "Street Fighter Collection 2": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; Street Fighter II guides (GameFAQs archive)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Back blocks, down and back blocks low"
    },
    {
     "buttons": [
@@ -4802,7 +5157,7 @@
      "L1"
     ],
     "action": "Heavy punch",
-    "tip": ""
+    "tip": "Toward + {L1} close throws"
    },
    {
     "buttons": [
@@ -4829,14 +5184,14 @@
  },
  "Marvel Super Heroes": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; Kao Megura's guide (GameFAQs archive)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Back blocks; down, up super jumps"
    },
    {
     "buttons": [
@@ -4850,7 +5205,7 @@
      "TRIANGLE"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "All three punches together dash"
    },
    {
     "buttons": [
@@ -4871,7 +5226,7 @@
      "CIRCLE"
     ],
     "action": "Medium kick",
-    "tip": ""
+    "tip": "All three kicks together super jump"
    },
    {
     "buttons": [
@@ -4884,35 +5239,42 @@
  },
  "Mortal Kombat 3": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; Mortal Kombat Trilogy PS1 booklet for the shared moves",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Up jumps, down crouches"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "High punch",
-    "tip": ""
+    "tip": "Down + {SQUARE} is an uppercut"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Low punch",
-    "tip": ""
+    "tip": "Throws up close"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "High kick",
-    "tip": ""
+    "tip": "Away + {TRIANGLE} is a roundhouse"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Low kick",
-    "tip": ""
+    "tip": "Away + {CIRCLE} is a sweep"
    },
    {
     "buttons": [
@@ -4920,7 +5282,7 @@
      "R1"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Add down to block low"
    },
    {
     "buttons": [
@@ -4928,34 +5290,34 @@
      "R2"
     ],
     "action": "Run",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
+    "tip": "Hold it with toward"
    }
   ]
  },
  "Tekken 2": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back guards; toward twice dashes in"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Left punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} close throws"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Right punch",
-    "tip": ""
+    "tip": "{TRIANGLE} + {CIRCLE} throws another way"
    },
    {
     "buttons": [
@@ -4970,13 +5332,6 @@
     ],
     "action": "Right kick",
     "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Left blocks high"
    }
   ]
  },
@@ -4984,6 +5339,13 @@
   "core": "swanstation",
   "source": "almarsguides.com PS1 controls",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "SQUARE"
@@ -5030,21 +5392,35 @@
  },
  "King of Fighters '95, The": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list by JCulbert, default settings",
+  "source": "GameFAQs PS move list by JCulbert, default settings; Kao Megura's guide for the shared system",
   "rows": [
    {
     "buttons": [
-     "SQUARE"
+     "DPAD"
     ],
-    "action": "Strong punch",
-    "tip": ""
+    "action": "Move",
+    "tip": "Back blocks"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Weak punch",
-    "tip": ""
+    "tip": "{CROSS} + {CIRCLE} dodges in place"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Weak kick",
+    "tip": "{CIRCLE} + {SQUARE} taunts"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Strong punch",
+    "tip": "{SQUARE} + {TRIANGLE} knocks them away"
    },
    {
     "buttons": [
@@ -5055,44 +5431,46 @@
    },
    {
     "buttons": [
-     "CIRCLE"
+     "CROSS",
+     "CIRCLE",
+     "SQUARE"
     ],
-    "action": "Weak kick",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "action": "Charge power",
+    "tip": "Hold all three to fill the power gauge"
    }
   ]
  },
  "Samurai Shodown III - Blades of Blood": {
   "core": "swanstation",
-  "source": "GameFAQs PS guide by JCulbert, default settings",
+  "source": "GameFAQs PS guide by JCulbert, default settings; Kao Megura's Saturn guide for the shared system",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; toward twice dashes"
+   },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Weak slash",
-    "tip": ""
+    "tip": "{CROSS} + {CIRCLE} dodges, or spins behind them"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Medium slash",
-    "tip": ""
+    "tip": "{CIRCLE} + {SQUARE} is an overhead"
    },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Strong slash",
-    "tip": ""
+    "tip": "Toward + {SQUARE} close shoves them open"
    },
    {
     "buttons": [
@@ -5103,17 +5481,26 @@
    },
    {
     "buttons": [
-     "DPAD"
+     "CROSS",
+     "CIRCLE",
+     "SQUARE"
     ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "action": "Charge",
+    "tip": "Hold all three to fill the POW gauge"
    }
   ]
  },
  "Shaolin": {
   "core": "swanstation",
-  "source": "GameFAQs PS move list by Rook",
+  "source": "GameFAQs PS move list by Rook; cheatcodes.com guide 12502",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Any direction + {SQUARE} side steps"
+   },
    {
     "buttons": [
      "CROSS"
@@ -5133,14 +5520,14 @@
      "SQUARE"
     ],
     "action": "Guard",
-    "tip": "Add R2 for low attacks"
+    "tip": "Add {R2} for low attacks"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Multiple attackers",
-    "tip": ""
+    "tip": "Hits everyone around you"
    },
    {
     "buttons": [
@@ -5168,20 +5555,27 @@
      "L2"
     ],
     "action": "Change stance",
-    "tip": ""
+    "tip": "Hold it to charge"
    }
   ]
  },
  "Star Gladiator - Episode I - Final Crusade": {
   "core": "swanstation",
-  "source": "GameFAQs move list, PlayStation buttons",
+  "source": "GameFAQs move list, PlayStation buttons; namu.wiki and Wikipedia for the plasma moves",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Toward or back + {CIRCLE} side steps"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Vertical slash",
-    "tip": ""
+    "tip": "{SQUARE} + {TRIANGLE} close throws"
    },
    {
     "buttons": [
@@ -5202,14 +5596,30 @@
      "CIRCLE"
     ],
     "action": "Guard",
-    "tip": ""
+    "tip": "Toward + {SQUARE} + {CIRCLE} bounces their hit"
+   },
+   {
+    "buttons": [
+     "SQUARE",
+     "TRIANGLE",
+     "CROSS"
+    ],
+    "action": "Plasma Strike",
+    "tip": "All three; big damage, once each round"
    }
   ]
  },
  "Toshinden 4": {
   "core": "swanstation",
-  "source": "GameFAQs PS FAQ (Toshinden Subaru)",
+  "source": "GameFAQs PS FAQ (Toshinden Subaru); psxdatacenter.com SLES-02493",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "SQUARE"
@@ -5243,14 +5653,14 @@
      "R1"
     ],
     "action": "Weak special",
-    "tip": ""
+    "tip": "One button, no motion needed"
    },
    {
     "buttons": [
      "R2"
     ],
     "action": "Strong special",
-    "tip": ""
+    "tip": "One button, no motion needed"
    },
    {
     "buttons": [
@@ -5258,14 +5668,21 @@
      "L2"
     ],
     "action": "Sidestep",
-    "tip": ""
+    "tip": "{L1} rolls forward, {L2} rolls back"
    }
   ]
  },
  "X-Men - Children of the Atom": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "almarsguides.com PS1 controls; X-Men: Children of the Atom FAQs (GameFAQs archive, strangetextsbutcher.blogspot.com)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks, also in the air"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -5278,7 +5695,7 @@
      "TRIANGLE"
     ],
     "action": "Medium punch",
-    "tip": ""
+    "tip": "Toward + {TRIANGLE} close throws"
    },
    {
     "buttons": [
@@ -5313,7 +5730,7 @@
      "L2"
     ],
     "action": "Dash",
-    "tip": ""
+    "tip": "Knocked down: back + {L2} rolls to safety"
    },
    {
     "buttons": [
@@ -5326,8 +5743,15 @@
  },
  "X-Men - Mutant Academy 2": {
   "core": "swanstation",
-  "source": "almarsguides.com PS1 controls",
+  "source": "PlayStation instruction booklet (archive.org SonyPlaystationManuals)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; flyers tap up twice to fly"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -5347,7 +5771,7 @@
      "R1"
     ],
     "action": "Strong punch",
-    "tip": ""
+    "tip": "Launch them, then press up to follow"
    },
    {
     "buttons": [
@@ -5375,14 +5799,14 @@
      "L2"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press it close to them"
    },
    {
     "buttons": [
      "L1"
     ],
     "action": "Counter",
-    "tip": ""
+    "tip": "Only three in each match"
    }
   ]
  },
@@ -5390,6 +5814,13 @@
   "core": "swanstation",
   "source": "almarsguides.com PS1 controls",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "CROSS"
@@ -5430,7 +5861,7 @@
  },
  "Rise 2 - Resurrection": {
   "core": "swanstation",
-  "source": "psxdatacenter.com PlayStation button list; strength names translated from _FrostByte_'s move list (GameFAQs archive)",
+  "source": "psxdatacenter.com PlayStation button list; strength names translated from _FrostByte_'s move list (GameFAQs archive); PC booklet (archive.org)",
   "rows": [
    {
     "buttons": [
@@ -5459,7 +5890,7 @@
      "R2"
     ],
     "action": "Turbo punch",
-    "tip": ""
+    "tip": "The strongest punch"
    },
    {
     "buttons": [
@@ -5481,13 +5912,13 @@
      "L2"
     ],
     "action": "Turbo kick",
-    "tip": ""
+    "tip": "Super moves work when your meter flashes"
    }
   ]
  },
  "Capcom Fighting Evolution": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 button mapping",
+  "source": "PS2 instruction booklet, page 3 (archive.org: ps2_Capcom_Fighting_Evolution_USA)",
   "rows": [
    {
     "buttons": [
@@ -5542,14 +5973,14 @@
  },
  "Hyper Street Fighter II - The Anniversary Edition": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 guide, default settings",
+  "source": "GameFAQs PS2 guide, default settings; Street Fighter II guides (GameFAQs archive)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": "Back blocks"
+    "tip": "Back blocks, down and back blocks low"
    },
    {
     "buttons": [
@@ -5570,7 +6001,7 @@
      "R1"
     ],
     "action": "Heavy punch",
-    "tip": ""
+    "tip": "Toward + {R1} close throws"
    },
    {
     "buttons": [
@@ -5597,104 +6028,111 @@
  },
  "Dragon Ball Z - Budokai 3": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 character guide",
+  "source": "PS2 instruction booklet, pages 3 and 4 (archive.org: ps2_Dragon_Ball_Z-_Budokai_3_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Tap twice and hold to dash"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} grapples"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Kick",
-    "tip": ""
+    "tip": "{SQUARE} + {TRIANGLE} breaks a guard"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Ki blast",
-    "tip": ""
+    "tip": "Press as they fly back to chase them"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Guard",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "L1"
-    ],
-    "action": "Punch + guard",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "R2"
-    ],
-    "action": "Punch + kick",
-    "tip": ""
+    "tip": "With toward: teleport behind them"
    },
    {
     "buttons": [
      "R1"
     ],
-    "action": "Punch+kick+guard",
-    "tip": ""
+    "action": "Punch + kick",
+    "tip": "One button for the guard breaker"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Punch + guard",
+    "tip": "One button for the grapple"
    }
   ]
  },
  "Fight Club": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 FAQ, controls",
+  "source": "PS2 instruction booklet, page 3 (archive.org: ps2_Fight_Club_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Lead punch",
-    "tip": ""
+    "tip": "Quicker"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Lead kick",
-    "tip": ""
+    "tip": "Quicker"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Power punch",
-    "tip": ""
+    "tip": "Slower, hits harder"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Power kick",
-    "tip": ""
+    "tip": "Slower, hits harder"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Add down for low; time it to counter"
    },
    {
     "buttons": [
      "L1"
     ],
     "action": "Taunt",
-    "tip": ""
+    "tip": "Wins back flashing damage"
    }
   ]
  },
@@ -5748,8 +6186,15 @@
  },
  "King of Fighters '98, The - Ultimate Match": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, page 3 (archive.org: ps2_King_of_Fighters_98_Ultimate_Match_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; toward twice dashes"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -5762,7 +6207,7 @@
      "TRIANGLE"
     ],
     "action": "Strong punch",
-    "tip": ""
+    "tip": "Toward or back close: throw"
    },
    {
     "buttons": [
@@ -5776,69 +6221,76 @@
      "CIRCLE"
     ],
     "action": "Strong kick",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "R2"
-    ],
-    "action": "Both strong",
-    "tip": "Strong punch + kick"
+    "tip": "Toward or back close: throw"
    },
    {
     "buttons": [
      "L2"
     ],
     "action": "Both light",
-    "tip": "Light punch + kick"
+    "tip": "Rolls or dodges, depending on your mode"
    },
    {
     "buttons": [
-     "DPAD"
+     "R2"
     ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "action": "Both strong",
+    "tip": "Knocks them away"
    }
   ]
  },
  "King of Fighters XI, The": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, page 9 (archive.org: ps2_King_of_Fighters_XI_The_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; toward twice dashes"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Light punch",
-    "tip": ""
+    "tip": "{SQUARE} + {TRIANGLE} swaps your fighter"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Strong punch",
-    "tip": ""
+    "tip": "Toward or back close: throw"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Light kick",
-    "tip": ""
+    "tip": "{CROSS} + {CIRCLE} also swaps"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Strong kick",
-    "tip": ""
+    "tip": "Toward or back close: throw"
    },
    {
     "buttons": [
      "R1"
     ],
-    "action": "Blown off",
-    "tip": ""
+    "action": "Thrust attack",
+    "tip": "Knocks them away"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Emergency evasion",
+    "tip": "Rolls past attacks; also a safe landing"
    },
    {
     "buttons": [
@@ -5846,46 +6298,46 @@
     ],
     "action": "Taunt",
     "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Back blocks"
    }
   ]
  },
  "Naruto - Ultimate Ninja 3": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 guide, controls",
+  "source": "PS2 instruction booklet, pages 3 to 5 (archive.org: ps2_Naruto_Shonen_Jump_-_Ultimate_Ninja_3_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Run at a wall to run up it"
+   },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Attack",
-    "tip": ""
+    "tip": "Tap for combos; add down to break a guard"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Jump",
-    "tip": ""
+    "tip": "Again in the air; twice on the ground dashes"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
-    "action": "Special (Ougi)",
-    "tip": ""
+    "action": "Ultimate Jutsu",
+    "tip": "Get it ready, then land a hit"
    },
    {
     "buttons": [
      "SQUARE"
     ],
-    "action": "Use items",
+    "action": "Use item",
     "tip": ""
    },
    {
@@ -5893,7 +6345,7 @@
      "L1",
      "R1"
     ],
-    "action": "Switch items",
+    "action": "Switch item",
     "tip": ""
    },
    {
@@ -5901,15 +6353,22 @@
      "L2",
      "R2"
     ],
-    "action": "Block",
+    "action": "Guard",
     "tip": ""
    }
   ]
  },
  "Naruto Shippuden - Ultimate Ninja 4": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 move list by jygting",
+  "source": "PS2 instruction booklet, pages 3 and 4 (archive.org: ps2_Naruto_Shippuden_Shonen_Jump_-_Ultimate_Ninja_4_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Hold down to charge chakra"
+   },
    {
     "buttons": [
      "CIRCLE"
@@ -5922,20 +6381,28 @@
      "CROSS"
     ],
     "action": "Jump",
-    "tip": ""
+    "tip": "Again in the air; twice on the ground dashes"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
-    "action": "Chakra release",
-    "tip": "Then again for the big jutsu"
+    "action": "Ultimate Jutsu",
+    "tip": "Get it ready, then land a hit"
    },
    {
     "buttons": [
      "SQUARE"
     ],
-    "action": "Throw weapon",
+    "action": "Use item",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Switch item",
     "tip": ""
    },
    {
@@ -5945,13 +6412,6 @@
     ],
     "action": "Guard",
     "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "Down charges chakra"
    }
   ]
  },
@@ -6010,17 +6470,24 @@
   "rows": [
    {
     "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Hold a direction to run around them"
+   },
+   {
+    "buttons": [
      "SQUARE"
     ],
     "action": "Horizontal",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} close throws"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Vertical",
-    "tip": ""
+    "tip": "{TRIANGLE} + {CROSS} throws another way"
    },
    {
     "buttons": [
@@ -6048,27 +6515,27 @@
      "R2"
     ],
     "action": "Soul charge",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": "8 directions"
+    "tip": "Powers up your next hits"
    }
   ]
  },
  "Super Dragon Ball Z": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 guide, basic controls",
+  "source": "PS2 instruction booklet, page 3 (archive.org: ps2_Super_Dragon_Ball_Z_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Light attack",
-    "tip": ""
+    "tip": "{SQUARE} + {TRIANGLE} also throws"
    },
    {
     "buttons": [
@@ -6082,7 +6549,7 @@
      "CIRCLE"
     ],
     "action": "Jump / fly",
-    "tip": ""
+    "tip": "Press again in the air to fly"
    },
    {
     "buttons": [
@@ -6096,14 +6563,14 @@
      "L1"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press it close to them"
    },
    {
     "buttons": [
      "L2"
     ],
     "action": "Dash",
-    "tip": ""
+    "tip": "Closes the gap without attacking"
    },
    {
     "buttons": [
@@ -6123,62 +6590,69 @@
  },
  "Tekken 5": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 FAQ, Devil Within basic controls",
+  "source": "PS2 instruction booklet (archive.org: ps2_Tekken_5_USA)",
   "rows": [
    {
     "buttons": [
-     "STICK"
+     "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Back guards; tap up or down to side step"
    },
-   {
-    "buttons": [
-     "SQUARE"
-    ],
-    "action": "Punch",
-    "tip": "Devil Within mode"
-   },
-   {
-    "buttons": [
-     "CROSS"
-    ],
-    "action": "Kick",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "TRIANGLE"
-    ],
-    "action": "Guard",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "CIRCLE"
-    ],
-    "action": "Jump",
-    "tip": ""
-   }
-  ]
- },
- "Tekken Tag Tournament": {
-  "core": "pcsx2",
-  "source": "GameFAQs PS2 controller configuration",
-  "rows": [
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Left punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} close throws"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Right punch",
+    "tip": "{TRIANGLE} + {CIRCLE} throws another way"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Left kick",
     "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Right kick",
+    "tip": ""
+   }
+  ]
+ },
+ "Tekken Tag Tournament": {
+  "core": "pcsx2",
+  "source": "PS2 instruction booklet, page 4 (archive.org: ps2_Tekken_Tag_Tournament_USA)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back guards; tap up or down to side step"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Left punch",
+    "tip": "{SQUARE} + {CROSS} close throws"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Right punch",
+    "tip": "{TRIANGLE} + {CIRCLE} throws another way"
    },
    {
     "buttons": [
@@ -6196,30 +6670,26 @@
    },
    {
     "buttons": [
-     "L2"
+     "L1",
+     "L2",
+     "R1",
+     "R2"
     ],
     "action": "Tag",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
+    "tip": "Swap out: the resting partner heals"
    }
   ]
  },
  "Virtua Fighter 4": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 move list, action keys",
+  "source": "PS2 instruction booklet, page 7 (archive.org: ps2_Virtua_Fighter_4_USA)",
   "rows": [
    {
     "buttons": [
-     "SQUARE"
+     "DPAD"
     ],
-    "action": "Guard",
-    "tip": ""
+    "action": "Move",
+    "tip": "Tap up or down to dodge, hold to walk around"
    },
    {
     "buttons": [
@@ -6227,27 +6697,27 @@
      "CROSS"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "{TRIANGLE} + {SQUARE} close throws"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Kick",
-    "tip": ""
+    "tip": "Press it over a downed foe to hit them"
    },
    {
     "buttons": [
-     "DPAD"
+     "SQUARE"
     ],
-    "action": "Move",
-    "tip": ""
+    "action": "Guard",
+    "tip": "Add down to guard low"
    }
   ]
  },
  "War of the Monsters": {
   "core": "pcsx2",
-  "source": "GameFAQs PS2 guide, configuration 1",
+  "source": "PS2 instruction booklet, page 5 (archive.org: ps2_War_of_the_Monsters_USA)",
   "rows": [
    {
     "buttons": [
@@ -6260,14 +6730,14 @@
     "buttons": [
      "SQUARE"
     ],
-    "action": "Weak attack",
-    "tip": ""
+    "action": "Light attack",
+    "tip": "Far away: shoots"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
-    "action": "Strong attack",
+    "action": "Heavy attack",
     "tip": ""
    },
    {
@@ -6275,7 +6745,7 @@
      "CIRCLE"
     ],
     "action": "Grab / climb",
-    "tip": ""
+    "tip": "Also throws and catches objects"
    },
    {
     "buttons": [
@@ -6289,22 +6759,36 @@
      "R2"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Add {SQUARE} or {TRIANGLE} to counter"
    },
    {
     "buttons": [
      "L1",
      "R1"
     ],
-    "action": "Strafe / lock on",
-    "tip": "Both lock on"
+    "action": "Strafe",
+    "tip": "Both together lock on to a rival"
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Free look",
+    "tip": ""
    }
   ]
  },
  "Bloody Roar 4": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, pages 4, 5 and 9 (archive.org: ps2_Bloody_Roar_4_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Toward twice and hold dashes in"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -6324,36 +6808,43 @@
      "CIRCLE"
     ],
     "action": "Beast",
-    "tip": ""
+    "tip": "Transforms, then does beast attacks"
    },
    {
     "buttons": [
      "CROSS"
     ],
-    "action": "Guard",
-    "tip": "Toward them throws"
+    "action": "Block / throw",
+    "tip": "Add toward up close to throw"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Block",
+    "tip": "Same as {CROSS}"
    },
    {
     "buttons": [
      "L2",
      "R2"
     ],
-    "action": "Step",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
+    "action": "Circle around",
+    "tip": "{L2} toward you, {R2} away"
    }
   ]
  },
  "Virtua Fighter 4 - Evolution": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls (Type A)",
+  "source": "PS2 instruction booklet, page 3; almarsguides.com PS2 controls (Type A)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Tap up or down to dodge, hold to walk around"
+   },
    {
     "buttons": [
      "TRIANGLE",
@@ -6367,21 +6858,21 @@
      "CIRCLE"
     ],
     "action": "Kick",
-    "tip": ""
+    "tip": "Press it over a downed foe to hit them"
    },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Guard",
-    "tip": ""
+    "tip": "Add down to guard low"
    },
    {
     "buttons": [
      "L1"
     ],
     "action": "Punch + guard",
-    "tip": ""
+    "tip": "Throws up close"
    },
    {
     "buttons": [
@@ -6401,8 +6892,15 @@
  },
  "NeoGeo Battle Coliseum": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, page 8 (archive.org: ps2_NeoGeo_Battle_Coliseum_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -6415,7 +6913,7 @@
      "TRIANGLE"
     ],
     "action": "Strong punch",
-    "tip": ""
+    "tip": "Toward or back close: throw"
    },
    {
     "buttons": [
@@ -6429,14 +6927,14 @@
      "CIRCLE"
     ],
     "action": "Strong kick",
-    "tip": ""
+    "tip": "Toward or back close: throw"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "Switch partner",
-    "tip": ""
+    "tip": "Tag battles; the resting partner heals"
    },
    {
     "buttons": [
@@ -6447,79 +6945,93 @@
    },
    {
     "buttons": [
-     "DPAD"
+     "L1"
     ],
-    "action": "Move",
-    "tip": "Back blocks"
+    "action": "Taunt",
+    "tip": ""
    }
   ]
  },
  "Godzilla - Save the Earth": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, pages 3 to 5 (archive.org: ps2_Godzilla-_Save_the_Earth_USA)",
   "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "Quicker; harder while running"
    },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Kick",
-    "tip": ""
+    "tip": "Slower, hits harder"
    },
    {
     "buttons": [
      "CIRCLE"
     ],
     "action": "Fierce attack",
-    "tip": ""
+    "tip": "{CROSS} + {CIRCLE} in Rage Mode: finisher"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Does not stop sweeps or beams"
    },
    {
     "buttons": [
      "R1"
     ],
-    "action": "Beam / projectile",
-    "tip": ""
+    "action": "Beam",
+    "tip": "Tap for a shot, hold to charge the beam"
    },
    {
     "buttons": [
      "L1"
     ],
     "action": "Grab",
-    "tip": ""
+    "tip": "Then {CROSS}, {SQUARE} or {CIRCLE} throws"
    },
    {
     "buttons": [
      "L2"
     ],
     "action": "Duck / run",
-    "tip": ""
+    "tip": "Hold while moving to run"
    },
    {
     "buttons": [
      "R2"
     ],
     "action": "Jump / fly",
-    "tip": ""
+    "tip": "Hold to fly with winged monsters"
    }
   ]
  },
  "MTV Celebrity Deathmatch": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, page 4 (archive.org: ps2_MTVs_Celebrity_Deathmatch_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "CROSS"
@@ -6546,7 +7058,7 @@
      "CIRCLE"
     ],
     "action": "Kick / grapple",
-    "tip": ""
+    "tip": "Also uses things in the arena"
    },
    {
     "buttons": [
@@ -6558,37 +7070,44 @@
    },
    {
     "buttons": [
-     "L2"
-    ],
-    "action": "Taunt",
-    "tip": ""
-   },
-   {
-    "buttons": [
      "R2"
     ],
     "action": "Super move",
+    "tip": "When your power meter is full"
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Taunt",
     "tip": ""
    }
   ]
  },
  "Tekken 4": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, pages 3 and 15 (archive.org: ps2_Tekken_4_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back guards; up or down walks around them"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Left punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} close throws"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Right punch",
-    "tip": ""
+    "tip": "{TRIANGLE} + {CIRCLE} throws another way"
    },
    {
     "buttons": [
@@ -6603,13 +7122,6 @@
     ],
     "action": "Right kick",
     "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
    }
   ]
  },
@@ -6617,6 +7129,13 @@
   "core": "pcsx2",
   "source": "PS2 instruction booklet, KOF 2002/2003",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; toward twice dashes"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -6629,7 +7148,7 @@
      "TRIANGLE"
     ],
     "action": "Strong punch",
-    "tip": ""
+    "tip": "Toward or back close: throw"
    },
    {
     "buttons": [
@@ -6643,7 +7162,7 @@
      "CIRCLE"
     ],
     "action": "Strong kick",
-    "tip": ""
+    "tip": "Toward or back close: throw"
    },
    {
     "buttons": [
@@ -6657,61 +7176,75 @@
      "L2"
     ],
     "action": "Emergency evasion",
-    "tip": ""
+    "tip": "Rolls past attacks"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "MAX activation",
-    "tip": ""
+    "tip": "Uses one power gauge"
    },
    {
     "buttons": [
      "R2"
     ],
     "action": "Knock back",
-    "tip": ""
+    "tip": "Knocks them away"
    }
   ]
  },
  "Arcana Heart": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, pages 4 and 5 (archive.org: ps2_Arcana_Heart_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; up twice double jumps"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
-    "action": "A attack",
-    "tip": ""
+    "action": "Weak attack",
+    "tip": "Weak hits are the safest"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
-    "action": "B attack",
+    "action": "Medium attack",
     "tip": ""
    },
    {
     "buttons": [
      "CIRCLE"
     ],
-    "action": "C attack",
+    "action": "Strong attack",
     "tip": ""
    },
    {
     "buttons": [
      "CROSS"
     ],
-    "action": "S attack",
-    "tip": ""
+    "action": "Homing",
+    "tip": "Hold to rush at them, uses the homing meter"
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Arcana Force",
+    "tip": "Once a round; breaks you out of combos"
    },
    {
     "buttons": [
      "R1"
     ],
-    "action": "A + B",
+    "action": "Weak + medium",
     "tip": ""
    },
    {
@@ -6719,34 +7252,27 @@
      "R2"
     ],
     "action": "Throw",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "L1"
-    ],
-    "action": "A + B + C",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
+    "tip": "Close; press it when grabbed to escape"
    }
   ]
  },
  "Dragon Ball Z - Infinite World": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, page 3 (archive.org: ps2_Dragon_Ball_Z-_Infinite_World_USA)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Tap twice and hold to dash"
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Punch",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} grabs"
    },
    {
     "buttons": [
@@ -6774,7 +7300,7 @@
      "L1"
     ],
     "action": "Gather ki",
-    "tip": ""
+    "tip": "Do it when they are far away"
    },
    {
     "buttons": [
@@ -6787,29 +7313,35 @@
     "buttons": [
      "L2"
     ],
-    "action": "Ki burst",
+    "action": "Ki burn",
     "tip": ""
    },
    {
     "buttons": [
-     "SQUARE",
-     "CROSS"
+     "R2"
     ],
-    "action": "Grab",
-    "tip": "{SQUARE} + {CROSS}"
+    "action": "Attack through",
+    "tip": ""
    }
   ]
  },
  "Saint Seiya - The Sanctuary": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "almarsguides.com PS2 controls; HieiTF's move list (GameFAQs archive)",
   "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Low attack",
-    "tip": ""
+    "tip": "{SQUARE} + {CROSS} explodes your cosmo at level 2"
    },
    {
     "buttons": [
@@ -6823,28 +7355,21 @@
      "CIRCLE"
     ],
     "action": "Special",
-    "tip": ""
+    "tip": "Needs cosmo at level 2 or more"
    },
    {
     "buttons": [
      "TRIANGLE"
     ],
     "action": "Dash",
-    "tip": "Hold with forward"
+    "tip": "Hold with toward"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "Guard",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
+    "tip": "{R1} + {CROSS} grapples"
    }
   ]
  },
@@ -6852,6 +7377,13 @@
   "core": "pcsx2",
   "source": "PS2 instruction booklet, Japanese release, pages 4 and 9 (archive.org)",
   "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
    {
     "buttons": [
      "SQUARE"
@@ -7083,14 +7615,14 @@
      "X"
     ],
     "action": "Jutsu",
-    "tip": ""
+    "tip": "Needs a full chakra gauge"
    },
    {
     "buttons": [
      "Y"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press it close to them"
    },
    {
     "buttons": [
@@ -7105,7 +7637,7 @@
      "CSTICK"
     ],
     "action": "Deflect projectiles",
-    "tip": ""
+    "tip": "Flick it as they reach you"
    }
   ]
  },
@@ -7216,8 +7748,15 @@
  },
  "Mortal Kombat - Armageddon": {
   "core": "dolphin",
-  "source": "StrategyWiki, GameCube controls",
+  "source": "GameCube controller list in GameFAQs FAQ 50260; StrategyWiki",
   "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Up or down side steps"
+   },
    {
     "buttons": [
      "B"
@@ -7248,31 +7787,24 @@
    },
    {
     "buttons": [
-     "L"
-    ],
-    "action": "Change style",
-    "tip": ""
-   },
-   {
-    "buttons": [
      "R"
     ],
     "action": "Block",
-    "tip": ""
+    "tip": "Add back to parry, toward to break a combo"
    },
    {
     "buttons": [
      "Z"
     ],
     "action": "Throw",
-    "tip": ""
+    "tip": "Press it close to them"
    },
    {
     "buttons": [
-     "STICK"
+     "L"
     ],
-    "action": "Move",
-    "tip": ""
+    "action": "Change style",
+    "tip": "Swaps to your weapon or other style"
    }
   ]
  },
@@ -7282,10 +7814,17 @@
   "rows": [
    {
     "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
      "Y"
     ],
     "action": "Light attack",
-    "tip": ""
+    "tip": "Fastest, good for starting combos"
    },
    {
     "buttons": [
@@ -7300,13 +7839,6 @@
      "B"
     ],
     "action": "Partner",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "STICK"
-    ],
-    "action": "Move",
     "tip": ""
    }
   ]
@@ -7437,28 +7969,28 @@
  },
  "Digimon Rumble Arena 2": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, page 5 (archive.org: ps2_Digimon_Rumble_Arena_2_USA)",
   "rows": [
    {
     "buttons": [
      "DPAD"
     ],
     "action": "Move",
-    "tip": ""
+    "tip": "Down crouches"
    },
    {
     "buttons": [
      "CROSS"
     ],
     "action": "Attack",
-    "tip": ""
+    "tip": "Three times, then {SQUARE} for a combo finish"
    },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Special attack",
-    "tip": ""
+    "tip": "Add a direction for others"
    },
    {
     "buttons": [
@@ -7472,27 +8004,27 @@
      "TRIANGLE"
     ],
     "action": "Jump",
-    "tip": ""
+    "tip": "Again at the top to double jump"
    },
    {
     "buttons": [
      "L1"
     ],
     "action": "Guard",
-    "tip": ""
+    "tip": "Add down to guard low"
    },
    {
     "buttons": [
      "R1"
     ],
     "action": "Digivolve",
-    "tip": "Also the ultra attack"
+    "tip": "Full gauge; also the ultra attack"
    }
   ]
  },
  "Shonen Jump's One Piece - Grand Battle": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, page 4 (archive.org: ps2_One_Piece_Shonen_Jumps_-_Grand_Battle_USA)",
   "rows": [
    {
     "buttons": [
@@ -7543,13 +8075,13 @@
      "L2"
     ],
     "action": "Super attack",
-    "tip": ""
+    "tip": "Hold it and press the attack buttons"
    }
   ]
  },
  "Shonen Jump's One Piece - Grand Adventure": {
   "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
+  "source": "PS2 instruction booklet, pages 4 and 7 (archive.org: ps2_One_Piece_Shonen_Jumps_-_Grand_Adventure_USA)",
   "rows": [
    {
     "buttons": [
@@ -7560,28 +8092,28 @@
    },
    {
     "buttons": [
-     "CIRCLE"
+     "CROSS"
     ],
     "action": "Attack forward",
-    "tip": "Also throws an item"
+    "tip": "{CROSS} + {CIRCLE} breaks a guard"
    },
    {
     "buttons": [
-     "TRIANGLE"
+     "CIRCLE"
     ],
     "action": "Attack up",
-    "tip": ""
+    "tip": "Also swings a held item"
    },
    {
     "buttons": [
      "SQUARE"
     ],
     "action": "Throw",
-    "tip": "Also picks up items"
+    "tip": "Also grabs or drops items"
    },
    {
     "buttons": [
-     "CROSS"
+     "TRIANGLE"
     ],
     "action": "Jump",
     "tip": "Twice to double jump"
@@ -7592,15 +8124,15 @@
      "R2"
     ],
     "action": "Guard",
-    "tip": "Add the stick to dash"
+    "tip": "Add the stick toward them to dash"
    },
    {
     "buttons": [
      "L1",
      "L2"
     ],
-    "action": "Skill Gauge attack",
-    "tip": ""
+    "action": "Super attack",
+    "tip": "Hold it, then {CROSS} or {CIRCLE} (uses gauge)"
    },
    {
     "buttons": [
@@ -7772,7 +8304,7 @@
     "buttons": [
      "Y"
     ],
-    "action": "Rave / Dark Bring power",
+    "action": "Rave / Dark Bring",
     "tip": ""
    },
    {
@@ -7794,7 +8326,7 @@
      "L",
      "R"
     ],
-    "action": "Ultimate Groove attack",
+    "action": "Ultimate Groove",
     "tip": "Together, with a full Groove gauge"
    }
   ]
@@ -7845,6 +8377,112 @@
     ],
     "action": "Signature move",
     "tip": "Press both together"
+   }
+  ]
+ },
+ "Tom and Jerry in War of the Whiskers": {
+  "core": "pcsx2",
+  "source": "PS2 instruction booklet, page 3 (archive.org: ps2_Tom_Jerry-_War_of_the_Whiskers_USA)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Punch",
+    "tip": "Hold to charge; throws or swings a held item"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Kick",
+    "tip": "Makes them drop what they are holding"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": "Again in the air to double jump"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Pick up / grab",
+    "tip": "Time it to catch what they throw"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Block",
+    "tip": "Watch out, you can still be grabbed"
+   },
+   {
+    "buttons": [
+     "L2",
+     "R2"
+    ],
+    "action": "Taunt",
+    "tip": "Press both; when the bar is full, go Berserk"
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Tag swap",
+    "tip": "Tag battles only"
+   }
+  ]
+ },
+ "Viewtiful Joe - Red Hot Rumble": {
+  "core": "dolphin",
+  "source": "GameFAQs guides by aiRBat, Klesk963 and Anagram (GameFAQs archive on archive.org); GameSpot GameCube review",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Jump",
+    "tip": "Again in the air to double jump"
+   },
+   {
+    "buttons": [
+     "B",
+     "Y"
+    ],
+    "action": "Attack",
+    "tip": "Up launches them, tap 3 times for a combo"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Special attack",
+    "tip": "Changes with the stick, some charge if held"
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "VFX power",
+    "tip": "Grab a VFX orb first (Slow, Mach Speed, Zoom)"
    }
   ]
  }
