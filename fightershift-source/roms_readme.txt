@@ -47,12 +47,9 @@ GameCube
 [ ] X-Men - Next Dimension (USA).rvz
 [ ] Ultimate Muscle - Legends vs. New Generation (USA).rvz
 [ ] Marvel Nemesis - Rise of the Imperfects (USA).rvz
-[ ] Digimon Rumble Arena 2 (USA).rvz
 [ ] TMNT - Mutant Melee (USA).rvz
 [ ] DreamWorks Shrek - SuperSlam (USA).rvz
-[ ] Shonen Jump's One Piece - Grand Battle (USA).rvz
 [ ] Zatch Bell! Mamodo Battles (USA).rvz
-[ ] Shonen Jump's One Piece - Grand Adventure (USA).rvz
 [ ] Rave Master (USA).rvz
 [ ] Viewtiful Joe - Red Hot Rumble (USA).rvz
 [ ] Custom Robo (USA).rvz
