@@ -48,7 +48,6 @@
     <file>games/deadoralive.json</file>
     <file>games/deadoralive2.json</file>
     <file>games/defjamfightforny.json</file>
-    <file>games/defjamvendetta.json</file>
     <file>games/destrega.json</file>
     <file>games/dragonballgtfinalbout.json</file>
     <file>games/dragonballzbudokai.json</file>
@@ -179,7 +178,6 @@
     <file>games/zerodivide.json</file>
     <file>games/zerodivide2thesecretwish.json</file>
     <file>games/zoidsbattlelegends.json</file>
-    <file>games/defjamvendetta_pcsx2.json</file>
     <file>games/digimonrumblearena2_pcsx2.json</file>
     <file>games/shonenjumpsonepiecegrandadventure_pcsx2.json</file>
     <file>games/shonenjumpsonepiecegrandbattle_pcsx2.json</file>

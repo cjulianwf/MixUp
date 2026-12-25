@@ -42,7 +42,6 @@ GameCube
 [ ] Mortal Kombat - Deadly Alliance (USA) (Rev 1).rvz
 [ ] Mortal Kombat - Deception (USA).rvz
 [ ] Bloody Roar - Primal Fury (USA).rvz
-[ ] Def Jam - Vendetta (USA).rvz
 [ ] Def Jam - Fight for NY (USA).rvz
 [ ] Godzilla - Destroy All Monsters Melee (USA).rvz
 [ ] X-Men - Next Dimension (USA).rvz
@@ -278,7 +277,6 @@ BIOS file in the "system\pcsx2\bios" folder. .iso or .chd, one file per game)
 [ ] War of the Monsters (USA).iso
 [ ] World Heroes Anthology (USA, Canada).iso
 [ ] MTV Celebrity Deathmatch (USA).iso
-[ ] Def Jam - Vendetta (USA).iso
 [ ] Digimon Rumble Arena 2 (USA).iso
 [ ] Shonen Jump's One Piece - Grand Battle (USA).iso
 [ ] Shonen Jump's One Piece - Grand Adventure (USA).iso

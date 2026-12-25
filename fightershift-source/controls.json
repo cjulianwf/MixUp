@@ -1625,68 +1625,6 @@
    }
   ]
  },
- "Def Jam - Vendetta": {
-  "core": "dolphin",
-  "source": "almarsguides.com GameCube controls; Prima guide",
-  "rows": [
-   {
-    "buttons": [
-     "STICK"
-    ],
-    "action": "Move",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "B"
-    ],
-    "action": "Punch or kick",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "A"
-    ],
-    "action": "Grapple",
-    "tip": "Ground submission on a downed foe"
-   },
-   {
-    "buttons": [
-     "X"
-    ],
-    "action": "Run",
-    "tip": "Also climbs the turnbuckle"
-   },
-   {
-    "buttons": [
-     "R"
-    ],
-    "action": "Block",
-    "tip": "Also lifts a downed opponent"
-   },
-   {
-    "buttons": [
-     "L"
-    ],
-    "action": "Dodge / pin",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "CSTICK"
-    ],
-    "action": "Taunt / special",
-    "tip": "Special when Blazin' is full"
-   },
-   {
-    "buttons": [
-     "Y"
-    ],
-    "action": "In or out of ring",
-    "tip": "Hold toward the ropes"
-   }
-  ]
- },
  "Def Jam - Fight for NY": {
   "core": "dolphin",
   "source": "almarsguides.com GameCube controls",
@@ -7907,68 +7845,6 @@
     ],
     "action": "Fly down",
     "tip": ""
-   }
-  ]
- },
- "Def Jam - Vendetta pcsx2": {
-  "core": "pcsx2",
-  "source": "almarsguides.com PS2 controls",
-  "rows": [
-   {
-    "buttons": [
-     "DPAD"
-    ],
-    "action": "Move",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "SQUARE"
-    ],
-    "action": "Strike",
-    "tip": "Hold for a heavy strike"
-   },
-   {
-    "buttons": [
-     "CROSS"
-    ],
-    "action": "Grapple",
-    "tip": "Hold for a heavy grapple; submission on a downed foe"
-   },
-   {
-    "buttons": [
-     "CIRCLE"
-    ],
-    "action": "Run",
-    "tip": "Hold; also climbs the turnbuckle"
-   },
-   {
-    "buttons": [
-     "R1"
-    ],
-    "action": "Block",
-    "tip": "Also lifts a downed opponent"
-   },
-   {
-    "buttons": [
-     "L1"
-    ],
-    "action": "Dodge / pin",
-    "tip": ""
-   },
-   {
-    "buttons": [
-     "RSTICK"
-    ],
-    "action": "Taunt / special",
-    "tip": "Special when Blazin' is full"
-   },
-   {
-    "buttons": [
-     "TRIANGLE"
-    ],
-    "action": "In or out of ring",
-    "tip": "Add a direction"
    }
   ]
  },

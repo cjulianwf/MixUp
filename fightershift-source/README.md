@@ -66,8 +66,7 @@ character select, press F9); there is no who-wins setup. mixup.log shows
 "fixed:" line whenever a player is knocked out or back in. Now built in:
 
 * GameCube: Beyblade VForce - Super Tournament Battle, Bloody Roar - Primal
-  Fury, Capcom vs. SNK 2 EO, Custom Robo, Def Jam - Fight for NY, Def Jam -
-  Vendetta, Dragon Ball Z - Budokai, Dragon Ball Z - Budokai 2, Godzilla -
+  Fury, Capcom vs. SNK 2 EO, Custom Robo, Def Jam - Fight for NY, Dragon Ball Z - Budokai, Dragon Ball Z - Budokai 2, Godzilla -
   Destroy All Monsters Melee, Marvel Nemesis - Rise of the Imperfects, Mortal
   Kombat - Deadly Alliance, Mortal Kombat - Deception, Naruto - Clash of Ninja,
   Naruto - Clash of Ninja 2, Soulcalibur II, Super Smash Bros. Melee, Ultimate
@@ -122,7 +121,7 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   Fighters 2001, The King of Fighters 2002 - Challenge to Ultimate Battle, The
   King of Fighters 2003, The King of Fighters 2006, The King of Fighters XI,
   Virtua Fighter 4, Virtua Fighter 4 - Evolution, War of the Monsters, and the
-  PS2 versions of Def Jam - Vendetta, Digimon Rumble Arena 2, One Piece - Grand
+  PS2 versions of Digimon Rumble Arena 2, One Piece - Grand
   Adventure, One Piece - Grand Battle and Tom and Jerry in War of the Whiskers.
 
 Games without a built-in game file keep memory snapshots while you set them
