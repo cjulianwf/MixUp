@@ -7673,5 +7673,179 @@
     "tip": ""
    }
   ]
+ },
+ "Gotcha Force": {
+  "core": "dolphin",
+  "source": "StrategyWiki, Gotcha Force/Controls (Battle Mode)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": "Tap to slide and dodge"
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Attack",
+    "tip": "Close: melee, far away: shoots"
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Special move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Jump / fly",
+    "tip": "Depends on the Borg"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Power up",
+    "tip": "When the meter is full"
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Switch target",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Target your partner",
+    "tip": ""
+   }
+  ]
+ },
+ "Rave Master": {
+  "core": "dolphin",
+  "source": "Gamicus walkthrough of Groove Adventure Rave: Fighting Live (the Japanese release of Rave Master)",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Weak attack",
+    "tip": "Good for combos"
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Strong attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Jump",
+    "tip": "Twice to double jump"
+   },
+   {
+    "buttons": [
+     "L"
+    ],
+    "action": "Block",
+    "tip": "Time it to the hit for a power block"
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Rave / Dark Bring power",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Z"
+    ],
+    "action": "Drop or switch item",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R"
+    ],
+    "action": "Groove attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L",
+     "R"
+    ],
+    "action": "Ultimate Groove attack",
+    "tip": "Together, with a full Groove gauge"
+   }
+  ]
+ },
+ "TMNT - Mutant Melee": {
+  "core": "dolphin",
+  "source": "Game Vortex and GameZone GameCube reviews",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "A"
+    ],
+    "action": "Main attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "B"
+    ],
+    "action": "Second attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "X"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "Y"
+    ],
+    "action": "Pick up / throw",
+    "tip": "Weapons and objects"
+   },
+   {
+    "buttons": [
+     "L",
+     "X"
+    ],
+    "action": "Signature move",
+    "tip": "Press both together"
+   }
+  ]
  }
 }

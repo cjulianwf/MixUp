@@ -1,0 +1,227 @@
+{
+ "fixed": {
+  "source": "The game's own win check, read from its code on the USA disc (GG4E08): 0x803c543f result (0 = fighting, 1 = team 0 won, 2 = team 1 won, 3 = both fell, 4 = time up, nobody won), written at 0x800297c8 - 0x80029b58; 0x803c6ce0 = 3 in a battle and 0x803c5420 = 3 at its result, both for at least 300 frames; 0x803c54eb / 0x803c54ec the teams of controllers 1 and 2, in use when bits 0 and 1 of 0x803c6ce2 are set. 0x803c6d12 = 2 is the third main menu mode, taken to be versus. Not played in Mix-Up yet",
+  "core": "dolphin",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x803c5420",
+     "type": "u8",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x803c6ce0",
+     "type": "u8",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x803c6d12",
+     "type": "u8",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x803c6ce2",
+     "type": "u8",
+     "op": "==",
+     "value": 3,
+     "mask": "0x3"
+    },
+    {
+     "addr": "0x803c543f",
+     "type": "u8",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x803c54ec",
+     "type": "s8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x803c54eb",
+     "type": "s8",
+     "op": "==",
+     "value": 1
+    }
+   ],
+   [
+    {
+     "addr": "0x803c5420",
+     "type": "u8",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x803c6ce0",
+     "type": "u8",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x803c6d12",
+     "type": "u8",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x803c6ce2",
+     "type": "u8",
+     "op": "==",
+     "value": 3,
+     "mask": "0x3"
+    },
+    {
+     "addr": "0x803c543f",
+     "type": "u8",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x803c54ec",
+     "type": "s8",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x803c54eb",
+     "type": "s8",
+     "op": "==",
+     "value": 0
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x803c5420",
+     "type": "u8",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x803c6ce0",
+     "type": "u8",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x803c6d12",
+     "type": "u8",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x803c6ce2",
+     "type": "u8",
+     "op": "==",
+     "value": 3,
+     "mask": "0x3"
+    },
+    {
+     "addr": "0x803c543f",
+     "type": "u8",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x803c54eb",
+     "type": "s8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x803c54ec",
+     "type": "s8",
+     "op": "==",
+     "value": 1
+    }
+   ],
+   [
+    {
+     "addr": "0x803c5420",
+     "type": "u8",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x803c6ce0",
+     "type": "u8",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x803c6d12",
+     "type": "u8",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x803c6ce2",
+     "type": "u8",
+     "op": "==",
+     "value": 3,
+     "mask": "0x3"
+    },
+    {
+     "addr": "0x803c543f",
+     "type": "u8",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x803c54eb",
+     "type": "s8",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x803c54ec",
+     "type": "s8",
+     "op": "==",
+     "value": 0
+    }
+   ]
+  ],
+  "also_log": [
+   {
+    "addr": "0x803c543f",
+    "type": "u8",
+    "name": "result"
+   },
+   {
+    "addr": "0x803c5420",
+    "type": "u8",
+    "name": "battle stage"
+   },
+   {
+    "addr": "0x803c6ce0",
+    "type": "u8",
+    "name": "game stage"
+   },
+   {
+    "addr": "0x803c6d12",
+    "type": "u8",
+    "name": "mode"
+   },
+   {
+    "addr": "0x803c6ce2",
+    "type": "u8",
+    "name": "controllers"
+   },
+   {
+    "addr": "0x803c54eb",
+    "type": "s8",
+    "name": "P1 team"
+   },
+   {
+    "addr": "0x803c54ec",
+    "type": "s8",
+    "name": "P2 team"
+   }
+  ]
+ }
+}

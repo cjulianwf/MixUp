@@ -1,0 +1,65 @@
+{
+ "fixed": {
+  "source": "The game's own final ranking, read from its code on the USA disc (GVCE08): 0x803186fc counts finished versus matches and goes up in the same step (0x8016b8e8) that writes the winning player to 0x803188aa (0x8016b978; player 0 = controller 1); 0x803188ac = 1 in versus. The result comes after the last round, and a tie is broken by the game. Not played in Mix-Up yet",
+  "core": "dolphin",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x803186fc",
+     "type": "s32",
+     "op": "rises"
+    },
+    {
+     "addr": "0x803188ac",
+     "type": "u8",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x803188aa",
+     "type": "s16",
+     "op": "==",
+     "value": 1
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x803186fc",
+     "type": "s32",
+     "op": "rises"
+    },
+    {
+     "addr": "0x803188ac",
+     "type": "u8",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x803188aa",
+     "type": "s16",
+     "op": "==",
+     "value": 0
+    }
+   ]
+  ],
+  "also_log": [
+   {
+    "addr": "0x803186fc",
+    "type": "s32",
+    "name": "matches finished"
+   },
+   {
+    "addr": "0x803188aa",
+    "type": "s16",
+    "name": "winning player"
+   },
+   {
+    "addr": "0x803188ac",
+    "type": "u8",
+    "name": "versus"
+   }
+  ]
+ }
+}

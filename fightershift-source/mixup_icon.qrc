@@ -72,6 +72,7 @@
     <file>games/gaspfightersnextream.json</file>
     <file>games/godzilladestroyallmonstersmelee.json</file>
     <file>games/godzillasavetheearth.json</file>
+    <file>games/gotchaforce.json</file>
     <file>games/guiltygear.json</file>
     <file>games/guiltygearxxaccentcoreplus.json</file>
     <file>games/gundambattleassault.json</file>
@@ -117,6 +118,7 @@
     <file>games/psychicforce.json</file>
     <file>games/psychicforce2012.json</file>
     <file>games/rakugakids.json</file>
+    <file>games/ravemaster.json</file>
     <file>games/rise2resurrection.json</file>
     <file>games/rivalschoolsunitedbyfate.json</file>
     <file>games/robopit.json</file>
@@ -152,11 +154,13 @@
     <file>games/tekken4.json</file>
     <file>games/tekken5.json</file>
     <file>games/tekkentagtournament.json</file>
+    <file>games/tmntmutantmelee.json</file>
     <file>games/tobalno1.json</file>
     <file>games/tomandjerryinfistsoffurry.json</file>
     <file>games/toshinden4.json</file>
     <file>games/transformersbeastwarstransmetals.json</file>
     <file>games/ultimatemusclelegendsvsnewgeneration.json</file>
+    <file>games/viewtifuljoeredhotrumble.json</file>
     <file>games/virtuafighter3tb.json</file>
     <file>games/virtuafighter4.json</file>
     <file>games/virtuafighter4evolution.json</file>

@@ -1,0 +1,400 @@
+{
+ "fixed": {
+  "source": "The game's own ranking, read from its code on the USA disc (GE5EA4): 0x80280da4 the winning player (-1 = none yet, the player count at 0x80280b48 = nobody), written at 0x800e24fc, held for at least 90 frames and cleared at 0x800efb14 when a match starts; pointers from 0x80280a7c to each player, with the controller at +0x10b (-1 = computer); 0x8028053c = 0 in melee; 0x80280ac4 the game type (1, 2, 12, 13 = frag, last man, king of the hill, keep away, the ones whose ranking was checked); 0x80280dd8 = 1 in team matches, which are left out. Not played in Mix-Up yet",
+  "core": "dolphin",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x80280da4",
+     "type": "s32",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280b48",
+     "type": "s32",
+     "op": ">",
+     "value": 0
+    },
+    {
+     "addr": "0x8028053c",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280dd8",
+     "type": "u8",
+     "op": "!=",
+     "value": 1
+    },
+    {
+     "addr": "0x80280ac4",
+     "type": "s32",
+     "op": "in",
+     "values": [
+      1,
+      2,
+      12,
+      13
+     ]
+    },
+    {
+     "addr": "0x80280a7c",
+     "type": "s8",
+     "follow": [
+      "0x10b"
+     ],
+     "op": "==",
+     "value": 1
+    }
+   ],
+   [
+    {
+     "addr": "0x80280da4",
+     "type": "s32",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x80280b48",
+     "type": "s32",
+     "op": ">",
+     "value": 1
+    },
+    {
+     "addr": "0x8028053c",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280dd8",
+     "type": "u8",
+     "op": "!=",
+     "value": 1
+    },
+    {
+     "addr": "0x80280ac4",
+     "type": "s32",
+     "op": "in",
+     "values": [
+      1,
+      2,
+      12,
+      13
+     ]
+    },
+    {
+     "addr": "0x80280a80",
+     "type": "s8",
+     "follow": [
+      "0x10b"
+     ],
+     "op": "==",
+     "value": 1
+    }
+   ],
+   [
+    {
+     "addr": "0x80280da4",
+     "type": "s32",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x80280b48",
+     "type": "s32",
+     "op": ">",
+     "value": 2
+    },
+    {
+     "addr": "0x8028053c",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280dd8",
+     "type": "u8",
+     "op": "!=",
+     "value": 1
+    },
+    {
+     "addr": "0x80280ac4",
+     "type": "s32",
+     "op": "in",
+     "values": [
+      1,
+      2,
+      12,
+      13
+     ]
+    },
+    {
+     "addr": "0x80280a84",
+     "type": "s8",
+     "follow": [
+      "0x10b"
+     ],
+     "op": "==",
+     "value": 1
+    }
+   ],
+   [
+    {
+     "addr": "0x80280da4",
+     "type": "s32",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x80280b48",
+     "type": "s32",
+     "op": ">",
+     "value": 3
+    },
+    {
+     "addr": "0x8028053c",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280dd8",
+     "type": "u8",
+     "op": "!=",
+     "value": 1
+    },
+    {
+     "addr": "0x80280ac4",
+     "type": "s32",
+     "op": "in",
+     "values": [
+      1,
+      2,
+      12,
+      13
+     ]
+    },
+    {
+     "addr": "0x80280a88",
+     "type": "s8",
+     "follow": [
+      "0x10b"
+     ],
+     "op": "==",
+     "value": 1
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x80280da4",
+     "type": "s32",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280b48",
+     "type": "s32",
+     "op": ">",
+     "value": 0
+    },
+    {
+     "addr": "0x8028053c",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280dd8",
+     "type": "u8",
+     "op": "!=",
+     "value": 1
+    },
+    {
+     "addr": "0x80280ac4",
+     "type": "s32",
+     "op": "in",
+     "values": [
+      1,
+      2,
+      12,
+      13
+     ]
+    },
+    {
+     "addr": "0x80280a7c",
+     "type": "s8",
+     "follow": [
+      "0x10b"
+     ],
+     "op": "==",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x80280da4",
+     "type": "s32",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "addr": "0x80280b48",
+     "type": "s32",
+     "op": ">",
+     "value": 1
+    },
+    {
+     "addr": "0x8028053c",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280dd8",
+     "type": "u8",
+     "op": "!=",
+     "value": 1
+    },
+    {
+     "addr": "0x80280ac4",
+     "type": "s32",
+     "op": "in",
+     "values": [
+      1,
+      2,
+      12,
+      13
+     ]
+    },
+    {
+     "addr": "0x80280a80",
+     "type": "s8",
+     "follow": [
+      "0x10b"
+     ],
+     "op": "==",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x80280da4",
+     "type": "s32",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "addr": "0x80280b48",
+     "type": "s32",
+     "op": ">",
+     "value": 2
+    },
+    {
+     "addr": "0x8028053c",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280dd8",
+     "type": "u8",
+     "op": "!=",
+     "value": 1
+    },
+    {
+     "addr": "0x80280ac4",
+     "type": "s32",
+     "op": "in",
+     "values": [
+      1,
+      2,
+      12,
+      13
+     ]
+    },
+    {
+     "addr": "0x80280a84",
+     "type": "s8",
+     "follow": [
+      "0x10b"
+     ],
+     "op": "==",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x80280da4",
+     "type": "s32",
+     "op": "==",
+     "value": 3
+    },
+    {
+     "addr": "0x80280b48",
+     "type": "s32",
+     "op": ">",
+     "value": 3
+    },
+    {
+     "addr": "0x8028053c",
+     "type": "u8",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "addr": "0x80280dd8",
+     "type": "u8",
+     "op": "!=",
+     "value": 1
+    },
+    {
+     "addr": "0x80280ac4",
+     "type": "s32",
+     "op": "in",
+     "values": [
+      1,
+      2,
+      12,
+      13
+     ]
+    },
+    {
+     "addr": "0x80280a88",
+     "type": "s8",
+     "follow": [
+      "0x10b"
+     ],
+     "op": "==",
+     "value": 0
+    }
+   ]
+  ],
+  "also_log": [
+   {
+    "addr": "0x80280da4",
+    "type": "s32",
+    "name": "winning player"
+   },
+   {
+    "addr": "0x80280ac4",
+    "type": "s32",
+    "name": "game type"
+   },
+   {
+    "addr": "0x80280dd8",
+    "type": "u8",
+    "name": "teams"
+   },
+   {
+    "addr": "0x80280b48",
+    "type": "s32",
+    "name": "players"
+   }
+  ]
+ }
+}

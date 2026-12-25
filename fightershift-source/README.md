@@ -66,13 +66,14 @@ character select, press F9); there is no who-wins setup. mixup.log shows
 "fixed:" line whenever a player is knocked out or back in. Now built in:
 
 * GameCube: Beyblade VForce - Super Tournament Battle, Bloody Roar - Primal
-  Fury, Capcom vs. SNK 2 EO, Custom Robo, Def Jam - Fight for NY,
-  Dragon Ball Z - Budokai, Dragon Ball Z - Budokai 2, DreamWorks Shrek -
-  SuperSlam, Godzilla - Destroy All Monsters Melee, Marvel Nemesis - Rise of the Imperfects, Mortal
-  Kombat - Deadly Alliance, Mortal Kombat - Deception, Naruto - Clash of Ninja,
-  Naruto - Clash of Ninja 2, Soulcalibur II, Super Smash Bros. Melee, Ultimate
-  Muscle - Legends vs. New Generation, X-Men - Next Dimension, Zatch Bell!
-  Mamodo Battles, Zoids - Battle Legends.
+  Fury, Capcom vs. SNK 2 EO, Custom Robo, Def Jam - Fight for NY, Dragon Ball
+  Z - Budokai, Dragon Ball Z - Budokai 2, DreamWorks Shrek - SuperSlam,
+  Godzilla - Destroy All Monsters Melee, Gotcha Force, Marvel Nemesis - Rise
+  of the Imperfects, Mortal Kombat - Deadly Alliance, Mortal Kombat -
+  Deception, Naruto - Clash of Ninja, Naruto - Clash of Ninja 2, Rave Master,
+  Soulcalibur II, Super Smash Bros. Melee, TMNT - Mutant Melee, Ultimate
+  Muscle - Legends vs. New Generation, Viewtiful Joe - Red Hot Rumble, X-Men -
+  Next Dimension, Zatch Bell! Mamodo Battles, Zoids - Battle Legends.
 * Wii: Castlevania Judgment, Dragon Ball Z - Budokai Tenkaichi 3, Guilty Gear
   XX Accent Core Plus, Mortal Kombat - Armageddon, Naruto - Clash of Ninja
   Revolution, Naruto - Clash of Ninja Revolution 2, Naruto Shippuden - Clash of
