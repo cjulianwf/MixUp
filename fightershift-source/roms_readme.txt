@@ -58,7 +58,6 @@ GameCube
 [ ] Beyblade VForce - Super Tournament Battle (USA).rvz
 [ ] Cubix Robots for Everyone - Showdown (USA).rvz
 [ ] Grim Adventures of Billy & Mandy, The (USA).rvz
-[ ] Tom and Jerry in War of the Whiskers (USA).rvz
 
 -------------------------------------------------------------------------------
 Nintendo 64
