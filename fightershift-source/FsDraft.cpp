@@ -64,12 +64,11 @@ FsDraft::FsDraft(const QList<FsGame *> &games, QWidget *parent)
   connect(FsPad::instance(), &FsPad::padsChanged, this, [this]() { updateHints(); update(); });
 }
 
-void FsDraft::begin(int target, int pool, bool blind, const QSet<QString> &filteredOut)
+void FsDraft::begin(int target, int pool, bool blind)
 {
   m_target = target;
   m_pool = pool;
   m_blind = blind;
-  m_filteredOut = filteredOut;
   m_phase = Picking;
   m_turn = 0;
   m_picks[0].clear();
@@ -89,8 +88,7 @@ void FsDraft::begin(int target, int pool, bool blind, const QSet<QString> &filte
   m_systems = QStringList{ "All" };
   QSet<QString> present;
   for (FsGame *g : m_games)
-    if (!m_filteredOut.contains(g->rom().name))
-      present.insert(fs_game_system(g));
+    present.insert(fs_game_system(g));
   for (const char *s : fs_tab_systems)
     if (present.contains(QString::fromLatin1(s)))
       m_systems << QString::fromLatin1(s);
@@ -104,8 +102,6 @@ void FsDraft::rebuildList()
   const QString sys = m_system > 0 && m_system < m_systems.size() ? m_systems[m_system] : QString();
   for (FsGame *g : m_games)
   {
-    if (m_filteredOut.contains(g->rom().name))
-      continue;
     if (m_readyOnly && g->needsSetup())
       continue;
     if (!sys.isEmpty() && fs_game_system(g) != sys)
@@ -639,7 +635,9 @@ void FsDraft::paintTile(QPainter &p, int i, int &budget)
   QPainterPath clip;
   const qreal rad = t.radius ? 10 : 0;
   clip.addRoundedRect(art, rad, rad);
-  p.setClipPath(clip);
+  /* Within the grid's own clip, not instead of it: a cover scrolled partly out
+   * of the grid must not paint over the heading and the console tabs */
+  p.setClipPath(clip, Qt::IntersectClip);
   if (pm.isNull())
     p.fillRect(art, t.panel2);
   else

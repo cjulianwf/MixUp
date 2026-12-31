@@ -20,6 +20,16 @@
 
 class QWidget;
 
+/// What a game still needs before it can start at character select by itself
+enum FsSetupNeed
+{
+  FsSetupReady = 0,
+  FsSetupFull,       // first time: F9 at character select, then who won
+  FsSetupMenus,      // F9 at character select (who won is already known)
+  FsSetupWinner,     // who won still has to be learned
+  FsSetupQuickStart  // was set up, but its quick start is gone or is another core's: F9 again
+};
+
 /// What the player is being asked to do right now
 enum FsStage
 {
@@ -62,6 +72,9 @@ public:
   QWidget *createWidget(QWidget *parent);
 
   bool needsSetup() const;
+  /// The same, and also whether the quick start is there and loads in the core
+  /// in use. Looks at files, so not for every repaint.
+  FsSetupNeed setupNeed() const;
 
   /* Test mode: what round detection sees right now (GUI thread) */
   /// True while it is watching for a round to end
@@ -149,6 +162,8 @@ private:
   /* Checkpoint at character select: later loads take seconds instead of minutes */
   QString statePath() const;
   bool checkpointsEnabled() const;
+  bool checkpointUsable() const;
+  bool checkpointFits(const QString &made, bool *otherBuild) const;
   void restoreState();    // GUI thread (queued from the timing thread)
   void saveCheckpoint();  // GUI thread (queued from the timing thread)
   void fallbackBoot();    // GUI thread: the checkpoint failed, boot the long way

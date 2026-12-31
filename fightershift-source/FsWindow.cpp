@@ -302,14 +302,11 @@ FsGame *FsWindow::pickNext()
 {
   QList<FsGame *> choices;
 
-  /* A match: the games the players picked. Otherwise the game filter: only
-   * games left ticked go in the pool */
+  /* A match: the games the players picked. Otherwise every game */
   if (m_matchMode && !m_pool.isEmpty())
     choices = m_pool;
   else
-    for (FsGame *g : m_games)
-      if (!m_disabled.contains(g->rom().name))
-        choices << g;
+    choices = m_games;
   if (choices.isEmpty())
     choices << (m_current ? m_current : m_games.first());
 
@@ -377,7 +374,7 @@ void FsWindow::advance()
     next = m_setupQueue.takeFirst();
   else
   {
-    /* Round 1 is the host the player chose; after that, the filtered pool */
+    /* Round 1 is the host the player chose; after that, the pool */
     next = (m_round == 0 && m_host) ? m_host : pickNext();
     /* A game that comes up before its one-time setup is done gets it now (that
      * doesn't count as a round) */

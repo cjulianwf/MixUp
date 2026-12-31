@@ -31,9 +31,9 @@ public:
   FsDraft(const QList<FsGame *> &games, QWidget *parent = nullptr);
 
   /// Starts picking for a new match
-  void begin(int target, int pool, bool blind, const QSet<QString> &filteredOut);
+  void begin(int target, int pool, bool blind);
   /// Starts again with the same settings (new picks after a match)
-  void restart() { begin(m_target, m_pool, m_blind, m_filteredOut); }
+  void restart() { begin(m_target, m_pool, m_blind); }
 
   bool padPressed(int player, int button) override;
   int target() const { return m_target; }
@@ -89,7 +89,6 @@ private:
 
   QList<FsGame *> m_games;
   QList<FsGame *> m_list; // shown, after the filters
-  QSet<QString> m_filteredOut;
   QStringList m_systems; // tabs: "All" then each system with games
 
   int m_target = 5, m_pool = 6;

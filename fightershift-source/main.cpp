@@ -1,12 +1,14 @@
 #include <QLineEdit>
 #include <QListWidget>
+#include <QCollator>
+#include <QPainter>
+#include <QStyledItemDelegate>
 #include <QLabel>
 #include <QVBoxLayout>
 #include <QShortcut>
 #include <QKeyEvent>
 #include <functional>
 #include "FsDraft.h"
-#include "FsGameFilter.h"
 #include "FsLibrary.h"
 #include "FsLog.h"
 #include "FsMatch.h"
@@ -145,32 +147,82 @@ static void fs_center_on(QWidget *w, QScreen *screen)
   w->move(area.center() - QPoint(size.width() / 2, size.height() / 2));
 }
 
+/* The test mode list: each game's name, and on the right what it still needs */
+class FsTestDelegate : public QStyledItemDelegate
+{
+public:
+  enum { GameRole = Qt::UserRole, BadgeRole, HelpRole };
+  using QStyledItemDelegate::QStyledItemDelegate;
+
+  void paint(QPainter *p, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+  {
+    QStyledItemDelegate::paint(p, option, index);
+
+    const FsTheme &t = fs_theme();
+    const QString badge = index.data(BadgeRole).toString();
+    const QRectF r = QRectF(option.rect).adjusted(0, 0, -10, 0);
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing);
+    if (badge.isEmpty())
+    {
+      p->setFont(t.body(12.5));
+      p->setPen(t.muted);
+      p->drawText(r, Qt::AlignRight | Qt::AlignVCenter, "Ready");
+      p->restore();
+      return;
+    }
+    const QFont bold = t.body(11.5, QFont::Bold);
+    const qreal w = QFontMetricsF(bold).horizontalAdvance(badge) + 22;
+    const QRectF pill(r.right() - w, r.center().y() - 11, w, 22);
+    fs_draw_panel(*p, pill, t.warn, t.warn);
+    p->setFont(bold);
+    p->setPen(t.bg);
+    p->drawText(pill, Qt::AlignCenter, badge);
+    /* What to do about it, where there is room next to the name */
+    const QString help = index.data(HelpRole).toString();
+    const qreal nameEnd = r.left() + 24 + QFontMetricsF(option.font).horizontalAdvance(index.data().toString());
+    p->setFont(t.body(12.5));
+    if (pill.left() - 12 - QFontMetricsF(p->font()).horizontalAdvance(help) > nameEnd)
+    {
+      p->setPen(t.text);
+      p->drawText(QRectF(r.left(), r.top(), pill.left() - 12 - r.left(), r.height()),
+                  Qt::AlignRight | Qt::AlignVCenter, help);
+    }
+    p->restore();
+  }
+};
+
 /* The hidden test mode's game list: type to search, Enter or A to open the
- * game's ready-up screen, Esc or B to leave */
+ * game's ready-up screen, Esc or B to leave. Games that still need their
+ * one-time setup come first and are marked. */
 class FsTestPicker : public QWidget, public FsPadTarget
 {
 public:
   FsTestPicker(const QList<FsGame *> &games, std::function<void(FsGame *)> play, std::function<void()> leave)
     : m_games(games), m_play(std::move(play)), m_leave(std::move(leave))
   {
+    /* Alphabetical, numbers in order, like the game picks */
+    QCollator collator;
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    collator.setNumericMode(true);
+    std::stable_sort(m_games.begin(), m_games.end(), [&collator](FsGame *a, FsGame *b) {
+      return collator.compare(a->rom().name, b->rom().name) < 0;
+    });
+
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(40, 32, 40, 24);
     layout->setSpacing(12);
     auto *title = new QLabel("TEST MODE: pick one game to see its ready-up screen and play it. "
                              "Nothing is scored or saved.");
     title->setWordWrap(true);
+    m_summary = new QLabel();
+    m_summary->setWordWrap(true);
     m_search = new QLineEdit();
     m_search->setPlaceholderText("Search games");
     m_search->setClearButtonEnabled(true);
     m_list = new QListWidget();
-    for (int i = 0; i < m_games.size(); i++)
-    {
-      auto *item = new QListWidgetItem(QString("%1   (%2)").arg(m_games[i]->rom().name, fs_game_system(m_games[i])));
-      item->setData(Qt::UserRole, i);
-      m_list->addItem(item);
-    }
-    m_list->sortItems();
-    m_list->setCurrentRow(0);
+    m_list->setItemDelegate(new FsTestDelegate(m_list));
+    m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     auto *help = new QLabel("Enter or A: open    LB / RB: jump 10    Esc or B: back");
     m_note = new QLabel();
     m_note->setWordWrap(true);
@@ -178,23 +230,14 @@ public:
     m_note->hide();
     layout->addWidget(title);
     layout->addWidget(m_note);
+    layout->addWidget(m_summary);
     layout->addWidget(m_search);
     layout->addWidget(m_list, 1);
     layout->addWidget(help);
     setFocusProxy(m_search);
     m_search->installEventFilter(this);
 
-    QObject::connect(m_search, &QLineEdit::textChanged, this, [this](const QString &text) {
-      int first = -1;
-      for (int i = 0; i < m_list->count(); i++)
-      {
-        const bool show = m_list->item(i)->text().contains(text.trimmed(), Qt::CaseInsensitive);
-        m_list->item(i)->setHidden(!show);
-        if (show && first < 0)
-          first = i;
-      }
-      m_list->setCurrentRow(first);
-    });
+    QObject::connect(m_search, &QLineEdit::textChanged, this, [this]() { m_list->setCurrentRow(applySearch()); });
     QObject::connect(m_list, &QListWidget::itemDoubleClicked, this, [this]() { open(); });
   }
 
@@ -225,6 +268,14 @@ public:
   }
 
 protected:
+  /* A test may just have set a game up, so what each one needs is read again
+   * every time the list comes up */
+  void showEvent(QShowEvent *event) override
+  {
+    refresh();
+    QWidget::showEvent(event);
+  }
+
   bool eventFilter(QObject *watched, QEvent *event) override
   {
     if (watched == m_search && event->type() == QEvent::KeyPress)
@@ -246,6 +297,71 @@ protected:
   }
 
 private:
+  void refresh()
+  {
+    const QListWidgetItem *current = m_list->currentItem();
+    const int game = current ? current->data(FsTestDelegate::GameRole).toInt() : -1;
+    const bool neededSetup = current && !current->data(FsTestDelegate::BadgeRole).toString().isEmpty();
+
+    m_list->clear();
+    QList<QListWidgetItem *> ready;
+    for (int i = 0; i < m_games.size(); i++)
+    {
+      auto *item = new QListWidgetItem(QString("%1   (%2)").arg(m_games[i]->rom().name, fs_game_system(m_games[i])));
+      QString badge = "SETUP NEEDED", help;
+      switch (m_games[i]->setupNeed())
+      {
+      case FsSetupReady: badge.clear(); break;
+      case FsSetupFull: help = "F9 at character select, then F5 / F6 for who won"; break;
+      case FsSetupMenus: help = "F9 at character select"; break;
+      case FsSetupWinner: help = "F5 / F6 for who won"; break;
+      case FsSetupQuickStart: help = "Quick start missing: F9 at character select again"; break;
+      }
+      item->setData(FsTestDelegate::GameRole, i);
+      item->setData(FsTestDelegate::BadgeRole, badge);
+      item->setData(FsTestDelegate::HelpRole, help);
+      if (badge.isEmpty())
+        ready << item;
+      else
+        m_list->addItem(item);
+    }
+    const int needed = m_list->count();
+    for (QListWidgetItem *item : ready)
+      m_list->addItem(item);
+
+    m_summary->setText(needed ? QString("%1 of %2 games need setup. They are at the top of the list.")
+                                  .arg(needed).arg(m_games.size())
+                              : QString("All %1 games are set up.").arg(m_games.size()));
+    m_summary->setStyleSheet(QString("font-weight: bold; color: %1;")
+                               .arg((needed ? fs_theme().warn : fs_theme().good).name()));
+
+    /* Stay on the same game, or go to the next one to set up if this one's
+     * setup is now done */
+    int row = applySearch();
+    for (int i = 0; i < m_list->count(); i++)
+    {
+      const QListWidgetItem *item = m_list->item(i);
+      if (item->data(FsTestDelegate::GameRole).toInt() == game && !item->isHidden() &&
+          !(neededSetup && item->data(FsTestDelegate::BadgeRole).toString().isEmpty()))
+        row = i;
+    }
+    m_list->setCurrentRow(row);
+  }
+
+  /// Hides the games that don't match the search; returns the first that does
+  int applySearch()
+  {
+    int first = -1;
+    for (int i = 0; i < m_list->count(); i++)
+    {
+      const bool show = m_list->item(i)->text().contains(m_search->text().trimmed(), Qt::CaseInsensitive);
+      m_list->item(i)->setHidden(!show);
+      if (show && first < 0)
+        first = i;
+    }
+    return first;
+  }
+
   void step(int by)
   {
     QList<int> shown;
@@ -262,7 +378,7 @@ private:
   {
     QListWidgetItem *item = m_list->currentItem();
     if (item && !item->isHidden())
-      m_play(m_games.at(item->data(Qt::UserRole).toInt()));
+      m_play(m_games.at(item->data(FsTestDelegate::GameRole).toInt()));
   }
 
   QList<FsGame *> m_games;
@@ -270,6 +386,7 @@ private:
   std::function<void()> m_leave;
   QLineEdit *m_search = nullptr;
   QLabel *m_note = nullptr;
+  QLabel *m_summary = nullptr;
   QListWidget *m_list = nullptr;
 };
 
@@ -365,27 +482,15 @@ int main(int argc, char *argv[])
 
   const qint64 savesMs = startTimer.elapsed();
 
-  /* derailleur's layout: a window of pages (New match, Game Filter,
-   * Settings, Log), and the game in its own window once a match starts */
+  /* derailleur's layout: a window of pages (New match, Settings, Log), and the game in its own window once a match starts */
   FsWindow window(baseDir);
   const qint64 gamesMs = startTimer.elapsed();
   FsToolWindow tools;
   auto *log = new QPlainTextEdit();
-  QStringList names;
-
-  for (FsGame *g : window.games())
-    names << g->rom().name;
 
   fs_box_art_scan(baseDir);
-  auto *filter = new FsGameFilter(names);
   auto *matchStack = new QStackedWidget();
-  auto *newMatch = new FsNewMatch(baseDir, [&window, filter]() {
-    const QSet<QString> off = filter->disabled();
-    int n = 0;
-    for (FsGame *g : window.games())
-      n += off.contains(g->rom().name) ? 0 : 1;
-    return n;
-  });
+  auto *newMatch = new FsNewMatch(baseDir, [&window]() { return int(window.games().size()); });
   auto *draft = new FsDraft(window.games());
   auto *settings = new FsSettingsPage();
   matchStack->addWidget(newMatch);
@@ -394,7 +499,6 @@ int main(int argc, char *argv[])
   log->setReadOnly(true);
   log->setMaximumBlockCount(5000);
   tools.addTool(QObject::tr("New match"), matchStack);
-  tools.addTool(QObject::tr("Game Filter"), filter);
   tools.addTool(QObject::tr("Settings"), settings);
   tools.addTool(QObject::tr("Log"), log);
   tools.selectTool(matchStack);
@@ -403,15 +507,12 @@ int main(int argc, char *argv[])
   QObject::connect(&window, &FsWindow::logLine, log, &QPlainTextEdit::appendPlainText);
   for (const QString &line : saveLog)
     log->appendPlainText(line);
-  QObject::connect(filter, &FsGameFilter::filterChanged, &window, &FsWindow::setDisabledGames);
-  QObject::connect(filter, &FsGameFilter::filterChanged, newMatch, [newMatch]() { newMatch->refresh(); });
   QObject::connect(settings, &FsSettingsPage::defaultsChanged, newMatch, [newMatch]() {
     newMatch->setChoices(fs_setting_default_target(), fs_setting_default_pool(), fs_setting_blind_picks());
   });
 
   /* Starts (or resumes) a match in the game window */
   auto play = [&](const FsMatch &m) {
-    window.setDisabledGames(filter->disabled());
     if (!window.isVisible())
       fs_center_on(&window, tools.screen());
     window.showMaximized();
@@ -420,8 +521,8 @@ int main(int argc, char *argv[])
     window.playMatch(m);
   };
 
-  QObject::connect(newMatch, &FsNewMatch::pickGames, draft, [&, matchStack, draft, filter](int target, int pool, bool blind) {
-    draft->begin(target, pool, blind, filter->disabled());
+  QObject::connect(newMatch, &FsNewMatch::pickGames, draft, [&, matchStack, draft](int target, int pool, bool blind) {
+    draft->begin(target, pool, blind);
     matchStack->setCurrentWidget(draft);
     draft->setFocus();
   });
@@ -545,8 +646,6 @@ int main(int argc, char *argv[])
   });
   pads->setActive(true);
 
-  filter->restoreLastList();
-  window.setDisabledGames(filter->disabled());
   /* Start on the main screen; Windows otherwise may pick another one */
   fs_center_on(&tools, QGuiApplication::primaryScreen());
   tools.show();

@@ -57,9 +57,6 @@ public:
   bool padPressed(int player, int button);
   bool wantsPad() const;
 
-  /// Games left out of the pool by the game filter, by name
-  void setDisabledGames(const QSet<QString> &names) { m_disabled = names; }
-
 signals:
   void logLine(const QString &line);
   void sessionEnded();
@@ -109,7 +106,6 @@ private:
   int m_score[2] = { 0, 0 };
   int m_setupTotal = 0;
   FsGame *m_host = nullptr;
-  QSet<QString> m_disabled;
   bool m_inSetup = false;
 
   /* The match being played: its picks are the pool */

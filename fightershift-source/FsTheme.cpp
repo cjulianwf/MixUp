@@ -153,7 +153,7 @@ QString fs_theme_stylesheet()
   const QString r = QString::number(t.radius);
   const QString rs = QString::number(t.radius ? 8 : 0);
 
-  /* Plain widgets (Log, Game Filter, dialogs, the setup buttons) in the
+  /* Plain widgets (Log, the test mode list, dialogs, the setup buttons) in the
    * current look. Custom pages draw themselves. */
   return QString(R"(
 QWidget { background: %1; color: %2; font-family: "%3"; font-size: 14px; }

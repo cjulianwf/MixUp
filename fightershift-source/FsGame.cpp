@@ -270,6 +270,19 @@ bool FsGame::needsSetup() const
   return !m_profile.complete();
 }
 
+FsSetupNeed FsGame::setupNeed() const
+{
+  if (!m_profile.hasMacro)
+    return m_profile.hasRules ? FsSetupMenus : FsSetupFull;
+  if (!m_profile.hasRules)
+    return FsSetupWinner;
+  /* boot() asks for F9 again when there is no quick start it can load. N64
+   * games replay their menu steps instead, so they don't need one. */
+  if (checkpointsEnabled() && !checkpointUsable())
+    return FsSetupQuickStart;
+  return FsSetupReady;
+}
+
 void FsGame::saveProfile()
 {
   std::lock_guard<std::mutex> lock(m_profileLock);
@@ -362,13 +375,8 @@ bool FsGame::boot(QString *error)
       /* Builds before this one wrote "<file size> <file time>": the same size
        * is taken as the same core (copying a core again changes its time) */
       const bool legacy = !made.startsWith(QLatin1String("md5:"));
-      /* Old-style stamps only had the file size: 16806534 bytes is derailleur's Dolphin core */
-      const QString madeAs = legacy && made.section(' ', 0, 0) == QLatin1String("16806534")
-                                 ? QStringLiteral("md5:73e9598809a2e389bfe7ccf31f2c689f") : made;
-      const bool otherBuild = compatible.contains(madeAs);   /* never contains the current core itself */
-      const bool same = otherBuild ||
-                        (legacy ? made.section(' ', 0, 0) == QString::number(QFileInfo(m_corePath).size())
-                                : made == current);
+      bool otherBuild = false;
+      const bool same = checkpointFits(made, &otherBuild);
       if (same && (legacy || otherBuild) && stamp.open(QIODevice::WriteOnly | QIODevice::Truncate))
       {
         stamp.write(current.toUtf8());
@@ -855,6 +863,41 @@ bool FsGame::checkpointsEnabled() const
    * switches it off. */
   return (m_rom.core == "dolphin" || m_rom.core == "flycast" || m_rom.core == "swanstation" ||
           m_rom.core == "pcsx2") && !QFile::exists("NO-QUICK-LOAD.txt");
+}
+
+/* Whether a checkpoint with this stamp loads in the core in use. `otherBuild`:
+ * it was made with another build of the core whose save states are the same. */
+bool FsGame::checkpointFits(const QString &made, bool *otherBuild) const
+{
+  const QString current = coreStamp();
+  const bool legacy = !made.startsWith(QLatin1String("md5:"));
+  /* Old-style stamps only had the file size: 16806534 bytes is derailleur's Dolphin core */
+  const QString madeAs = legacy && made.section(' ', 0, 0) == QLatin1String("16806534")
+                             ? QStringLiteral("md5:73e9598809a2e389bfe7ccf31f2c689f") : made;
+  *otherBuild = compatibleCoreStamps(current).contains(madeAs); /* never contains the current core itself */
+  return *otherBuild || (legacy ? made.section(' ', 0, 0) == QString::number(QFileInfo(m_corePath).size())
+                                : made == current);
+}
+
+/* Whether boot() will find a checkpoint to start from. Follows its steps
+ * without moving any file. */
+bool FsGame::checkpointUsable() const
+{
+  /* One that froze the emulator last time is set aside at the next boot */
+  if (QFile::exists(statePath()) && !QFile::exists(statePath() + ".loading"))
+  {
+    QFile stamp(statePath() + ".core");
+    bool otherBuild = false;
+    if (!stamp.open(QIODevice::ReadOnly) ||
+        checkpointFits(QString::fromUtf8(stamp.readAll()).trimmed(), &otherBuild))
+      return true;
+  }
+  /* One kept aside for this core comes back */
+  const QString current = coreStamp();
+  for (const QString &core : QStringList{ current } + compatibleCoreStamps(current))
+    if (QFile::exists(statePath() + ".core-" + core.mid(4, 12)))
+      return true;
+  return false;
 }
 
 void FsGame::restoreState()

@@ -9,7 +9,7 @@ class QStackedWidget;
 
 /**
  * Mix-Up's main window: pages chosen from a sidebar, the same layout as
- * derailleur's DrToolWindow (Log, Start Game, Game Filter). The game itself
+ * derailleur's DrToolWindow (Log, Start Game). The game itself
  * plays in its own window.
  */
 class FsToolWindow : public QWidget

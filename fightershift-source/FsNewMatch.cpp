@@ -227,7 +227,7 @@ void FsNewMatch::paintPage(QPainter &p)
   const int avail = m_gamesAvailable ? m_gamesAvailable() : 0;
   p.drawText(QRectF(m_rightX, m_targetBox.bottom() + 6, m_targetBox.width() * 2 + 12, 22),
              Qt::AlignLeft | Qt::AlignVCenter,
-             mp < 2 ? QString("Add at least 2 games to the roms folder (or tick them in Game Filter) to play.")
+             mp < 2 ? QString("Add at least 2 games to the roms folder to play.")
                     : QString("%1 picks each  ·  %2 games to choose from").arg(qMin(m_pool, mp) / 2).arg(avail));
 
   /* Pick mode */
