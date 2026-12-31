@@ -678,6 +678,15 @@ bool FsGame::boot(QString *error)
       m_core->options()->setOptionValue("pcsx2_enable_cheats", "disabled");
     }
 
+    /* This game's own options (built-in game file, "core_options") */
+    for (auto it = m_fixed.coreOptions.constBegin(); it != m_fixed.coreOptions.constEnd(); ++it)
+      if (it.key().startsWith(m_rom.core + "_"))
+      {
+        const QByteArray value = it.value().toUtf8();
+        m_core->options()->setOptionValue(it.key().toUtf8().constData(), value.constData());
+        emit logMessage(QString("%1: %2 = %3 for this game").arg(m_rom.core, it.key(), it.value()));
+      }
+
     /* For testing: mixup.ini [swanstation-<game key>] / [pcsx2-<game key>]
      * sets any of the core's options for that game */
     ini.beginGroup(m_rom.core + "-" + key);

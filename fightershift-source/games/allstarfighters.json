@@ -1,7 +1,11 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 20546 (All-Star Fighters): game pointer 0x1f36b0, +0x4a5b = fight state (1 = Player 1 won, 2 = Player 1 lost)",
+  "source": "read from the Europe disc (SLES-54459) in versus fights: match pointer 0x1f36b0, +0x4aac = round result (1 = Player 1 won, 2 = Player 2 won, 255 = fighting or a draw), checked with KO, time up, double KO and a drawn round; +0x4a5b from RetroAchievements (game 20546) stays 0 in versus",
   "core": "pcsx2",
+  "core_options": {
+   "pcsx2_renderer": "Software (HW)",
+   "pcsx2_sw_renderer_threads": "1"
+  },
   "p1_lost": [
    {
     "addr": "0x1f36b0",
@@ -9,7 +13,16 @@
     "op": "==",
     "value": 2,
     "follow": [
-     "0x4a5b"
+     "0x4aac"
+    ]
+   },
+   {
+    "addr": "0x1f36b0",
+    "type": "u8",
+    "op": "<=",
+    "value": 99,
+    "follow": [
+     "0x4a6c"
     ]
    }
   ],
@@ -20,10 +33,36 @@
     "op": "==",
     "value": 1,
     "follow": [
-     "0x4a5b"
+     "0x4aac"
+    ]
+   },
+   {
+    "addr": "0x1f36b0",
+    "type": "u8",
+    "op": "<=",
+    "value": 99,
+    "follow": [
+     "0x4a6c"
     ]
    }
   ],
-  "also_log": []
+  "also_log": [
+   {
+    "name": "P1 health",
+    "addr": "0x1f36b0",
+    "type": "u16",
+    "follow": [
+     "0xcfe0"
+    ]
+   },
+   {
+    "name": "P2 health",
+    "addr": "0x1f36b0",
+    "type": "u16",
+    "follow": [
+     "0x1d940"
+    ]
+   }
+  ]
  }
 }

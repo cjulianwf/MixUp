@@ -4,6 +4,7 @@
 #include "FsLearner.h"
 
 #include <QJsonObject>
+#include <QMap>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -120,6 +121,10 @@ struct FsFixed
    * checkpoint, and nothing turns dual core on for it (games that freeze
    * with it) */
   bool singleCore = false;
+  /* "core_options": options of the emulator core for this game, such as another
+   * renderer for a game measured too slow on the usual one. mixup.ini still
+   * wins over them. */
+  QMap<QString, QString> coreOptions;
 
   bool valid() const { return !lost[0].isEmpty() && !lost[1].isEmpty(); }
   bool load(const QJsonObject &o);

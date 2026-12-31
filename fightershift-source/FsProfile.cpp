@@ -76,6 +76,10 @@ bool FsFixed::load(const QJsonObject &o)
   drawRestarts = o.value("draw_restarts").toBool(false);
   dualCore = o.value("dual_core").toBool(false);
   singleCore = o.value("dual_core").isBool() && !dualCore;
+  coreOptions.clear();
+  const QJsonObject options = o.value("core_options").toObject();
+  for (auto it = options.constBegin(); it != options.constEnd(); ++it)
+    coreOptions.insert(it.key(), it.value().toString());
   patches.clear();
   for (const QJsonValue &pv : o.value("dolphin_onframe").toArray())
   {
