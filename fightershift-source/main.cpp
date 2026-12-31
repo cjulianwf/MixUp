@@ -268,8 +268,6 @@ public:
   }
 
 protected:
-  /* A test may just have set a game up, so what each one needs is read again
-   * every time the list comes up */
   void showEvent(QShowEvent *event) override
   {
     refresh();
@@ -296,7 +294,10 @@ protected:
     return QWidget::eventFilter(watched, event);
   }
 
-private:
+public:
+  /// Reads again what each game needs: when the list comes up, and after a
+  /// test, which may just have set a game up. The list stays shown behind the
+  /// game's window, so closing that brings no showEvent.
   void refresh()
   {
     const QListWidgetItem *current = m_list->currentItem();
@@ -348,6 +349,7 @@ private:
     m_list->setCurrentRow(row);
   }
 
+private:
   /// Hides the games that don't match the search; returns the first that does
   int applySearch()
   {
@@ -605,6 +607,7 @@ int main(int argc, char *argv[])
     if (window.testing())
     {
       picker->setNote(window.testNote());
+      picker->refresh();
       matchStack->setCurrentWidget(picker);
       picker->setFocus();
       return;
