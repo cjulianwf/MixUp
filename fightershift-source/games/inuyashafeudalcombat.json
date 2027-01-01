@@ -1,0 +1,47 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 22114 (Inuyasha - Feudal Combat (USA)): fighter pointers P1 0x44b85c, P2 0x44b860, +0x1c0c = points left. Not played in Mix-Up yet",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x44b85c",
+    "type": "s32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0x1c0c"
+    ]
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x44b860",
+    "type": "s32",
+    "op": "<=",
+    "value": 0,
+    "follow": [
+     "0x1c0c"
+    ]
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x44b85c",
+    "type": "s32",
+    "name": "P1 health",
+    "follow": [
+     "0x1be4"
+    ]
+   },
+   {
+    "addr": "0x44b860",
+    "type": "s32",
+    "name": "P2 health",
+    "follow": [
+     "0x1be4"
+    ]
+   }
+  ],
+  "hold_seconds": 1
+ }
+}

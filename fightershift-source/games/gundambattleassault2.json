@@ -1,0 +1,48 @@
+{
+ "fixed": {
+  "source": "GameShark code, Gundam Battle Assault 2 (USA, SLUS-01418): HP P1 8017B554; RetroAchievements code notes: P2 HP 0x180b6c, P2 HP bars 0x180b74. P1 HP bars 0x17b55c by the same layout (worked out, not published). Out of HP on the last bar. Not played in Mix-Up yet",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x17b554",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   },
+   {
+    "addr": "0x17b55c",
+    "type": "u8",
+    "op": "in",
+    "values": [
+     0,
+     255
+    ]
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x180b6c",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   },
+   {
+    "addr": "0x180b74",
+    "type": "u8",
+    "op": "in",
+    "values": [
+     0,
+     255
+    ]
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x0df802",
+    "type": "u8",
+    "name": "game mode (2 = VS 2P)"
+   }
+  ],
+  "hold_seconds": 1
+ }
+}

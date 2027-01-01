@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "DuckStation cheat database, Real Bout Fatal Fury (Europe, SCES-00561): health P1 80195328, P2 80195454 (0xC000 = full, 0 = empty). A ring out is not seen. Not played in Mix-Up yet",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x195328",
+    "type": "u16",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x195454",
+    "type": "u16",
+    "op": "==",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

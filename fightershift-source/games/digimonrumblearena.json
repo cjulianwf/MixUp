@@ -1,0 +1,27 @@
+{
+ "fixed": {
+  "source": "Action Replay codes at almarsguides.com, Digimon Rumble Arena (USA): wins P1 801E7180, P2 801E7184; RetroAchievements code notes (game rounds) agree on 0x1e7180. Not played in Mix-Up yet",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1e7184",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1e7180",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": [
+   {
+    "addr": "0x12a928",
+    "type": "u8",
+    "name": "game state (0x60 = 2 players / vs)"
+   }
+  ]
+ }
+}

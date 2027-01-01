@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "DuckStation cheat database, Yusha - Heaven's Gate (Europe, SLES-00713): energy P1 801053EE, P2 801083FE (0xFA = full). A ring out is not seen. Not played in Mix-Up yet",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x1053ee",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x1083fe",
+    "type": "s16",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "fixed": {
+  "source": "DuckStation cheat database and libretro-database GameShark codes, Warpath - Jurassic Park (USA, SLUS-00976): \"P1 / P2 only needs 1 win\", rounds won P1 30030EB7, P2 30030EB8. Not played in Mix-Up yet",
+  "core": "swanstation",
+  "p1_lost": [
+   {
+    "addr": "0x030eb8",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x030eb7",
+    "type": "u8",
+    "op": "rises"
+   }
+  ],
+  "also_log": []
+ }
+}

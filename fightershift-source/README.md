@@ -110,6 +110,11 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   Wu-Tang - Shaolin Style, X-Men - Children of the Atom, X-Men - Mutant
   Academy, X-Men - Mutant Academy 2, Zero Divide, Zero Divide 2 - The Secret
   Wish.
+  Added from public codes on 31 December 2026, not played yet: Digimon Rumble
+  Arena, Galaxy Fight, Gundam Battle Assault 2, International Karate +, Iron &
+  Blood - Warriors of Ravenloft, Primal Rage, Real Bout Fatal Fury, Street
+  Fighter Collection, Warpath - Jurassic Park, X-Men vs. Street Fighter, Yusha
+  - Heaven's Gate.
 * PlayStation 2 (new, not tried yet): All-Star Fighters, Arcana Heart, Bloody
   Roar 4, Capcom Fighting Evolution, Dragon Ball Z - Budokai 3, Dragon Ball Z -
   Infinite World, Fight Club, Fighting Fury, Godzilla - Save the Earth, Hyper
@@ -123,6 +128,11 @@ character select, press F9); there is no who-wins setup. mixup.log shows
   Virtua Fighter 4, Virtua Fighter 4 - Evolution, War of the Monsters, and the
   PS2 versions of Digimon Rumble Arena 2, One Piece - Grand
   Adventure, One Piece - Grand Battle and Tom and Jerry in War of the Whiskers.
+  Added from public codes on 31 December 2026, not played yet: Dragon Ball Z -
+  Budokai Tenkaichi 2, Guilty Gear Isuka, Guilty Gear X2, Inuyasha - Feudal
+  Combat, Kengo - Master of Bushido, Mobile Suit Gundam - Federation vs. Zeon,
+  Onimusha - Blade Warriors, Saint Seiya - The Hades, Street Fighter EX3, The
+  Grim Adventures of Billy & Mandy.
 
 Games without a built-in game file keep memory snapshots while you set them
 up: each time F5 or F6 is pressed after a fight of at least 15 seconds, Mix-Up
@@ -197,8 +207,8 @@ built into Mix-Up for everyone.
   and the triggers L2 / R2. The left stick also works as the D-pad. On PS2 a
   face button press counts as a full press (the PS2's buttons are pressure
   sensitive). Godzilla - Save the Earth / Unleashed, DBZ Budokai Tenkaichi
-  and Super Dragon Ball Z and the Saint Seiya games keep the stick as a real
-  analog stick.
+  1 and 2, Super Dragon Ball Z, Billy & Mandy and the Saint Seiya games keep the
+  stick as a real analog stick.
 
 ## If something is off
 - **A game starts in a menu instead of character select:** press F8. It

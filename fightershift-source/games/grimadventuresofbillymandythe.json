@@ -1,0 +1,167 @@
+{
+ "fixed": {
+  "source": "RetroAchievements code notes, game 21460 (PlayStation 2, USA): match winner name 0x1ee9d68, character names P1 0x96fba8, P2 0x96fbb0 (8 letters each). Nobody is called when both play the same character. Not played in Mix-Up yet",
+  "core": "pcsx2",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "==",
+     "than": {
+      "addr": "0x96fbb0",
+      "type": "u32"
+     }
+    },
+    {
+     "addr": "0x1ee9d6c",
+     "type": "u32",
+     "op": "==",
+     "than": {
+      "addr": "0x96fbb4",
+      "type": "u32"
+     }
+    },
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "!=",
+     "value": 0
+    },
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "!=",
+     "than": {
+      "addr": "0x96fba8",
+      "type": "u32"
+     }
+    }
+   ],
+   [
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "==",
+     "than": {
+      "addr": "0x96fbb0",
+      "type": "u32"
+     }
+    },
+    {
+     "addr": "0x1ee9d6c",
+     "type": "u32",
+     "op": "==",
+     "than": {
+      "addr": "0x96fbb4",
+      "type": "u32"
+     }
+    },
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "!=",
+     "value": 0
+    },
+    {
+     "addr": "0x1ee9d6c",
+     "type": "u32",
+     "op": "!=",
+     "than": {
+      "addr": "0x96fbac",
+      "type": "u32"
+     }
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "==",
+     "than": {
+      "addr": "0x96fba8",
+      "type": "u32"
+     }
+    },
+    {
+     "addr": "0x1ee9d6c",
+     "type": "u32",
+     "op": "==",
+     "than": {
+      "addr": "0x96fbac",
+      "type": "u32"
+     }
+    },
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "!=",
+     "value": 0
+    },
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "!=",
+     "than": {
+      "addr": "0x96fbb0",
+      "type": "u32"
+     }
+    }
+   ],
+   [
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "==",
+     "than": {
+      "addr": "0x96fba8",
+      "type": "u32"
+     }
+    },
+    {
+     "addr": "0x1ee9d6c",
+     "type": "u32",
+     "op": "==",
+     "than": {
+      "addr": "0x96fbac",
+      "type": "u32"
+     }
+    },
+    {
+     "addr": "0x1ee9d68",
+     "type": "u32",
+     "op": "!=",
+     "value": 0
+    },
+    {
+     "addr": "0x1ee9d6c",
+     "type": "u32",
+     "op": "!=",
+     "than": {
+      "addr": "0x96fbb4",
+      "type": "u32"
+     }
+    }
+   ]
+  ],
+  "also_log": [
+   {
+    "addr": "0x1ee9d68",
+    "type": "u32",
+    "name": "winner name"
+   },
+   {
+    "addr": "0x96fba8",
+    "type": "u32",
+    "name": "P1 name"
+   },
+   {
+    "addr": "0x96fbb0",
+    "type": "u32",
+    "name": "P2 name"
+   }
+  ]
+ }
+}

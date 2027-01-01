@@ -238,7 +238,8 @@ bool FsGame::usesAnalogStick(const QString &key)
   static const char *analogGames[] = { "powerstone", "powerstone2", "soulcalibur",
                                          /* PS2 */
                                          "godzillasavetheearth", "godzillaunleashed",
-                                         "dragonballzbudokaitenkaichi", "superdragonballz",
+                                         "dragonballzbudokaitenkaichi", "dragonballzbudokaitenkaichi2", "superdragonballz",
+                                         "grimadventuresofbillymandythe",
                                          "saintseiyathesanctuary", "saintseiyathehades",
                                          "warofthemonsters", "mobilesuitgundamfederationvszeon",
                                          "mobilesuitgundamgundamvszetagundam",

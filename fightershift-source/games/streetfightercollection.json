@@ -1,0 +1,91 @@
+{
+ "fixed": {
+  "source": "GameShark codes (DuckStation cheat database, libretro-database), Street Fighter Collection (USA) disc 1: health P1 80175118, P2 80175484. RetroAchievements code notes for the other pressing: 0x1750e8 and 0x175454, max health 2 bytes later (0x90). The pressing is told apart by both max healths. Not played in Mix-Up yet",
+  "core": "swanstation",
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x17511a",
+     "type": "u16",
+     "op": "==",
+     "value": 144
+    },
+    {
+     "addr": "0x175486",
+     "type": "u16",
+     "op": "==",
+     "value": 144
+    },
+    {
+     "addr": "0x175118",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x1750ea",
+     "type": "u16",
+     "op": "==",
+     "value": 144
+    },
+    {
+     "addr": "0x175456",
+     "type": "u16",
+     "op": "==",
+     "value": 144
+    },
+    {
+     "addr": "0x1750e8",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x17511a",
+     "type": "u16",
+     "op": "==",
+     "value": 144
+    },
+    {
+     "addr": "0x175486",
+     "type": "u16",
+     "op": "==",
+     "value": 144
+    },
+    {
+     "addr": "0x175484",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ],
+   [
+    {
+     "addr": "0x1750ea",
+     "type": "u16",
+     "op": "==",
+     "value": 144
+    },
+    {
+     "addr": "0x175456",
+     "type": "u16",
+     "op": "==",
+     "value": 144
+    },
+    {
+     "addr": "0x175454",
+     "type": "s16",
+     "op": "<=",
+     "value": 0
+    }
+   ]
+  ],
+  "also_log": []
+ }
+}

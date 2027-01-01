@@ -8485,5 +8485,1064 @@
     "tip": "Grab a VFX orb first (Slow, Mach Speed, Zoom)"
    }
   ]
+ },
+ "Warpath - Jurassic Park": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Up jumps, down crouches"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light main attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Heavy main attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light second attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Heavy second attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "L2"
+    ],
+    "action": "Sidestep",
+    "tip": "Left or right"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   }
+  ]
+ },
+ "Primal Rage": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "High quick attack",
+    "tip": "{SQUARE} + {TRIANGLE}: power move"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "High fierce attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Low quick attack",
+    "tip": "{CROSS} + {CIRCLE}: power move"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Low fierce attack",
+    "tip": ""
+   }
+  ]
+ },
+ "X-Men vs. Street Fighter": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; down crouches, up jumps"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "All three punches",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "All three kicks",
+    "tip": ""
+   }
+  ]
+ },
+ "Street Fighter Collection": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls (disc 1)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks; down crouches, up jumps"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "All three punches",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "All three kicks",
+    "tip": ""
+   }
+  ]
+ },
+ "Gundam Battle Assault 2": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Weak punch",
+    "tip": "Any two attack buttons together dodge"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong punch",
+    "tip": "Toward + {TRIANGLE} close stuns"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Weak kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Strong kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Thrusters",
+    "tip": "Moves you in the air"
+   }
+  ]
+ },
+ "Real Bout Fatal Fury": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls (Japanese release, same buttons)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Power attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Change line",
+    "tip": ""
+   }
+  ]
+ },
+ "Advanced Dungeons & Dragons - Iron & Blood - Warriors of Ravenloft": {
+  "core": "swanstation",
+  "source": "Game-Rave's Iron & Blood companion guide",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Hold up or down with an attack for high or low"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Normal attack",
+    "tip": "{SQUARE} + {TRIANGLE} uses your artifact"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Heavy attack",
+    "tip": "Slow, hits hard"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Fast attack",
+    "tip": "Down + {CROSS} sweeps"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Combo button",
+    "tip": "Starts the multi-hit combos"
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "High block",
+    "tip": "Stops high and medium attacks"
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Low block",
+    "tip": "Stops low and medium attacks"
+   },
+   {
+    "buttons": [
+     "R1",
+     "R2"
+    ],
+    "action": "Sidestep",
+    "tip": "Toward or away from the screen"
+   }
+  ]
+ },
+ "Galaxy Fight": {
+  "core": "swanstation",
+  "source": "StrategyWiki, Galaxy Fight controls (PlayStation)",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks, down and back blocks low"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Medium attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Strong attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Taunt",
+    "tip": ""
+   }
+  ]
+ },
+ "Digimon Rumble Arena": {
+  "core": "swanstation",
+  "source": "almarsguides.com PS1 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Finishing tech 1",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Finishing tech 2",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Guard",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Digivolve",
+    "tip": "Also the special finish"
+   }
+  ]
+ },
+ "Street Fighter EX3": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back blocks, down and back blocks low"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Medium punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Heavy punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Light kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Medium kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Heavy kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "All three punches",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "All three kicks",
+    "tip": ""
+   }
+  ]
+ },
+ "Dragon Ball Z - Budokai Tenkaichi 2": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Attack",
+    "tip": "Hold with up to knock them away"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Ki blast",
+    "tip": "{L2} + {TRIANGLE} for a blast attack"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Guard",
+    "tip": "With left or right just before a hit: teleport"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Dash",
+    "tip": "{L2} + {CROSS}: dragon dash"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Jump / rise",
+    "tip": "Twice to fly"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Descend",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Charge ki",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Lock on",
+    "tip": ""
+   }
+  ]
+ },
+ "Inuyasha - Feudal Combat": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Weak attack",
+    "tip": "{SQUARE} + {CROSS}: attack with your partner"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Strong attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Finishing move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Jump",
+    "tip": "Twice to jump higher"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Guard",
+    "tip": "{R2} + {SQUARE} breaks a guard"
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Change target",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1",
+     "R1"
+    ],
+    "action": "Change formation",
+    "tip": ""
+   }
+  ]
+ },
+ "Grim Adventures of Billy & Mandy, The": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "STICK"
+    ],
+    "action": "Move",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Light attack",
+    "tip": "Four times for a combo"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Heavy attack",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": "Again in the air to double jump"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Pick up / use",
+    "tip": "{SQUARE} or {TRIANGLE} throws it"
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Dash",
+    "tip": "Then {SQUARE} or {TRIANGLE} to attack"
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Mojo attack",
+    "tip": "Also the Mojo counter"
+   }
+  ]
+ },
+ "Mobile Suit Gundam - Federation vs. Zeon": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Twice to sidestep, in the air to dash"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Shoot",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Close combat",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": "Hold to go higher"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Switch target",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Sub weapon",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Jump and shoot",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Jump and slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Orders to your ally",
+    "tip": ""
+   }
+  ]
+ },
+ "Guilty Gear X2": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back guards, twice to dash or backstep"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Heavy slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Dust",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Taunt",
+    "tip": "Toward + {R2}: respect"
+   }
+  ]
+ },
+ "Guilty Gear Isuka": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Back guards, twice to dash or backdash"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Punch",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Heavy slash",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Turn around",
+    "tip": "You don't turn by yourself in this game"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Dust",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Burst",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Roman cancel",
+    "tip": ""
+   }
+  ]
+ },
+ "Kengo - Master of Bushido": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Twice to step, hold to walk"
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Attack",
+    "tip": "Repeat up close for a combo"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Block",
+    "tip": "Hold; with a direction: evade"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Dodge",
+    "tip": "Back + {SQUARE} parries"
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Secret technique",
+    "tip": "Up close with full ki; far away raises ki"
+   },
+   {
+    "buttons": [
+     "L1",
+     "L2",
+     "R1",
+     "R2"
+    ],
+    "action": "Change stance / combo",
+    "tip": ""
+   }
+  ]
+ },
+ "Onimusha - Blade Warriors": {
+  "core": "pcsx2",
+  "source": "almarsguides.com PS2 controls",
+  "rows": [
+   {
+    "buttons": [
+     "DPAD"
+    ],
+    "action": "Move",
+    "tip": "Twice left or right dashes, up or down changes level"
+   },
+   {
+    "buttons": [
+     "SQUARE"
+    ],
+    "action": "Attack",
+    "tip": "Also picks up and uses items"
+   },
+   {
+    "buttons": [
+     "CROSS"
+    ],
+    "action": "Jump",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "TRIANGLE"
+    ],
+    "action": "Kick",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "CIRCLE"
+    ],
+    "action": "Absorb souls",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L1"
+    ],
+    "action": "Block",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "R1"
+    ],
+    "action": "Ready position",
+    "tip": "Hold to face an enemy"
+   },
+   {
+    "buttons": [
+     "R2"
+    ],
+    "action": "Drop an item",
+    "tip": ""
+   },
+   {
+    "buttons": [
+     "L2"
+    ],
+    "action": "Switch target",
+    "tip": "While in the ready position"
+   }
+  ]
  }
 }

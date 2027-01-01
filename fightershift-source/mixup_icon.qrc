@@ -180,5 +180,26 @@
     <file>games/shonenjumpsonepiecegrandadventure_pcsx2.json</file>
     <file>games/shonenjumpsonepiecegrandbattle_pcsx2.json</file>
     <file>games/tomandjerryinwarofthewhiskers_pcsx2.json</file>
+    <file>games/advanceddungeonsdragonsironbloodwarriorsofravenloft.json</file>
+    <file>games/digimonrumblearena.json</file>
+    <file>games/dragonballzbudokaitenkaichi2.json</file>
+    <file>games/galaxyfight.json</file>
+    <file>games/grimadventuresofbillymandythe.json</file>
+    <file>games/guiltygearisuka.json</file>
+    <file>games/guiltygearx2.json</file>
+    <file>games/gundambattleassault2.json</file>
+    <file>games/internationalkarate.json</file>
+    <file>games/inuyashafeudalcombat.json</file>
+    <file>games/kengomasterofbushido.json</file>
+    <file>games/mobilesuitgundamfederationvszeon.json</file>
+    <file>games/onimushabladewarriors.json</file>
+    <file>games/primalrage.json</file>
+    <file>games/realboutfatalfury.json</file>
+    <file>games/saintseiyathehades.json</file>
+    <file>games/streetfightercollection.json</file>
+    <file>games/streetfighterex3.json</file>
+    <file>games/warpathjurassicpark.json</file>
+    <file>games/xmenvsstreetfighter.json</file>
+    <file>games/yushaheavensgate.json</file>
   </qresource>
 </RCC>

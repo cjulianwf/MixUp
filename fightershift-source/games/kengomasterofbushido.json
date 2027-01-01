@@ -1,0 +1,23 @@
+{
+ "fixed": {
+  "source": "CodeBreaker codes (CheatDevicePS2 database), Kengo - Master of Bushido (USA): health P1 201EBF80, P2 20225AC0 (float, 1.0 = full). Not played in Mix-Up yet",
+  "core": "pcsx2",
+  "p1_lost": [
+   {
+    "addr": "0x1ebf80",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "p2_lost": [
+   {
+    "addr": "0x225ac0",
+    "type": "f32",
+    "op": "<=",
+    "value": 0
+   }
+  ],
+  "also_log": []
+ }
+}

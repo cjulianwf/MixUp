@@ -57,7 +57,6 @@ GameCube
 [ ] Zoids - Battle Legends (USA).rvz
 [ ] Beyblade VForce - Super Tournament Battle (USA).rvz
 [ ] Cubix Robots for Everyone - Showdown (USA).rvz
-[ ] Grim Adventures of Billy & Mandy, The (USA).rvz
 
 -------------------------------------------------------------------------------
 Nintendo 64
@@ -94,7 +93,6 @@ Wii  (not tried yet: Wii games may need their controller set up with F2)
 [ ] Mortal Kombat - Armageddon (USA).rvz
 [ ] Naruto - Clash of Ninja Revolution 2 (USA).rvz
 [ ] Naruto Shippuden - Clash of Ninja Revolution 3 (USA).rvz
-[ ] Dragon Ball Z - Budokai Tenkaichi 2 (USA).rvz
 [ ] Castlevania Judgment (USA).rvz
 [ ] Guilty Gear XX Accent Core Plus (USA).rvz
 [ ] Samurai Shodown Anthology (USA).rvz
@@ -218,6 +216,7 @@ BIOS file in the "system\pcsx2\bios" folder. .iso or .chd, one file per game)
 [ ] Capcom Fighting Evolution (USA).iso
 [ ] Dragon Ball Z - Budokai 3 (USA).iso
 [ ] Dragon Ball Z - Budokai Tenkaichi (USA).iso
+[ ] Dragon Ball Z - Budokai Tenkaichi 2 (USA).iso
 [ ] Dragon Ball Z - Infinite World (USA).iso
 [ ] Fatal Fury - Battle Archives Volume 1 (USA).iso
 [ ] Fatal Fury - Battle Archives Volume 2 (USA, Canada).iso
@@ -266,6 +265,7 @@ BIOS file in the "system\pcsx2\bios" folder. .iso or .chd, one file per game)
 [ ] Shonen Jump's One Piece - Grand Battle (USA).iso
 [ ] Shonen Jump's One Piece - Grand Adventure (USA).iso
 [ ] Tom and Jerry in War of the Whiskers (USA) (En,Es).iso
+[ ] Grim Adventures of Billy & Mandy, The (USA).iso
 [ ] Fighter Maker 2 (USA).iso
 [ ] Mobile Suit Gundam - Federation vs. Zeon (USA).iso
 [ ] Mobile Suit Gundam - Gundam vs. Zeta Gundam (USA).iso
