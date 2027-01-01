@@ -2,6 +2,9 @@
  "fixed": {
   "source": "RetroAchievements code notes, game 24042 (Hyper Street Fighter II): rounds won P1 0x1b00685, P2 0x1b00a85",
   "core": "pcsx2",
+  "core_options": {
+   "pcsx2_deinterlace_mode": "Adaptive TFF"
+  },
   "p1_lost": [
    {
     "addr": "0x1b00a85",

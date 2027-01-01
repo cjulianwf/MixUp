@@ -642,9 +642,8 @@ void QRetro::pictureShown(bool fresh)
   if (m_LastPictureNs)
   {
     const qint64 gap = now - m_LastPictureNs;
-    qint64 step = (gap + 50000) / 100000; /* tenths of a millisecond; the clock never runs backwards */
-    if (step >= PICTURE_STEPS)
-      step = PICTURE_STEPS - 1;
+    /* Tenths of a millisecond, kept inside the table whatever the clock says */
+    const qint64 step = qBound(qint64(0), (gap + 50000) / 100000, qint64(PICTURE_STEPS - 1));
     m_PictureSteps[step]++;
     m_PictureCount++;
     m_PictureSumNs += gap;
@@ -1590,6 +1589,10 @@ void QRetro::timing()
   frame_timer.start();
   m_Stats = FrameStats();
   m_Stats.clock.start();
+  /* Times from the last run don't fit this clock, which starts at 0: reopening
+   * a game would measure a time below zero */
+  m_LastFrameEndNs = 0;
+  m_LastPictureNs = 0;
   /* Every core starts out at the lowest latency, until it shows it can't keep up */
   m_LowLatency = true;
 
