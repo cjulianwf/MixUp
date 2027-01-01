@@ -1,29 +1,96 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 22610 (Saint Seiya - The Sanctuary (Europe) (En,Fr,De,Es,It)): EU pointers 1P 0x5e9a4c, 2P 0x5e9a6c, -0x2284 = life bar (float; not in Demon Pope mode)",
+  "source": "the game's own loser of the fight, read from its code on the Europe disc (SLES-53201): battle data pointer 0x4ee0c8, +0x7dc = the fighter who lost, +0x7d8 = who won, +0x154 = P1's fighter, +0x1d8 = P2's. Filled in at 0x27D250 once its judge at 0x27A0F0 has decided, which is after the chance to get back up, and for time up too; a draw leaves it empty. Life (fighter +0x3fbc) reaches 0 and comes back when a fighter gets up, so it can't be used",
   "core": "pcsx2",
   "p1_lost": [
    {
-    "addr": "0x5e9a4c",
-    "type": "f32",
-    "op": "<=",
-    "value": 0,
+    "addr": "0x4ee0c8",
+    "type": "u32",
     "follow": [
-     "0xffffdd7c"
-    ]
+     "0x7dc"
+    ],
+    "op": "!=",
+    "value": 0
+   },
+   {
+    "addr": "0x4ee0c8",
+    "type": "u32",
+    "follow": [
+     "0x7dc"
+    ],
+    "op": "==",
+    "than": {
+     "addr": "0x4ee0c8",
+     "type": "u32",
+     "follow": [
+      "0x154"
+     ]
+    }
    }
   ],
   "p2_lost": [
    {
-    "addr": "0x5e9a6c",
-    "type": "f32",
-    "op": "<=",
-    "value": 0,
+    "addr": "0x4ee0c8",
+    "type": "u32",
     "follow": [
-     "0xffffdd7c"
-    ]
+     "0x7dc"
+    ],
+    "op": "!=",
+    "value": 0
+   },
+   {
+    "addr": "0x4ee0c8",
+    "type": "u32",
+    "follow": [
+     "0x7dc"
+    ],
+    "op": "==",
+    "than": {
+     "addr": "0x4ee0c8",
+     "type": "u32",
+     "follow": [
+      "0x1d8"
+     ]
+    }
    }
   ],
-  "also_log": []
+  "also_log": [
+   {
+    "name": "P1 life",
+    "addr": "0x4ee0c8",
+    "type": "f32",
+    "follow": [
+     "0x154",
+     "0x3fbc"
+    ]
+   },
+   {
+    "name": "P2 life",
+    "addr": "0x4ee0c8",
+    "type": "f32",
+    "follow": [
+     "0x1d8",
+     "0x3fbc"
+    ]
+   },
+   {
+    "name": "P1 out for good",
+    "addr": "0x4ee0c8",
+    "type": "u8",
+    "follow": [
+     "0x154",
+     "0x3fd4"
+    ]
+   },
+   {
+    "name": "P2 out for good",
+    "addr": "0x4ee0c8",
+    "type": "u8",
+    "follow": [
+     "0x1d8",
+     "0x3fd4"
+    ]
+   }
+  ]
  }
 }
