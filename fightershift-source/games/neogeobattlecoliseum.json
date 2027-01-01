@@ -1,43 +1,61 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 20678 (NeoGeo Battle Coliseum (USA)): each slot's HP, P1 0x439ae8 / 0x439b04, P2 0x439c9c / 0x439cb8 (0 or below = KO)",
+  "source": "the game's own winner flags, read from its code on the USA disc (SLUS-21708): P1 0x439a06, P2 0x439bba (255 = fight not decided, 1 = won, 0 = not), written at 0x188D30 once every fighter of a team is out (or the only one that counts), and by its time-up judge at 0x1B4150. Both 0 = draw",
   "core": "pcsx2",
-  "p1_lost_any": [
-   [
-    {
-     "addr": "0x439ae8",
-     "type": "s16",
-     "op": "<=",
-     "value": 0
-    }
-   ],
-   [
-    {
-     "addr": "0x439b04",
-     "type": "s16",
-     "op": "<=",
-     "value": 0
-    }
-   ]
+  "p1_lost": [
+   {
+    "addr": "0x439bba",
+    "type": "u8",
+    "op": "==",
+    "value": 1
+   },
+   {
+    "addr": "0x439a06",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
   ],
-  "p2_lost_any": [
-   [
-    {
-     "addr": "0x439c9c",
-     "type": "s16",
-     "op": "<=",
-     "value": 0
-    }
-   ],
-   [
-    {
-     "addr": "0x439cb8",
-     "type": "s16",
-     "op": "<=",
-     "value": 0
-    }
-   ]
+  "p2_lost": [
+   {
+    "addr": "0x439a06",
+    "type": "u8",
+    "op": "==",
+    "value": 1
+   },
+   {
+    "addr": "0x439bba",
+    "type": "u8",
+    "op": "==",
+    "value": 0
+   }
   ],
-  "also_log": []
+  "also_log": [
+   {
+    "name": "P1 HP 1",
+    "addr": "0x439ae8",
+    "type": "s16"
+   },
+   {
+    "name": "P1 HP 2",
+    "addr": "0x439b04",
+    "type": "s16"
+   },
+   {
+    "name": "P2 HP 1",
+    "addr": "0x439c9c",
+    "type": "s16"
+   },
+   {
+    "name": "P2 HP 2",
+    "addr": "0x439cb8",
+    "type": "s16"
+   },
+   {
+    "name": "tag rules",
+    "addr": "0x1e76f12",
+    "type": "u8"
+   }
+  ]
  }
 }

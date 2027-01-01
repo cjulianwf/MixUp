@@ -1,11 +1,11 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 7514 (Tekken 4 (USA)): rounds won P1 0x2a963e, P2 0x2a9640",
+  "source": "the game's own rounds won, read from its code on the USA disc (SLUS-20328): player data P1 0x2a95b0, P2 0x2aa4d0, +0x8e = rounds won, raised by its round judge at 0x1BBE70 (both for a double KO). 0x2a9640, which the RetroAchievements notes (game 7514) call P2's rounds, is P1's result of the last round",
   "core": "pcsx2",
   "p1_lost": [
    {
-    "addr": "0x2a9640",
-    "type": "u16",
+    "addr": "0x2aa55e",
+    "type": "s16",
     "op": "rises",
     "value": 0
    }
@@ -13,11 +13,28 @@
   "p2_lost": [
    {
     "addr": "0x2a963e",
-    "type": "u16",
+    "type": "s16",
     "op": "rises",
     "value": 0
    }
   ],
-  "also_log": []
+  "draw_restarts": true,
+  "also_log": [
+   {
+    "name": "P1 result",
+    "addr": "0x2a9640",
+    "type": "s16"
+   },
+   {
+    "name": "P2 result",
+    "addr": "0x2aa560",
+    "type": "s16"
+   },
+   {
+    "name": "round",
+    "addr": "0x356078",
+    "type": "u32"
+   }
+  ]
  }
 }

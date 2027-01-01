@@ -1,31 +1,86 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 20548 (Naruto - Ultimate Ninja 3 (USA)): game data pointer 0x6a31cc, +0x9C8 = P1 battle data, +0x9CC = P2, then +0x68 = health (float)",
+  "source": "RetroAchievements code notes, game 20548 (Naruto - Ultimate Ninja 3 (USA)): game data pointer 0x6a31cc, +0x9C8 = P1 battle data, +0x9CC = P2, then +0x68 = health (float). Time up: the game's own result, +0x960 (1 = P1 won, 2 = P2 won, 3 = draw, 4 = double KO), written by its judge at 0x27F6C0",
   "core": "pcsx2",
-  "p1_lost": [
+  "p1_lost_any": [
+   [
+    {
+     "addr": "0x6a31cc",
+     "type": "f32",
+     "op": "<=",
+     "value": 0,
+     "follow": [
+      "0x9c8",
+      "0x68"
+     ]
+    }
+   ],
+   [
+    {
+     "addr": "0x6a31cc",
+     "type": "f32",
+     "op": ">",
+     "value": 0,
+     "follow": [
+      "0x9c8",
+      "0x68"
+     ]
+    },
+    {
+     "addr": "0x6a31cc",
+     "type": "u32",
+     "op": "==",
+     "value": 2,
+     "follow": [
+      "0x960"
+     ]
+    }
+   ]
+  ],
+  "p2_lost_any": [
+   [
+    {
+     "addr": "0x6a31cc",
+     "type": "f32",
+     "op": "<=",
+     "value": 0,
+     "follow": [
+      "0x9cc",
+      "0x68"
+     ]
+    }
+   ],
+   [
+    {
+     "addr": "0x6a31cc",
+     "type": "f32",
+     "op": ">",
+     "value": 0,
+     "follow": [
+      "0x9cc",
+      "0x68"
+     ]
+    },
+    {
+     "addr": "0x6a31cc",
+     "type": "u32",
+     "op": "==",
+     "value": 1,
+     "follow": [
+      "0x960"
+     ]
+    }
+   ]
+  ],
+  "also_log": [
    {
+    "name": "result",
     "addr": "0x6a31cc",
-    "type": "f32",
-    "op": "<=",
-    "value": 0,
+    "type": "u32",
     "follow": [
-     "0x9c8",
-     "0x68"
+     "0x960"
     ]
    }
-  ],
-  "p2_lost": [
-   {
-    "addr": "0x6a31cc",
-    "type": "f32",
-    "op": "<=",
-    "value": 0,
-    "follow": [
-     "0x9cc",
-     "0x68"
-    ]
-   }
-  ],
-  "also_log": []
+  ]
  }
 }

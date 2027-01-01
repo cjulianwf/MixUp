@@ -1,6 +1,6 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 21140 (Super Dragon Ball Z (USA)): health P1 0x5b1a54, P2 0x5b1a1c (0 or below = KO)",
+  "source": "the game's own rounds won, read from its code on the USA disc (SLUS-21442): P1 0x625504, P2 0x625534, raised by its round judge at 0x3ED0F0 in the frame of the KO, and both raised by a draw. Checked in a fight for a win of each player. The RetroAchievements health addresses (game 21140, 0x5b1a54 / 0x5b1a1c) come from a pool and can belong to either player",
   "core": "pcsx2",
   "core_options": {
    "pcsx2_renderer": "Software (HW)",
@@ -9,20 +9,37 @@
   },
   "p1_lost": [
    {
-    "addr": "0x5b1a54",
-    "type": "s32",
-    "op": "<=",
+    "addr": "0x625534",
+    "type": "s8",
+    "op": "rises",
     "value": 0
    }
   ],
   "p2_lost": [
    {
-    "addr": "0x5b1a1c",
-    "type": "s32",
-    "op": "<=",
+    "addr": "0x625504",
+    "type": "s8",
+    "op": "rises",
     "value": 0
    }
   ],
-  "also_log": []
+  "draw_restarts": true,
+  "also_log": [
+   {
+    "name": "round result",
+    "addr": "0x502140",
+    "type": "s8"
+   },
+   {
+    "name": "health A",
+    "addr": "0x5b1a1c",
+    "type": "s32"
+   },
+   {
+    "name": "health B",
+    "addr": "0x5b1a54",
+    "type": "s32"
+   }
+  ]
  }
 }

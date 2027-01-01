@@ -1,29 +1,42 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 21485 (Naruto Shippuden - Ultimate Ninja 5 (Europe) (En,Fr,De,Es,It)): player pointer 0x8ed410, enemy pointer 0x8ed40c, +0x6C = HP (float)",
+  "source": "the game's own result, read from its code on the Europe disc (SLES-55605): 0x617d70 (0 = fighting, 1 = P1 won, 2 = P2 won, 3 = draw at time up, 4 = double KO), written by its judge at 0x1F7810. Checked in a 2-player match for a win of each player. The RetroAchievements pointers 0x8ed410 / 0x8ed40c are only used outside 2-player matches",
   "core": "pcsx2",
   "p1_lost": [
    {
-    "addr": "0x8ed410",
-    "type": "f32",
-    "op": "<=",
-    "value": 0,
-    "follow": [
-     "0x6c"
-    ]
+    "addr": "0x617d70",
+    "type": "u32",
+    "op": "==",
+    "value": 2
    }
   ],
   "p2_lost": [
    {
-    "addr": "0x8ed40c",
+    "addr": "0x617d70",
+    "type": "u32",
+    "op": "==",
+    "value": 1
+   }
+  ],
+  "also_log": [
+   {
+    "name": "P1 HP",
+    "addr": "0x617dd0",
     "type": "f32",
-    "op": "<=",
-    "value": 0,
     "follow": [
+     "0x0",
+     "0x6c"
+    ]
+   },
+   {
+    "name": "P2 HP",
+    "addr": "0x617dd4",
+    "type": "f32",
+    "follow": [
+     "0x0",
      "0x6c"
     ]
    }
-  ],
-  "also_log": []
+  ]
  }
 }
