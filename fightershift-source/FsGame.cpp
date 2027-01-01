@@ -390,7 +390,7 @@ bool FsGame::boot(QString *error)
         stamp.close();
       }
       if (otherBuild)
-        emit logMessage("checkpoint made with the other build of this Dolphin core: kept, the save states are the same");
+        emit logMessage("checkpoint made with another build of this emulator core: kept, the save states are the same");
       if (!same)
       {
         if (legacy)
@@ -428,7 +428,7 @@ bool FsGame::boot(QString *error)
       QFile newStamp(statePath() + ".core");
       if (newStamp.open(QIODevice::WriteOnly | QIODevice::Truncate))
         newStamp.write(current.toUtf8());
-      emit logMessage("checkpoint made with the other build of this Dolphin core is back: the save states are the same");
+      emit logMessage("checkpoint made with another build of this emulator core is back: the save states are the same");
     }
   }
 
@@ -1043,6 +1043,8 @@ QStringList FsGame::compatibleCoreStamps(const QString &stamp)
       "md5:9325a3b7a70c6313bc395110ec5fdb55",    // the same, with background shader building on Windows
       "md5:7d49ad3cca5ac1e85837c1fa7e0e5f82",    // the same, with a safer graphics queue and frame times in the log
       "md5:6aac931812c0fc14863a185df700da31" },  // the same, with a safer checkpoint load and a shorter graphics wait
+    { "md5:07b32a561a915d5e5476508bec7d9924",    // pcsx2_libretro.dll from libretro, v2.0.0-e101b841
+      "md5:35f73ae098ebde8a97cef9f97d978116" },  // Mix-Up's PS2 core: the same version with the palette fix (ps2-core)
   };
   for (const QStringList &group : groups)
     if (group.contains(stamp))

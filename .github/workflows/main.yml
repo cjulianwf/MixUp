@@ -80,15 +80,25 @@ jobs:
           Copy-Item README.md dist\README.md -Force
           Copy-Item mixup_icon.png dist\mixup_icon.png -Force
 
-      # The PlayStation cores are not in derailleur, so they come from the
+      # Mix-Up's own PS2 core: LRPS2 at a fixed version plus the corrections in
+      # ps2-core (see ps2-core/README.md). Not the buildbot's newest: that one
+      # draws Shino's insects in Ultimate Ninja 5 as a brown blob, and a core
+      # that changes sets every PS2 quick start aside.
+      - name: Add the PS2 core (LRPS2)
+        shell: pwsh
+        run: |
+          Expand-Archive ps2-core\pcsx2_libretro.dll.zip -DestinationPath dist\cores -Force
+          if (-not (Test-Path dist\cores\pcsx2_libretro.dll)) { throw "pcsx2_libretro.dll is not in ps2-core\pcsx2_libretro.dll.zip" }
+
+      # The PlayStation core is not in derailleur, so it comes from the
       # libretro buildbot (the same nightly builds RetroArch downloads). If the
       # buildbot is down the build still finishes; the cores readme says where
       # to get them by hand.
-      - name: Fetch PlayStation cores (SwanStation, LRPS2)
+      - name: Fetch the PlayStation core (SwanStation)
         continue-on-error: true
         shell: pwsh
         run: |
-          foreach ($core in @("swanstation_libretro", "pcsx2_libretro")) {
+          foreach ($core in @("swanstation_libretro")) {
             $url = "https://buildbot.libretro.com/nightly/windows/x86_64/latest/$core.dll.zip"
             for ($try = 1; $try -le 3; $try++) {
               try {
