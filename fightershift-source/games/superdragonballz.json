@@ -2,6 +2,11 @@
  "fixed": {
   "source": "RetroAchievements code notes, game 21140 (Super Dragon Ball Z (USA)): health P1 0x5b1a54, P2 0x5b1a1c (0 or below = KO)",
   "core": "pcsx2",
+  "core_options": {
+   "pcsx2_renderer": "Software (HW)",
+   "pcsx2_sw_renderer_threads": "2",
+   "pcsx2_deinterlace_mode": "Adaptive BFF"
+  },
   "p1_lost": [
    {
     "addr": "0x5b1a54",
