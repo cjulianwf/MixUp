@@ -28,7 +28,7 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          cmake -S ps2 -B b -G "Visual Studio 17 2022" -A x64 -DLIBRETRO=ON -DDISABLE_ADVANCE_SIMD=ON \
+          cmake -S ps2 -B b -G "Visual Studio 17 2022" -A x64 \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.18
           cmake --build b --config Release --target pcsx2_libretro --parallel 4
           mkdir out && find b ps2 -name pcsx2_libretro.dll -exec cp {} out/ \;
