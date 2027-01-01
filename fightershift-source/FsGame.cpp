@@ -236,7 +236,9 @@ bool FsGame::usesAnalogStick(const QString &key)
   /* PS1 games get no such list: Mix-Up gives them the Digital Controller,
    * which has no stick at all. */
   static const char *analogGames[] = { "powerstone", "powerstone2", "soulcalibur",
-                                         /* PS2 */
+                                         /* PS2. Budokai 3 reads the D-pad and the stick
+                                          * side by side (USA disc, 0x1A3EF0 and 0x1AA450) */
+                                         "dragonballzbudokai3", "dragonballzinfiniteworld",
                                          "godzillasavetheearth", "godzillaunleashed",
                                          "dragonballzbudokaitenkaichi", "dragonballzbudokaitenkaichi2", "superdragonballz",
                                          "grimadventuresofbillymandythe",
@@ -783,6 +785,8 @@ bool FsGame::boot(QString *error)
     {
       pads[port].setFaceButtonSwap(swapFace);
       pads[port].setAnalogStickToDigitalPad(stickToDpad);
+      /* A game that reads the D-pad and the stick must not count a push twice */
+      pads[port].setStickInStepWithPad(stickToDpad);
       pads[port].clearAnalogStickRemaps();
       if (turnStick)
         pads[port].setAnalogStickRemap(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_INDEX_ANALOG_RIGHT);

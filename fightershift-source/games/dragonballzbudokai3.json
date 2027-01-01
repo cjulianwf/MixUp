@@ -1,33 +1,71 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 19193 (Dragon Ball Z - Budokai 3 (USA)): wins in Duel P1 0x44af00, P2 0x44af04",
+  "source": "the game's own fight result, read from its code on the USA disc (SLUS-20998): fight pointer 0x470570, +0x8900 = winner (0 = Player 1, 1 = Player 2, -1 = nobody yet or a draw), written by its judge at 0x1ACBC0 for KO, double KO and time up; +0x88f8 = fight state (5 = decided, then 6 and 7). The RetroAchievements addresses (game 19193, 0x44af00 / 0x44af04) hold constant data on this disc",
   "core": "pcsx2",
   "p1_lost": [
    {
-    "addr": "0x44af04",
+    "addr": "0x470570",
+    "type": "s32",
+    "op": "==",
+    "value": 1,
+    "follow": [
+     "0x8900"
+    ]
+   },
+   {
+    "addr": "0x470570",
     "type": "u32",
-    "op": "rises",
-    "value": 0
+    "op": ">=",
+    "value": 5,
+    "follow": [
+     "0x88f8"
+    ]
    }
   ],
   "p2_lost": [
    {
-    "addr": "0x44af00",
+    "addr": "0x470570",
+    "type": "s32",
+    "op": "==",
+    "value": 0,
+    "follow": [
+     "0x8900"
+    ]
+   },
+   {
+    "addr": "0x470570",
     "type": "u32",
-    "op": "rises",
-    "value": 0
+    "op": ">=",
+    "value": 5,
+    "follow": [
+     "0x88f8"
+    ]
    }
   ],
   "also_log": [
    {
-    "addr": "0x44cf00",
-    "type": "f32",
-    "name": "P1 HP"
+    "name": "how it ended",
+    "addr": "0x470570",
+    "type": "s32",
+    "follow": [
+     "0x88fc"
+    ]
    },
    {
-    "addr": "0x44ef30",
+    "name": "P1 HP",
+    "addr": "0x470570",
     "type": "f32",
-    "name": "P2 HP"
+    "follow": [
+     "0x1ff0"
+    ]
+   },
+   {
+    "name": "P2 HP",
+    "addr": "0x470570",
+    "type": "f32",
+    "follow": [
+     "0x4010"
+    ]
    }
   ]
  }

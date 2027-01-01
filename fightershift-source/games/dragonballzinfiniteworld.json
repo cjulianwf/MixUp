@@ -1,6 +1,6 @@
 {
  "fixed": {
-  "source": "RetroAchievements code notes, game 21868 (Dragon Ball Z - Infinite World (USA)): wins P1 0x52e680, P2 0x52e684",
+  "source": "RetroAchievements code notes, game 21868 (Dragon Ball Z - Infinite World (USA)): wins P1 0x52e680, P2 0x52e684. Checked against the game's own code on the USA disc (SLUS-21842): when a fight is decided, 0x20B984 adds 1 to the winner's counter (winner = [0x49c270]+0x8b94, set by its judge at 0x20A860 for KO and time up; -1 on a double KO or a level time up, and then nothing is added)",
   "core": "pcsx2",
   "p1_lost": [
    {
@@ -18,6 +18,39 @@
     "value": 0
    }
   ],
-  "also_log": []
+  "also_log": [
+   {
+    "name": "fight state",
+    "addr": "0x49c270",
+    "type": "u32",
+    "follow": [
+     "0x8b8c"
+    ]
+   },
+   {
+    "name": "how it ended",
+    "addr": "0x49c270",
+    "type": "s32",
+    "follow": [
+     "0x8b90"
+    ]
+   },
+   {
+    "name": "P1 HP",
+    "addr": "0x49c270",
+    "type": "f32",
+    "follow": [
+     "0x2050"
+    ]
+   },
+   {
+    "name": "P2 HP",
+    "addr": "0x49c270",
+    "type": "f32",
+    "follow": [
+     "0x4120"
+    ]
+   }
+  ]
  }
 }

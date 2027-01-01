@@ -6032,7 +6032,8 @@
   "rows": [
    {
     "buttons": [
-     "DPAD"
+     "DPAD",
+     "STICK"
     ],
     "action": "Move",
     "tip": "Tap twice and hold to dash"
@@ -7262,7 +7263,8 @@
   "rows": [
    {
     "buttons": [
-     "DPAD"
+     "DPAD",
+     "STICK"
     ],
     "action": "Move",
     "tip": "Tap twice and hold to dash"

@@ -94,6 +94,12 @@ public:
   bool analogStickToDigitalPad(void);
   void setAnalogStickToDigitalPad(bool on);
 
+  /// Mix-Up: while the left stick also presses the D-pad, the left stick itself
+  /// reads as fully pushed or centered, in step with the D-pad. A game that
+  /// reads both otherwise sees one push twice: the D-pad presses at half tilt,
+  /// and the game's own stick threshold is passed a few frames later.
+  void setStickInStepWithPad(bool on) { m_StickInStepWithPad = on; }
+
   /* Mix-Up: a button that is only "on" (the keyboard, a forced button) reads
    * as fully pressed to a core that asks how hard it is pressed (PS2) */
   bool digitalFullPress(void) const { return m_DigitalFullPress; }
@@ -213,12 +219,20 @@ public:
 
 private:
   bool analogToDigital(unsigned id) const;
+  /// A stick axis before sensitivity: the left one in step with the D-pad if asked for
+  int16_t stickSource(unsigned index, unsigned id) const
+  {
+    return m_AnalogStickToDigitalPad && m_StickInStepWithPad && index == RETRO_DEVICE_INDEX_ANALOG_LEFT
+             ? m_StepStick[id] : m_Sticks[index][id];
+  }
 
   int16_t m_AnalogButtonDeadzone = QRETRO_INPUT_DEFAULT_BUTTON_DEADZONE;
   int16_t m_AnalogStickDeadzone = QRETRO_INPUT_DEFAULT_STICK_DEADZONE;
   float m_AnalogSensitivity = 1.0f; // multiplier applied to analog stick reads
   float m_AnalogDigitalThreshold = QRETRO_INPUT_DEFAULT_ANALOG_DIGITAL_THRESHOLD;
   bool m_AnalogStickToDigitalPad = false;
+  bool m_StickInStepWithPad = false;
+  int16_t m_StepStick[2] = {}; // the left stick in step with the D-pad, X and Y, as of the last poll
   bool m_DigitalFullPress = false;
   bool m_FaceButtonSwap = false;
   int16_t m_Bitmask = 0;

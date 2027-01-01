@@ -18,10 +18,17 @@ void QRetroInputJoypad::poll(void)
   /* Handle analog-to-digital */
   if (m_AnalogStickToDigitalPad)
   {
-    m_Buttons[RETRO_DEVICE_ID_JOYPAD_UP] |= analogToDigital(RETRO_DEVICE_ID_JOYPAD_UP);
-    m_Buttons[RETRO_DEVICE_ID_JOYPAD_DOWN] |= analogToDigital(RETRO_DEVICE_ID_JOYPAD_DOWN);
-    m_Buttons[RETRO_DEVICE_ID_JOYPAD_LEFT] |= analogToDigital(RETRO_DEVICE_ID_JOYPAD_LEFT);
-    m_Buttons[RETRO_DEVICE_ID_JOYPAD_RIGHT] |= analogToDigital(RETRO_DEVICE_ID_JOYPAD_RIGHT);
+    const bool up = analogToDigital(RETRO_DEVICE_ID_JOYPAD_UP);
+    const bool down = analogToDigital(RETRO_DEVICE_ID_JOYPAD_DOWN);
+    const bool left = analogToDigital(RETRO_DEVICE_ID_JOYPAD_LEFT);
+    const bool right = analogToDigital(RETRO_DEVICE_ID_JOYPAD_RIGHT);
+
+    m_Buttons[RETRO_DEVICE_ID_JOYPAD_UP] |= up;
+    m_Buttons[RETRO_DEVICE_ID_JOYPAD_DOWN] |= down;
+    m_Buttons[RETRO_DEVICE_ID_JOYPAD_LEFT] |= left;
+    m_Buttons[RETRO_DEVICE_ID_JOYPAD_RIGHT] |= right;
+    m_StepStick[RETRO_DEVICE_ID_ANALOG_X] = left ? -32767 : right ? 32767 : 0;
+    m_StepStick[RETRO_DEVICE_ID_ANALOG_Y] = up ? -32767 : down ? 32767 : 0;
   }
 
   /* Handle turbo */
@@ -287,12 +294,12 @@ int16_t QRetroInputJoypad::analogStick(unsigned index, unsigned id)
   if (m_HasAxisRemap)
   {
     const AxisRemap &r = m_AxisRemap[index][id];
-    v = static_cast<int32_t>(m_Sticks[r.index][r.id]) * r.sign;
+    v = static_cast<int32_t>(stickSource(r.index, r.id)) * r.sign;
   }
   else
   {
     const unsigned src = m_HasStickRemap ? m_StickRemap[index] : index;
-    v = m_Sticks[src][id];
+    v = stickSource(src, id);
   }
 
   if (m_AnalogSensitivity != 1.0f)
