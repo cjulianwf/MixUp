@@ -34,6 +34,7 @@
 #include "QRetro.h"
 #include "QRetroCommon.h"
 #include "QRetroEnvironment.h"
+#include "QRetroUnload.h"
 #if QRETRO_HAVE_SDL3
 #include "QRetroInputBackendSDL3.h"
 #elif QRETRO_HAVE_GAMEPAD
@@ -1361,7 +1362,17 @@ void QRetro::unloadCore(void)
   if (m_Library)
   {
 #ifdef _WIN32
-    /** @todo Temporary hack for Windows to not completely unload here */
+    if (m_FreeLibraryOnUnload)
+    {
+      SIZE_T leftBehind = 0;
+      QElapsedTimer took;
+      took.start();
+      const bool freed = qretroFreeCore(static_cast<HMODULE>(m_Library), &leftBehind);
+      emit onCoreLog(RETRO_LOG_INFO, freed
+        ? QString("Core freed in %1 ms, with %2 MB it had left behind.")
+            .arg(took.elapsed()).arg(static_cast<qulonglong>(leftBehind >> 20))
+        : QString("The core stays in memory: something still uses it."));
+    }
 #else
     dlclose(m_Library);
 #endif
@@ -2378,6 +2389,8 @@ bool QRetro::loadCore(const char *path)
     OPEN_EXISTING, FILE_FLAG_DELETE_ON_CLOSE, nullptr);
 
   m_Library = LoadLibraryW(reinterpret_cast<LPCWSTR>(m_CoreTempPath.utf16()));
+  if (m_Library && m_FreeLibraryOnUnload)
+    QRetroCoreMemory::watch(static_cast<HMODULE>(m_Library));
 #else
   m_Library = dlopen(m_CoreTempPath.toUtf8().constData(), RTLD_LAZY);
 #endif

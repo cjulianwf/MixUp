@@ -155,6 +155,11 @@ public:
 
   void unloadCore(void);
 
+  /* Windows: really free the core's DLL when it is unloaded, and the memory it
+   * leaves behind. Off, the DLL stays in memory until the program closes. Only
+   * for cores that are known to end all their threads; set before loadCore(). */
+  void setFreeLibraryOnUnload(bool enabled) { m_FreeLibraryOnUnload = enabled; }
+
   QPoint mouseDelta(void) { return m_MouseDelta; }
   QPoint mousePosition(void) { return m_MousePosition; }
   int mousewheelV(void) { return m_Mousewheel[0]; }
@@ -830,6 +835,7 @@ private:
   /// handle below when the library unloads.
   QString m_CoreTempPath;
 
+  bool m_FreeLibraryOnUnload = false;
 #ifdef _WIN32
   /// A FILE_FLAG_DELETE_ON_CLOSE handle held open for the Windows temp copy, so
   /// the file is removed once the library unloads or the process exits.

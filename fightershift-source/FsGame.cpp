@@ -70,6 +70,10 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
    * LRPS2's shared memory cards (system/pcsx2/memcards). */
   m_core->setSavingEnabled(m_rom.core == "mupen64plus" || m_rom.core == "swanstation");
   m_core->options()->setConfigAccess(QRetroOptions::NoRead);
+  /* These two were opened, closed and freed many times in a row with their
+   * Windows files. Flycast, SwanStation and the N64 core weren't tested yet, so they stay
+   * in memory until Mix-Up closes, as before. */
+  m_core->setFreeLibraryOnUnload(m_rom.core == "pcsx2" || m_rom.core == "dolphin");
 
   if (m_rom.core == "dolphin")
   {
@@ -179,7 +183,7 @@ FsGame::FsGame(const FsRom &rom, const QString &corePath, QObject *parent)
      * miss the display's refresh, and what the refresh is */
     m_coreLogCount++;
     if (msg.startsWith("Audio") || msg.startsWith("Display refresh") || msg.startsWith("Slow frame") ||
-        msg.startsWith("OpenGL:") ||
+        msg.startsWith("OpenGL:") || msg.startsWith("Core freed") || msg.startsWith("The core stays in memory") ||
         msg.startsWith("Last 10 s") || msg.startsWith("The core is overrunning") ||
         /* Dolphin's own warnings about its system files and fonts */
         msg.contains("System Directory") ||

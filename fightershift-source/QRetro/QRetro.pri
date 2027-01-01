@@ -249,6 +249,7 @@ HEADERS += \
   $$PWD/QRetroOptions.h \
   $$PWD/QRetroProcAddress.h \
   $$PWD/QRetroSensors.h \
+  $$PWD/QRetroUnload.h \
   $$PWD/QRetroUsername.h \
   $$PWD/QRetro_global.h \
   $$PWD/libretro.h \
