@@ -162,6 +162,43 @@ void QRetroAudio::playFrame(void)
 #endif
 }
 
+void QRetroAudio::setCoreFps(double fps)
+{
+  if (!(fps >= 45.0 && fps <= 75.0))
+    fps = 60.0;
+  m_CoreFpsNominal = m_CoreFps = fps;
+  m_CoreFpsOther = 0.0;
+}
+
+void QRetroAudio::playCoreFrame(void)
+{
+#if QRETRO_HAVE_MULTIMEDIA
+  if (!m_AudioOutput || !m_AudioDevice || m_Silenced || m_ResampleRatio <= 0.0)
+    return;
+
+  const int sample = static_cast<int>(QRETRO_AUDIO_CHANNELS * sizeof(sample_t));
+  const int block = m_SampleRateBytesPerFrame;
+  double want = m_SampleRateCurrent / m_ResampleRatio / m_CoreFps;
+
+  /* What is left over should stay near one frame (see shouldStallEmulation):
+   * the smallest correction brings it back, far too small to hear or see */
+  if (m_AudioBuffer.size() > want * sample + block * 1.5)
+    want *= 1.003;
+  else if (m_AudioBuffer.size() < want * sample + block * 0.5)
+    want *= 0.997;
+
+  want += m_CoreFrameCarry;
+  const int bytes = static_cast<int>(want) * sample;
+  if (bytes <= 0 || m_AudioBuffer.size() < bytes || m_AudioOutput->bytesFree() < bytes)
+    return;
+  m_CoreFrameCarry = want - static_cast<int>(want);
+
+  const qint64 written = m_AudioDevice->write(m_AudioBuffer.constData(), bytes);
+  if (written > 0)
+    m_AudioBuffer.remove(0, static_cast<int>(written));
+#endif
+}
+
 void QRetroAudio::playAvailable(void)
 {
 #if QRETRO_HAVE_MULTIMEDIA
@@ -332,6 +369,31 @@ void QRetroAudio::frameDone(void)
     return;
 
   const double measured = m_MeasureSamples * m_FramesPerSecond / m_MeasureFrames;
+
+  /* The same count says how long the core's frames are */
+  if (m_MeasureSamples)
+  {
+    const double fps = m_SampleRateBase * m_MeasureFrames / m_MeasureSamples;
+    double other = 0.0;
+
+    if (qAbs(fps / m_CoreFpsNominal - 1.0) < 0.01)
+      m_CoreFps += (fps - m_CoreFps) * 0.5;
+    else
+      for (double k : { 50.0, 60.0 / 1.001 })
+        if (qAbs(fps / k - 1.0) < 0.01)
+          other = k;
+    /* A different rate altogether (a European game that switched to 60 Hz):
+     * two readings in a row must agree, so a load screen can't trigger it */
+    if (other > 0.0 && other == m_CoreFpsOther)
+    {
+      emit logMessage(RETRO_LOG_INFO, QString("Audio: the core makes %1 frames per second, not %2")
+        .arg(other, 0, 'f', 2).arg(m_CoreFpsNominal, 0, 'f', 2));
+      setCoreFps(other);
+    }
+    else
+      m_CoreFpsOther = other;
+  }
+
   m_MeasureSamples = 0;
   m_MeasureFrames = 0;
 

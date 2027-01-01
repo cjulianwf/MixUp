@@ -368,6 +368,7 @@ public:
   }
 
   /* One frame that came late: more than HITCH_MS after the frame before it.
+   * (24 ms in a 50 fps game.)
    * shaders / shaderMs: OpenGL programs the core built during that frame. */
   struct Hitch
   {
@@ -377,6 +378,8 @@ public:
   };
   static constexpr int HITCH_MS = 20;
   static constexpr int HITCH_KEEP = 12;
+  /// The limit in use, in ms: HITCH_MS, or a fifth more than a frame of a slower game
+  int hitchMs() { return m_Audio ? qMax<int>(HITCH_MS, static_cast<int>(1200.0 / m_Audio->coreFps())) : HITCH_MS; }
   struct Hitches
   {
     Hitch kept[HITCH_KEEP]; // the longest ones, in the order they happened

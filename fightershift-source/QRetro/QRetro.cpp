@@ -405,6 +405,8 @@ void QRetro::setAvInfo(const retro_system_av_info *info)
 
   if (m_Audio && m_Audio->baseSampleRate() != info->timing.sample_rate)
     createAudio(info->timing.sample_rate);
+  else if (m_Audio)
+    m_Audio->setCoreFps(info->timing.fps);
 }
 
 void QRetro::createAudio(double sample_rate)
@@ -415,6 +417,7 @@ void QRetro::createAudio(double sample_rate)
 
   delete m_Audio;
   m_Audio = new QRetroAudio(sample_rate, 60.0, m_TargetRefreshRate);
+  m_Audio->setCoreFps(m_Core.av_info.timing.fps);
   /* Direct, so audio lines reach the log on the thread that produced them, the
    * same way core messages do. */
   connect(m_Audio, &QRetroAudio::logMessage, this, &QRetro::onCoreLog, Qt::DirectConnection);
@@ -1493,7 +1496,8 @@ void QRetro::frameFinished(void)
       m_Hitches.shaders += shaders;
       if (gap > m_Hitches.longestMs)
         m_Hitches.longestMs = gap;
-      if (gap > HITCH_MS)
+      /* A 50 fps game's frames are 20 ms long when all is well */
+      if (gap > hitchMs())
       {
         /* Room for the longest ones only: once full, a longer frame takes the
          * place of the shortest kept one, and the list stays in time order */
@@ -1890,6 +1894,8 @@ void QRetro::timing()
     }
     else if (mode == AudioSync) // audio sync mode, play exactly as much as exists
       m_Audio->playAvailable();
+    else if (mode == Waitloop) // paced below, at the core's own rate
+      m_Audio->playCoreFrame();
     else // normal mode, play as much as possible
       m_Audio->playFrame();
 
@@ -1935,7 +1941,10 @@ void QRetro::timing()
       this_thread::sleep_until(next - milliseconds(2));
       while (steady_clock::now() < next)
         ;
-      next += nanoseconds(static_cast<long long>(1000000000.0 / m_TargetRefreshRate));
+      /* The core's own rate, not a flat 60: at 60, a 50 fps game's sound piles
+       * up and holds every sixth frame back, and a 59.94 fps one's every
+       * thousandth, which shows as a picture that stays up twice as long. */
+      next += nanoseconds(static_cast<long long>(1000000000.0 / m_Audio->coreFps()));
       continue;
     }
 

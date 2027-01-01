@@ -2445,7 +2445,7 @@ void FsGame::onFrame()
           if (late.count > QRetro::HITCH_KEEP)
             parts << QString("and %1 shorter ones").arg(late.count - QRetro::HITCH_KEEP);
           emit logMessage(QString("hitches: %1 frames over %2 ms, %3 of them while building shaders; longest %4 ms; %5 shaders built in all, %6 more in the background%7")
-                            .arg(late.count).arg(QRetro::HITCH_MS).arg(late.withShaders)
+                            .arg(late.count).arg(m_core->hitchMs()).arg(late.withShaders)
                             .arg(late.longestMs, 0, 'f', 1).arg(late.shaders).arg(late.background)
                             .arg(parts.isEmpty() ? QString() : ": " + parts.join("; ")));
         }
@@ -3196,8 +3196,10 @@ void FsGame::onFrame()
     return;
   }
 
-  /* "Normal gameplay" samples while recording or learning */
-  if ((m_phase == Recording || m_phase == Learning) && frame >= 90 && frame >= m_noSampleUntil &&
+  /* "Normal gameplay" samples while recording or learning. A game with fixed
+   * addresses learns nothing, and each sample (all of its memory) held the
+   * game up for about 40 ms, every 3 seconds of its setup. */
+  if ((m_phase == Recording || m_phase == Learning) && !fixedMode() && frame >= 90 && frame >= m_noSampleUntil &&
       frame % FS_NEGATIVE_EVERY == 0)
     takeNegative(frame);
 }

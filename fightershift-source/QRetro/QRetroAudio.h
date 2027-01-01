@@ -69,6 +69,17 @@ public:
    * the sound queue filled and held such a game to 40 frames per second). */
   void frameDone(void);
 
+  /* Mix-Up: how many frames a second the core really makes (50 for most
+   * European discs, 59.94 for American ones). setCoreFps() takes what the core
+   * says; frameDone() then corrects it from the sound, which is exact: each
+   * frame brings as much of it as the frame is long. */
+  void setCoreFps(double fps);
+  double coreFps(void) const { return m_CoreFps; }
+
+  /* Mix-Up: playFrame() for frames paced at coreFps(): writes the sound of one
+   * such frame, so the queue neither grows nor runs dry. */
+  void playCoreFrame(void);
+
   double baseSampleRate(void) { return m_SampleRateBase; }
   double sampleRate(void) { return m_SampleRateCurrent; }
 
@@ -143,6 +154,10 @@ private:
   quint64 m_MeasureSamples = 0;
   unsigned m_MeasureFrames = 0;
   double m_MeasureLastRate = 0.0;
+  double m_CoreFpsNominal = 60.0;  /* the core's own figure, or the one the sound showed */
+  double m_CoreFps = 60.0;
+  double m_CoreFpsOther = 0.0;     /* another rate the last reading pointed to */
+  double m_CoreFrameCarry = 0.0;   /* the part of a sample left over by playCoreFrame() */
 };
 
 #endif
