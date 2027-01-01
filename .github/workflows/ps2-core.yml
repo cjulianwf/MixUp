@@ -1,6 +1,6 @@
 # Builds Mix-Up's PS2 core (pcsx2_libretro.dll): libretro's LRPS2 at the commit
 # Mix-Up already uses, plus mixup-ps2-core/*.patch. Microsoft's compiler and
-# the same settings as libretro's own Windows build. Core only, not Mix-Up.
+# (v142, Visual Studio 2019, as libretro uses) and the same settings as libretro's own Windows build. Core only, not Mix-Up.
 name: Build Mix-Up's PS2 core
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          cmake -S ps2 -B b -G "Visual Studio 17 2022" -A x64 \
+          cmake -S ps2 -B b -G "Visual Studio 17 2022" -T v142 -A x64 \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.18
           cmake --build b --config Release --target pcsx2_libretro --parallel 4
           mkdir out && find b ps2 -name pcsx2_libretro.dll -exec cp {} out/ \;
