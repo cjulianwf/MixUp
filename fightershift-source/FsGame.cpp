@@ -240,9 +240,11 @@ bool FsGame::usesAnalogStick(const QString &key)
   /* PS1 games get no such list: Mix-Up gives them the Digital Controller,
    * which has no stick at all. */
   static const char *analogGames[] = { "powerstone", "powerstone2", "soulcalibur",
-                                         /* PS2. Budokai 3 reads the D-pad and the stick
-                                          * side by side (USA disc, 0x1A3EF0 and 0x1AA450) */
-                                         "dragonballzbudokai3", "dragonballzinfiniteworld",
+                                         /* PS2. DBZ Budokai 3 must stay off this list: the stick does
+                                          * nothing in its pause and after-fight menus, and its menu code
+                                          * at 0x224BB0 (USA disc) moves with the D-pad only. Infinite
+                                          * World's (0x2504C0) takes the stick as well */
+                                         "dragonballzinfiniteworld",
                                          "godzillasavetheearth", "godzillaunleashed",
                                          "dragonballzbudokaitenkaichi", "dragonballzbudokaitenkaichi2", "superdragonballz",
                                          "grimadventuresofbillymandythe",

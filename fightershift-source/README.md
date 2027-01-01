@@ -210,7 +210,7 @@ built into Mix-Up for everyone.
   Square and top is Triangle (Xbox A / B / X / Y), the shoulders are L1 / R1
   and the triggers L2 / R2. The left stick also works as the D-pad. On PS2 a
   face button press counts as a full press (the PS2's buttons are pressure
-  sensitive). Godzilla - Save the Earth / Unleashed, DBZ Budokai 3, Budokai
+  sensitive). Godzilla - Save the Earth / Unleashed, DBZ Budokai
   Tenkaichi 1 and 2, Infinite World, Super Dragon Ball Z, Billy & Mandy and the
   Saint Seiya games keep the stick as a real analog stick.
 - **Where the left stick also works as the D-pad**, the stick and the D-pad
