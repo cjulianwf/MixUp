@@ -29,6 +29,10 @@ program notices who won, adds it to the score, and switches games by itself.
   on a coin flip and the other picks again).
 * **Game picks**: box art for every game, search, console tabs, and *Ready to
   play only*, which hides games that still need their one-time setup.
+  **Random Select**, the first tile (or X), adds a mystery game from the
+  console tab you're on: pick it as often as you like, up to all your picks.
+  Only games that are set up, never the same one twice, and nobody sees which
+  until its turn comes.
 * **Ready up**: each game waits, paused at character select, until both
   players press A (or starts after 5 seconds; see Settings). Each side shows
   that player's controller with the buttons the game uses lit up.

@@ -92,6 +92,10 @@ void FsDraft::begin(int target, int pool, bool blind)
   for (const char *s : fs_tab_systems)
     if (present.contains(QString::fromLatin1(s)))
       m_systems << QString::fromLatin1(s);
+  m_ready.clear();
+  for (FsGame *g : m_games)
+    if (g->setupNeed() == FsSetupReady)
+      m_ready.insert(g);
   rebuildList();
   updateHints();
 }
@@ -110,6 +114,10 @@ void FsDraft::rebuildList()
       continue;
     m_list << g;
   }
+  /* Random Select comes first on every tab. Not while searching: Enter should
+   * pick what was typed */
+  if (!m_list.isEmpty() && m_search.isEmpty())
+    m_list.prepend(nullptr);
   /* Cursors stay on the game they were on, if it's still shown */
   for (int p = 0; p < 2; p++)
   {
@@ -284,6 +292,94 @@ void FsDraft::afterPick()
   update();
 }
 
+void FsDraft::showToast(const QString &text, int ms)
+{
+  m_toast = text;
+  m_toastTimer.start(ms);
+  update();
+}
+
+/* Whether every Random Select picked so far (with `extra`, if given) can still
+ * get a game of its own. In blind picks only the player's own picks count: the
+ * answer must not give away what the other one picked. */
+bool FsDraft::randomsFit(int player, const Pick *extra) const
+{
+  QList<Pick> picks = m_picks[player];
+  if (!(m_blind && m_phase == Picking))
+    picks += m_picks[1 - player];
+  if (extra)
+    picks << *extra;
+
+  QHash<QString, int> free, wanted;
+  int freeAll = 0, wantedAll = 0;
+  for (FsGame *g : m_ready)
+    if (!picks.contains(Pick(g)))
+    {
+      free[fs_game_system(g)]++;
+      freeAll++;
+    }
+  for (const Pick &k : picks)
+    if (!k.game)
+    {
+      wantedAll++;
+      if (!k.system.isEmpty() && ++wanted[k.system] > free.value(k.system))
+        return false;
+    }
+  return wantedAll <= freeAll;
+}
+
+/* The picks with every Random Select turned into a game: one that is ready to
+ * play, from its console, that nobody has yet */
+void FsDraft::drawRandoms(QList<FsGame *> out[2]) const
+{
+  QSet<FsGame *> used;
+  for (int p = 0; p < 2; p++)
+  {
+    out[p].clear();
+    for (const Pick &k : m_picks[p])
+    {
+      out[p] << k.game;
+      used.insert(k.game);
+    }
+  }
+  auto draw = [&](const QString &system, bool readyOnly) -> FsGame * {
+    QList<FsGame *> from;
+    for (FsGame *g : m_games)
+      if (!used.contains(g) && (!readyOnly || m_ready.contains(g)) &&
+          (system.isEmpty() || fs_game_system(g) == system))
+        from << g;
+    return from.isEmpty() ? nullptr : from.at(QRandomGenerator::global()->bounded(from.size()));
+  };
+  /* The ones tied to a console first, while it still has its games. After
+   * blind picks it can run out, as neither player knew of the other's: then
+   * any ready game, and failing that any game at all. */
+  for (const bool tied : { true, false })
+    for (int p = 0; p < 2; p++)
+      for (int i = 0; i < out[p].size(); i++)
+      {
+        const Pick &k = m_picks[p].at(i);
+        if (k.game || k.system.isEmpty() == tied)
+          continue;
+        FsGame *g = draw(k.system, true);
+        if (!g)
+          g = draw(QString(), true);
+        if (!g)
+          g = draw(QString(), false);
+        out[p][i] = g;
+        used.insert(g);
+      }
+  for (int p = 0; p < 2; p++)
+    out[p].removeAll(nullptr);
+}
+
+void FsDraft::addPick(int who, const Pick &k)
+{
+  m_picks[who] << k;
+  if (m_phase == Repick)
+    m_repickLeft--;
+  afterPick();
+}
+
 void FsDraft::pick(int who)
 {
   if (who < 0 || m_list.isEmpty())
@@ -294,19 +390,24 @@ void FsDraft::pick(int who)
     return;
   FsGame *g = m_list.value(m_cursor[who]);
   if (!g)
-    return;
-  if (takenFor(who, g))
   {
-    m_toast = m_picks[who].contains(g) ? QString("You already picked %1").arg(g->rom().name)
-                                       : QString("%1 is taken").arg(g->rom().name);
-    m_toastTimer.start(1800);
-    update();
+    randomSelect(who);
     return;
   }
-  m_picks[who] << g;
-  if (m_phase == Repick)
-    m_repickLeft--;
-  afterPick();
+  if (takenFor(who, g))
+  {
+    showToast(m_picks[who].contains(g) ? QString("You already picked %1").arg(g->rom().name)
+                                       : QString("%1 is taken").arg(g->rom().name), 1800);
+    return;
+  }
+  /* The last games a Random Select can still become stay free for it */
+  const Pick k(g);
+  if (randomsFit(who, nullptr) && !randomsFit(who, &k))
+  {
+    showToast("The games left here are saved for Random Select", 2500);
+    return;
+  }
+  addPick(who, k);
 }
 
 void FsDraft::undo(int who)
@@ -353,31 +454,36 @@ void FsDraft::undo(int who)
   update();
 }
 
-void FsDraft::randomPick(int who)
+/* Adds a mystery game from the console tab that is open */
+void FsDraft::randomSelect(int who)
 {
-  if (who < 0 || m_phase == Reveal || m_phase == Complete)
+  if (who < 0 || m_phase == Reveal || m_phase == Complete || (done(who) && m_phase != Repick))
     return;
-  QList<int> free;
-  for (int i = 0; i < m_list.size(); i++)
-    if (!takenFor(who, m_list[i]))
-      free << i;
-  if (free.isEmpty())
+  Pick k;
+  if (m_system > 0)
+    k.system = m_systems.value(m_system);
+  if (!randomsFit(who, &k))
+  {
+    showToast(k.system.isEmpty() ? QString("No more games are ready for Random Select")
+                                 : QString("No more %1 games are ready for Random Select").arg(fs_tab_label(k.system)),
+              2500);
     return;
-  m_cursor[who] = free.at(QRandomGenerator::global()->bounded(free.size()));
-  m_cursorGame[who] = m_list.value(m_cursor[who]);
-  ensureVisible(who);
-  pick(who);
+  }
+  addPick(who, k);
 }
 
 void FsDraft::jumpLetter(int who)
 {
   if (who < 0 || m_list.isEmpty())
     return;
-  const QChar cur = m_list.value(m_cursor[who])->rom().name.left(1).toUpper().at(0);
+  const auto letter = [this](int i) {
+    return m_list[i] ? m_list[i]->rom().name.left(1).toUpper().at(0) : QChar();
+  };
+  const QChar cur = letter(m_cursor[who]);
   for (int k = 1; k <= m_list.size(); k++)
   {
     const int i = (m_cursor[who] + k) % m_list.size();
-    if (m_list[i]->rom().name.left(1).toUpper().at(0) != cur)
+    if (m_list[i] && letter(i) != cur)
     {
       m_cursor[who] = i;
       m_cursorGame[who] = m_list[i];
@@ -435,9 +541,9 @@ void FsDraft::reveal()
 {
   m_dupes.clear();
   m_dupeWinner.clear();
-  for (FsGame *g : m_picks[0])
-    if (m_picks[1].contains(g))
-      m_dupes << g;
+  for (const Pick &k : m_picks[0])
+    if (k.game && m_picks[1].contains(k))
+      m_dupes << k.game;
   /* A coin flip for each game both picked: the loser picks again */
   for (FsGame *g : m_dupes)
   {
@@ -482,9 +588,11 @@ bool FsDraft::padPressed(int player, int button)
   if (m_phase == Complete && (button == FsPad::Start || button == FsPad::A))
   {
     QStringList a, b;
-    for (FsGame *g : m_picks[0])
+    QList<FsGame *> games[2];
+    drawRandoms(games);
+    for (FsGame *g : games[0])
       a << g->rom().path;
-    for (FsGame *g : m_picks[1])
+    for (FsGame *g : games[1])
       b << g->rom().path;
     emit picksDone(a, b);
     return true;
@@ -498,7 +606,7 @@ bool FsDraft::padPressed(int player, int button)
   case FsPad::Right: moveCursor(who, 1, 0); break;
   case FsPad::A: pick(who); break;
   case FsPad::B: undo(who < 0 ? player : who); break;
-  case FsPad::X: randomPick(who); break;
+  case FsPad::X: randomSelect(who); break;
   case FsPad::Y: jumpLetter(who); break;
   case FsPad::LB: setSystem(m_system - 1); break;
   case FsPad::RB: setSystem(m_system + 1); break;
@@ -616,6 +724,125 @@ void FsDraft::keyPressEvent(QKeyEvent *e)
 
 /* -------------------------------------------------------------- painting */
 
+/* The Random Select cover: a tilted wall of the covers it draws from, split in
+ * the players' colours, with a big question mark. Kept as one picture. */
+void FsDraft::paintRandomTile(QPainter &p, const QRectF &tile, int &budget, bool &pending)
+{
+  const FsTheme &t = fs_theme();
+  const QSize size(int(tile.width()), int(qRound(tile.width() * 1.4)));
+  const QString key = QString("%1|%2x%3|%4|%5").arg(t.id).arg(size.width()).arg(size.height())
+                        .arg(m_systems.value(m_system)).arg(devicePixelRatioF());
+  if (key != m_randomKey)
+  {
+    bool complete = true;
+    QPixmap pm(size * devicePixelRatioF());
+    pm.setDevicePixelRatio(devicePixelRatioF());
+    pm.fill(Qt::transparent);
+    const QRectF art(QPointF(0, 0), QSizeF(size));
+    const qreal w = art.width(), h = art.height();
+    QPainter a(&pm);
+    a.setRenderHint(QPainter::Antialiasing);
+    a.setRenderHint(QPainter::SmoothPixmapTransform);
+    QPainterPath clip;
+    const qreal rad = t.radius ? 10 : 0;
+    clip.addRoundedRect(art, rad, rad);
+    a.setClipPath(clip);
+    a.fillRect(art, t.panel2);
+
+    QList<FsGame *> covers;
+    const QString system = m_system > 0 ? m_systems.value(m_system) : QString();
+    for (FsGame *g : m_games)
+      if (system.isEmpty() || fs_game_system(g) == system)
+        covers << g;
+    a.save();
+    a.translate(art.center());
+    a.rotate(-12);
+    const qreal gap = 5;
+    const QSize cover(int(w / 2.55), int(w / 2.55 * 1.4));
+    int k = 0;
+    for (int y = -2; y <= 2; y++)
+      for (int x = -2; x <= 2; x++, k++)
+      {
+        /* Spread over the whole list, not just the first few letters */
+        FsGame *g = covers.value(int(qint64(k * 7 % 25) * covers.size() / 25));
+        if (!g)
+          continue;
+        QPixmap c = fs_box_art_cached(g, cover);
+        if (c.isNull() && budget > 0)
+        {
+          budget--;
+          c = fs_box_art(g, cover);
+        }
+        if (c.isNull())
+        {
+          complete = false;
+          continue;
+        }
+        a.drawPixmap(QPointF(x * (cover.width() + gap) - cover.width() / 2.0,
+                             y * (cover.height() + gap) - cover.height() / 2.0 + (x & 1 ? cover.height() * 0.35 : 0)), c);
+      }
+    a.restore();
+
+    const QPointF left(0, h * 0.66), right(w, h * 0.34);
+    QColor c1 = t.p1, c2 = t.p2;
+    c1.setAlpha(145);
+    c2.setAlpha(145);
+    QPainterPath top, bottom;
+    top.addPolygon(QPolygonF{ art.topLeft(), art.topRight(), right, left });
+    bottom.addPolygon(QPolygonF{ art.bottomLeft(), art.bottomRight(), right, left });
+    a.fillPath(top, c1);
+    a.fillPath(bottom, c2);
+    QRadialGradient shade(art.center(), h * 0.62);
+    shade.setColorAt(0, QColor(6, 7, 10, 130));
+    shade.setColorAt(0.55, QColor(6, 7, 10, 50));
+    shade.setColorAt(1, QColor(6, 7, 10, 20));
+    a.fillRect(art, shade);
+    a.setPen(QPen(QColor(255, 255, 255, 230), 3));
+    a.drawLine(left, right);
+
+    QPainterPath mark;
+    mark.addText(0, 0, t.display(h * (t.radius ? 0.56 : 0.45)), "?");
+    mark.translate(art.center() - mark.boundingRect().center());
+    a.strokePath(mark, QPen(QColor(8, 9, 13), 14, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    a.fillPath(mark, Qt::white);
+    fs_draw_display(a, QRectF(0, h - w * 0.21, w, w * 0.21), Qt::AlignCenter, "Random", w * (t.radius ? 0.16 : 0.125),
+                    Qt::white);
+    a.end();
+    m_randomArt = pm;
+    if (complete)
+      m_randomKey = key;
+    else
+      pending = true; /* a few more covers on the next frame */
+  }
+  p.drawPixmap(tile.topLeft(), m_randomArt);
+  p.setFont(t.body(13, QFont::DemiBold));
+  p.setPen(t.text);
+  p.drawText(QRectF(tile.left(), tile.top() + size.height() + 6, tile.width(), 20), Qt::AlignHCenter | Qt::AlignTop,
+             "Random Select");
+}
+
+/* The same cover, tiny, for a picked Random Select */
+void FsDraft::paintRandomChip(QPainter &p, const QRectF &r) const
+{
+  const FsTheme &t = fs_theme();
+  p.save();
+  p.setRenderHint(QPainter::Antialiasing);
+  QPainterPath clip;
+  clip.addRoundedRect(r, t.radius ? 5 : 0, t.radius ? 5 : 0);
+  p.setClipPath(clip, Qt::IntersectClip);
+  p.fillRect(r, t.p1);
+  const QPointF left(r.left(), r.top() + r.height() * 0.66), right(r.right(), r.top() + r.height() * 0.34);
+  QPainterPath bottom;
+  bottom.addPolygon(QPolygonF{ r.bottomLeft(), r.bottomRight(), right, left });
+  p.fillPath(bottom, t.p2);
+  QPainterPath mark;
+  mark.addText(0, 0, t.display(r.height() * 0.74), "?");
+  mark.translate(r.center() - mark.boundingRect().center());
+  p.strokePath(mark, QPen(QColor(8, 9, 13), 4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  p.fillPath(mark, Qt::white);
+  p.restore();
+}
+
 void FsDraft::paintTile(QPainter &p, int i, int &budget)
 {
   const FsTheme &t = fs_theme();
@@ -696,7 +923,13 @@ void FsDraft::paintTile(QPainter &p, int i, int &budget)
                  fm.elidedText(rest, Qt::ElideRight, maxW));
   }
 
-  /* Cursors */
+  paintCursors(p, i, art);
+}
+
+void FsDraft::paintCursors(QPainter &p, int i, const QRectF &art)
+{
+  const FsTheme &t = fs_theme();
+  const qreal rad = t.radius ? 10 : 0;
   auto ring = [&](int player, qreal inset) {
     const QColor c = player == 0 ? t.p1 : t.p2;
     p.save();
@@ -774,8 +1007,27 @@ void FsDraft::paintSide(QPainter &p)
     for (int k = 0; k < n; k++)
     {
       const QRectF s(r.left() + pad, y, r.width() - 2 * pad, slotH);
-      FsGame *g = m_picks[pl].value(k);
-      if (g && !hidden)
+      const bool picked = k < m_picks[pl].size();
+      const Pick pick = m_picks[pl].value(k);
+      FsGame *g = pick.game;
+      if (picked && !g && !hidden)
+      {
+        fs_draw_panel(p, s, t.panel2, c, 1);
+        const QRectF chip(s.left() + 4, s.top() + 3, int(slotH * 0.72), int(slotH - 6));
+        paintRandomChip(p, chip);
+        const QRectF tr = s.adjusted(chip.width() + 12, 0, -10, 0);
+        const QString name = pick.system.isEmpty() ? QString("Random")
+                                                   : QString("Random %1").arg(fs_tab_label(pick.system));
+        p.setFont(t.body(13, QFont::DemiBold));
+        p.setPen(t.text);
+        p.drawText(tr, Qt::AlignVCenter | Qt::AlignLeft, name);
+        const qreal nameW = QFontMetricsF(p.font()).horizontalAdvance(name);
+        p.setFont(t.body(12));
+        p.setPen(t.muted);
+        if (nameW + 10 + QFontMetricsF(p.font()).horizontalAdvance("Mystery game") <= tr.width())
+          p.drawText(tr, Qt::AlignVCenter | Qt::AlignRight, "Mystery game");
+      }
+      else if (g && !hidden)
       {
         fs_draw_panel(p, s, t.panel2, c, 1);
         const QSize thumb(int(slotH * 0.72), int(slotH - 6));
@@ -787,7 +1039,7 @@ void FsDraft::paintSide(QPainter &p)
         p.drawText(tr, Qt::AlignVCenter | Qt::AlignLeft,
                    QFontMetrics(p.font()).elidedText(g->rom().name, Qt::ElideRight, int(tr.width())));
       }
-      else if (g)
+      else if (picked)
       {
         fs_draw_panel(p, s, t.panel2, c, 1);
         p.setFont(t.body(13, QFont::Bold));
@@ -854,18 +1106,25 @@ void FsDraft::paintReveal(QPainter &p)
     qreal y = card.top() + 84;
     fs_draw_display(p, QRectF(x, y, colW, 34), Qt::AlignLeft | Qt::AlignVCenter, QString("P%1 picked").arg(pl + 1), 26, c);
     y += 44;
-    for (FsGame *g : m_picks[pl])
+    for (const Pick &k : m_picks[pl])
     {
-      const bool dupe = m_dupes.contains(g);
+      FsGame *g = k.game;
+      const bool dupe = g && m_dupes.contains(g);
       const QRectF s(x, y, colW, rowH);
       fs_draw_panel(p, s, t.panel2, dupe ? t.gold : t.line, dupe ? 2 : 1);
       const QSize thumb(30, 40);
-      p.drawPixmap(QPointF(s.left() + 4, s.top() + 2), fs_box_art(g, thumb));
+      if (g)
+        p.drawPixmap(QPointF(s.left() + 4, s.top() + 2), fs_box_art(g, thumb));
+      else
+        paintRandomChip(p, QRectF(QPointF(s.left() + 4, s.top() + 2), QSizeF(thumb)));
       p.setFont(t.body(14, QFont::DemiBold));
       p.setPen(t.text);
       const QRectF tr = s.adjusted(44, 0, -8, 0);
+      const QString name = g ? g->rom().name
+                             : k.system.isEmpty() ? QString("Random")
+                                                  : QString("Random %1").arg(fs_tab_label(k.system));
       p.drawText(tr, Qt::AlignVCenter | Qt::AlignLeft,
-                 QFontMetrics(p.font()).elidedText(g->rom().name, Qt::ElideRight, int(tr.width())));
+                 QFontMetrics(p.font()).elidedText(name, Qt::ElideRight, int(tr.width())));
       y += rowH + 8;
     }
   }
@@ -991,9 +1250,14 @@ void FsDraft::paintEvent(QPaintEvent *)
     const int lastRow = int((m_scroll + m_grid.height()) / (m_tileH + m_gap)) + 1;
     for (int i = firstRow * m_cols; i < qMin<int>(m_list.size(), (lastRow + 1) * m_cols); i++)
     {
-      const int before = budget;
+      if (!m_list[i])
+      {
+        const QRectF tile = tileRect(i);
+        paintRandomTile(p, tile, budget, pending);
+        paintCursors(p, i, QRectF(tile.left(), tile.top(), tile.width(), qRound(tile.width() * 1.4)));
+        continue;
+      }
       paintTile(p, i, budget);
-      Q_UNUSED(before);
       if (budget == 0 && fs_box_art_cached(m_list[i], QSize(int(m_tileW), int(qRound(m_tileW * 1.4)))).isNull())
         pending = true;
     }

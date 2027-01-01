@@ -4,6 +4,7 @@
 #include "FsUi.h"
 
 #include <QHash>
+#include <QPixmap>
 #include <QList>
 #include <QSet>
 #include <QTimer>
@@ -19,6 +20,9 @@ class QLineEdit;
  *  - Blind: both pick at once with their own cursor; nobody sees the picks
  *    until the reveal. A game both picked goes to one of them on a coin
  *    flip, and the other picks again.
+ * The first tile is Random Select: picked as often as a player likes, it adds
+ * a mystery game from the console tab it was picked on. Which game it is gets
+ * drawn when the match starts, and never repeats another pick.
  * "Ready to play only" hides games that still need their one-time setup.
  * Drawn by hand (only the covers on screen), so hundreds of games scroll
  * smoothly.
@@ -62,6 +66,15 @@ private:
     Complete
   };
 
+  /// One pick: a game, or a Random Select that is drawn when the match starts
+  struct Pick
+  {
+    Pick(FsGame *g = nullptr) : game(g) {}
+    FsGame *game;     // null: Random Select
+    QString system;   // Random Select: only this console's games; empty = any
+    bool operator==(const Pick &o) const { return game == o.game && system == o.system; }
+  };
+
   int perPlayer() const { return m_pool / 2; }
   bool done(int player) const { return m_picks[player].size() >= perPlayer(); }
   /// Who an input from `player` (-1 = keyboard or mouse) acts for, or -1
@@ -71,7 +84,11 @@ private:
   void layoutGrid();
   void pick(int player);
   void undo(int player);
-  void randomPick(int player);
+  void randomSelect(int player);
+  void addPick(int player, const Pick &pick);
+  bool randomsFit(int player, const Pick *extra) const;
+  void drawRandoms(QList<FsGame *> out[2]) const;
+  void showToast(const QString &text, int ms);
   void jumpLetter(int player);
   void moveCursor(int player, int dx, int dy);
   void ensureVisible(int player);
@@ -84,18 +101,22 @@ private:
   QRectF tileRect(int index) const; // in widget coordinates
 
   void paintTile(QPainter &p, int index, int &budget);
+  void paintRandomTile(QPainter &p, const QRectF &tile, int &budget, bool &pending);
+  void paintRandomChip(QPainter &p, const QRectF &r) const;
+  void paintCursors(QPainter &p, int index, const QRectF &art);
   void paintSide(QPainter &p);
   void paintReveal(QPainter &p);
 
   QList<FsGame *> m_games;
-  QList<FsGame *> m_list; // shown, after the filters
+  QList<FsGame *> m_list; // shown, after the filters; null = the Random Select tile
+  QSet<FsGame *> m_ready; // nothing left to set up: what Random Select draws from
   QStringList m_systems; // tabs: "All" then each system with games
 
   int m_target = 5, m_pool = 6;
   bool m_blind = false;
   Phase m_phase = Picking;
   int m_turn = 0; // take turns: who's picking
-  QList<FsGame *> m_picks[2];
+  QList<Pick> m_picks[2];
   int m_cursor[2] = { 0, 0 };
   FsGame *m_cursorGame[2] = { nullptr, nullptr };
   int m_system = 0;
@@ -118,6 +139,8 @@ private:
   QLineEdit *m_searchBox = nullptr;
   FsHintBar *m_hints = nullptr;
   int m_hoverTile = -1;
+  QPixmap m_randomArt;    // the Random Select cover, for the tab, size and look in m_randomKey
+  QString m_randomKey;
 };
 
 #endif
