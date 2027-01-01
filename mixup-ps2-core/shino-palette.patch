@@ -1,0 +1,59 @@
+diff --git a/pcsx2/GS/Renderers/HW/GSTCTranslate.c b/pcsx2/GS/Renderers/HW/GSTCTranslate.c
+index 0e947c5..bd42fe2 100644
+--- a/pcsx2/GS/Renderers/HW/GSTCTranslate.c
++++ b/pcsx2/GS/Renderers/HW/GSTCTranslate.c
+@@ -385,7 +385,12 @@ static void tc_page_align(int r[4], gs_int2 pgs)
+  * target's page grid and its place in the page from its number, and its
+  * pixels keep their place in the block. Exactly those are dirty (where
+  * the page re-layout works in the upload's width and can put a block a
+- * row of blocks away). False when the write is not one. */
++ * row of blocks away). Widths that match need it too for a small upload
++ * that starts inside a page and is not whole blocks, which the re-layout
++ * takes by rows of blocks: a 16 colour palette put at block 17 of a page
++ * (Naruto Shippuden - Ultimate Ninja 5, Shino's insects) was marked two
++ * rows down, and the GPU took its colours from the target's old picture.
++ * False when the write is not one. */
+ static bool tc_dirty_by_block(u32 sbp, u32 spsm, u32 sbw, gs_tc_target* t, const int src_r[4])
+ {
+ 	const gs_psm_attr* const s_info = &gs_psm[spsm];
+@@ -397,9 +402,12 @@ static bool tc_dirty_by_block(u32 sbp, u32 spsm, u32 sbw, gs_tc_target* t, const
+ 	int blocks[4];
+ 	int nblocks, bx, by;
+ 	u32 block_mask = GS_MAX_BLOCKS - 1;
++	bool inside_page;
+ 
+ 	tc_align_out(blocks, src_r, s_info->bs);
+ 	nblocks = ((blocks[2] - blocks[0]) / s_info->bs.x) * ((blocks[3] - blocks[1]) / s_info->bs.y);
++	inside_page = s_info->bpp >= 16 && sbw && t->m_TEX0.TBW && !(t->m_base_block & 31u) && (sbp & 31u) &&
++		src_r[0] >= 0 && src_r[1] >= 0 && src_r[2] <= (int)(sbw * 64u) && memcmp(blocks, src_r, sizeof(blocks));
+ 	/* Colour and depth have matching pixels within a block, but different
+ 	 * block numbers within a page. Translate small cross-type writes by
+ 	 * physical block even when both buffer widths match. */
+@@ -412,7 +420,7 @@ static bool tc_dirty_by_block(u32 sbp, u32 spsm, u32 sbw, gs_tc_target* t, const
+ 		if (t->m_block_shift == 15)
+ 			block_mask = 2u * GS_MAX_BLOCKS - 1;
+ 	}
+-	else if (s_info->depth || !gs_util_has_same_swizzle_bits(spsm, t->m_TEX0.PSM) || (sbw ? sbw : 1u) == tbw
++	else if (s_info->depth || !gs_util_has_same_swizzle_bits(spsm, t->m_TEX0.PSM) || ((sbw ? sbw : 1u) == tbw && !inside_page)
+ 		|| nblocks <= 0 || nblocks > 64)
+ 		return false;
+ 
+diff --git a/tests/gstctranslate/driver.cpp b/tests/gstctranslate/driver.cpp
+index c8cda13..501944a 100644
+--- a/tests/gstctranslate/driver.cpp
++++ b/tests/gstctranslate/driver.cpp
+@@ -289,8 +289,12 @@ int main(int argc, char** argv)
+ 			ok = g_ref_added[k].r.eq(s_c_added[k].r) && g_ref_added[k].psm == s_c_added[k].psm
+ 				&& g_ref_added[k].bw == s_c_added[k].bw && g_ref_added[k].rgba == s_c_added[k].rgba;
+ 
+-        if (!ok && gs_psm[spsm].depth != gs_psm[tpsm].depth &&
+-            gs_util_has_same_swizzle_bits(spsm & ~0x30u, tpsm & ~0x30u))
++        /* ... and for part-block uploads inside a page of a target as wide. */
++        const bool inside_page = !gs_psm[spsm].depth && gs_util_has_same_swizzle_bits(spsm, tpsm) &&
++            std::max<u32>(sbw, 1) == std::max<u32>(tbw, 1) && sbw && tbw &&
++            gs_psm[spsm].bpp >= 16 && !(tbp & 31u) && (sbp & 31u) && r.x >= 0 && r.y >= 0 && r.z <= (int)(sbw * 64);
++        if (!ok && (inside_page || (gs_psm[spsm].depth != gs_psm[tpsm].depth &&
++            gs_util_has_same_swizzle_bits(spsm & ~0x30u, tpsm & ~0x30u))))
+         {
+             /* The old heuristic is wrong for these cross-type writes.
+              * Compare physical pixel coverage independently of its rectangles. */

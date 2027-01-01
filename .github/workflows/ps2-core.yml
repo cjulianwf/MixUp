@@ -1,0 +1,40 @@
+# Builds Mix-Up's PS2 core (pcsx2_libretro.dll): libretro's LRPS2 at the commit
+# Mix-Up already uses, plus mixup-ps2-core/*.patch. Microsoft's compiler and
+# the same settings as libretro's own Windows build. Core only, not Mix-Up.
+name: Build Mix-Up's PS2 core
+on:
+  push:
+    branches: [ ps2-core ]
+  workflow_dispatch:
+env:
+  LRPS2_COMMIT: e101b841
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get LRPS2 and apply the fix
+        shell: bash
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+          git clone --filter=blob:none https://github.com/libretro/ps2 ps2
+          cd ps2
+          git checkout "$LRPS2_COMMIT"
+          git submodule update --init --recursive 3rdparty
+          for p in ../mixup-ps2-core/*.patch; do tr -d '\r' < "$p" | git apply --verbose; done
+          git diff --stat
+      - name: Build
+        shell: bash
+        run: |
+          cmake -S ps2 -B b -G "Visual Studio 17 2022" -A x64 -DLIBRETRO=ON -DDISABLE_ADVANCE_SIMD=ON \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.18
+          cmake --build b --config Release --target pcsx2_libretro --parallel 4
+          mkdir out && find b ps2 -name pcsx2_libretro.dll -exec cp {} out/ \;
+          ls -la out && md5sum out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ps2-core
+          path: out
+          if-no-files-found: error
