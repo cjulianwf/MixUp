@@ -114,6 +114,30 @@ jobs:
             }
           }
 
+      # Stops here if a file is missing, and lists the package on the run's page
+      - name: Check the package
+        shell: pwsh
+        run: |
+          $need = @("MixUp.exe", "SDL3.dll", "Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll", "Qt6Multimedia.dll",
+                    "platforms\qwindows.dll", "README.md", "mixup_icon.png", "cores\pcsx2_libretro.dll",
+                    "roms", "profiles", "system", "bios")
+          $missing = $need | Where-Object { -not (Test-Path "dist\$_") }
+          if ($missing) { throw "Missing from the package: $($missing -join ', ')" }
+          # The quick starts on players' PCs are kept only for cores listed in FsGame.cpp
+          $md5 = (Get-FileHash dist\cores\pcsx2_libretro.dll -Algorithm MD5).Hash.ToLower()
+          if (-not (Select-String -Path FsGame.cpp -SimpleMatch "md5:$md5" -Quiet)) { throw "The PS2 core ($md5) is not in compatibleCoreStamps()" }
+          # Every built-in game's file has to be in the program
+          $files = Get-ChildItem games -Filter *.json
+          $listed = Select-String -Path mixup_icon.qrc -Pattern 'games/([^<]+)</file>' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value }
+          $gone = $listed | Where-Object { -not (Test-Path "games\$_") }
+          if ($gone) { throw "Listed but missing: $($gone -join ', ')" }
+          $swan = Test-Path dist\cores\swanstation_libretro.dll
+          $exe = (Get-Item dist\MixUp.exe).Length
+          $all = Get-ChildItem -Recurse -File dist
+          $mb = [math]::Round(($all | Measure-Object Length -Sum).Sum / 1MB, 1)
+          $top = (Get-ChildItem dist | ForEach-Object { $_.Name }) -join ", "
+          Write-Host "::notice title=Package::$($all.Count) files, $mb MB; MixUp.exe $exe bytes; $(@($listed).Count) built-in game files; PS2 core md5 $md5; PlayStation core $(if ($swan) { 'included' } else { 'NOT included' }); $top"
+
       # GitHub's artifact service sometimes drops the connection while it
       # finishes an upload (ECONNRESET). Try again up to twice, replacing any
       # half-saved copy, before the run is marked failed.
